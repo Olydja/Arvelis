@@ -1,243 +1,87 @@
 <!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Arvelis : test à plusieurs</title>
-<link rel="icon" href="icon-192.png">
-<style>
-  * { box-sizing: border-box; margin: 0; }
-  body { background: #0b0a1f; color: #ece9ff; font: 15px/1.45 system-ui, "Segoe UI", sans-serif; min-height: 100vh; }
-  button, input, select { font: inherit; }
-  button { padding: 9px 16px; border-radius: 8px; border: 1px solid #6d5ce0; background: #2a2160; color: #fff; cursor: pointer; }
-  button:hover { background: #3a2f82; } button:disabled { opacity: .45; cursor: default; }
-  button.main { background: #7657f0; border-color: #9d86ff; font-weight: 600; } button.small { padding: 5px 10px; font-size: 13px; }
-  :focus-visible { outline: 2px solid #5ff0e2; outline-offset: 2px; }
-  input { padding: 9px 11px; border-radius: 8px; border: 1px solid #4a418c; background: #14112f; color: #fff; min-width: 0; }
-  #lobby { max-width: 760px; margin: 0 auto; padding: 28px 18px 60px; }
-  h1 { font-size: 27px; } h2 { font-size: 17px; margin-bottom: 10px; } .sub { color: #b3add8; margin: 4px 0 20px; }
-  .card { background: #161235; border: 1px solid #2f2868; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
-  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; } .row > input { flex: 1 1 150px; }
-  #mycode { font: 700 28px ui-monospace, Consolas, monospace; letter-spacing: .12em; color: #5ff0e2; }
-  .friend { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #2a2458; } .friend b { flex: 1; overflow-wrap: anywhere; } .friend small { color: #b3add8; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; background: #5a5480; flex: none; } .dot.on { background: #4be08a; }
-  #msg { min-height: 24px; margin: 4px 0 12px; color: #ffd48a; }
-  #game { position: fixed; inset: 0; background: #0b0a1f; } #game canvas { display: block; }
-  [hidden] { display: none !important; }
-  .panel { position: absolute; top: 10px; background: rgba(12,10,35,.86); border: 1px solid #3a3180; border-radius: 10px; padding: 10px 12px; font-size: 13px; }
-  #who { left: 10px; min-width: 190px; } #net { right: 10px; width: 235px; } #net p { display: flex; justify-content: space-between; gap: 8px; } #net b { font-variant-numeric: tabular-nums; }
-  .pl { display: flex; gap: 8px; align-items: center; } .pl i { width: 11px; height: 11px; border-radius: 50%; } .pl span { flex: 1; overflow-wrap: anywhere; } .pl b { font-variant-numeric: tabular-nums; }
-  #bar { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-  #invite { position: fixed; inset: auto 16px 16px auto; max-width: 320px; background: #221a55; border: 1px solid #9d86ff; border-radius: 12px; padding: 14px; z-index: 5; } #invite p { margin-bottom: 10px; overflow-wrap: anywhere; }
-</style>
-</head>
-<body>
-<div id="lobby">
-  <h1>Arvelis : test à plusieurs</h1>
-  <p class="sub">De 2 à 4 joueurs. Cette page vérifie que vos connexions se parlent bien. Ce n'est pas encore le vrai jeu.</p>
-  <div class="card"><h2>Toi</h2>
-    <div class="row"><input id="name" maxlength="16" placeholder="Ton pseudo" aria-label="Ton pseudo"><span>Ton code :</span><span id="mycode">······</span><button class="small" id="copy">Copier</button></div></div>
-  <p id="msg" role="status">Connexion au service de mise en relation…</p>
-  <div class="card"><h2>Jouer</h2>
-    <div class="row"><button class="main" id="host" disabled>Créer une partie</button><span>ou</span><input id="code" maxlength="12" placeholder="Code de ton ami" aria-label="Code de ton ami" autocomplete="off"><button id="join" disabled>Rejoindre</button></div></div>
-  <div class="card"><h2>Amis</h2>
-    <div class="row"><input id="fcode" maxlength="12" placeholder="Code de l'ami" aria-label="Code de l'ami à ajouter" autocomplete="off"><input id="fname" maxlength="16" placeholder="Son nom" aria-label="Nom de l'ami"><button id="fadd">Ajouter</button></div>
-    <div id="friends" style="margin-top:10px"></div></div>
-  <p class="sub"><a href="./" style="color:#5ff0e2">← Retour au jeu</a></p>
-</div>
-<div id="game" hidden><canvas id="cv"></canvas>
-  <div class="panel" id="who"></div>
-  <div class="panel" id="net"></div>
-  <div id="bar"><button class="small" id="mob">Monstres : 300</button><button class="small" id="invfr">Inviter un ami</button><button class="small" id="report">Copier le résultat</button><button class="small" id="quit">Quitter</button></div>
-</div>
-<div id="invite" hidden><p></p><div class="row"><button class="main small" id="iyes">Rejoindre</button><button class="small" id="ino">Refuser</button></div></div>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Arvelis : test de connexion</title><link rel="icon" href="icon-192.png">
+<style>body{background:#0b0a1f;color:#ece9ff;font:16px/1.6 system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 18px}li{margin:6px 0}</style></head><body>
+<h1>Test de connexion d'Arvelis</h1><p>Cette page vérifie que ton navigateur peut jouer à plusieurs.</p><ul id="o"></ul>
 <script>
-'use strict';
-const VERSION = '2026.12.29-12', PREFIX = 'arvelis1-', MAX = 4, W = 2400, H = 2400, COLORS = ['#ffd84a', '#5ff0e2', '#ff7ad9', '#8dff7a'];
-const $ = id => document.getElementById(id), clean = (t, n) => String(t ?? '').replace(/[\u0000-\u001f]/g, '').slice(0, n);
-const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => ABC[b % ABC.length]).join('');
-const normCode = t => String(t).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
-const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('arvelis-multi-' + k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('arvelis-multi-' + k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } } };
-let myCode = store.get('code', null); if (typeof myCode !== 'string' || normCode(myCode) !== myCode || myCode.length !== 6) { myCode = newCode(); store.set('code', myCode); }
-let friends = store.get('friends', []); if (!Array.isArray(friends)) friends = [];
-let peer = null, ready = false, tries = 0, G = null;   // G : partie en cours
-const say = t => { $('msg').textContent = t; };
-$('name').value = clean(store.get('name', ''), 16); $('name').oninput = () => store.set('name', $('name').value);
-const myName = () => clean($('name').value.trim(), 16) || 'Joueur ' + myCode.slice(0, 3);
-$('copy').onclick = () => copy(myCode, $('copy'));
-async function copy(t, btn) { const old = btn.textContent; try { await navigator.clipboard.writeText(t); btn.textContent = 'Copié !'; } catch (e) { prompt('Copie ce texte :', t); } setTimeout(() => { btn.textContent = old; }, 1500); }
+// ---------- Multijoueur : liaison entre les joueurs ----------
+// 1. Mise en relation par un code de 6 caracteres : un canal temps reel Supabase, juste le temps de se trouver (rien n'est enregistre).
+// 2. Connexion directe entre les appareils (WebRTC) : un canal sur (evenements) et un canal rapide (positions, une perte est sans gravite).
+// 3. Si les deux reseaux refusent la connexion directe, les messages passent par le canal temps reel, groupes pour rester legers.
+const COOP_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // sans I, L, O, 0 ni 1, faciles a confondre
+const coopCode = t => String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+const coopNewCode = () => Array.from(crypto.getRandomValues(new Uint32Array(6)), v => COOP_ABC[v % COOP_ABC.length]).join('');
+function coopSignal(cfg, code, onMsg, onState) {
+  const topic = 'realtime:arvelis-' + code; let ws = null, beat = 0, ref = 0, dead = false, tries = 0, ready = false, wait = [];
+  if (cfg.local) {   // essais : deux onglets du meme navigateur, sans internet
+    const bc = new BroadcastChannel(topic); bc.onmessage = e => onMsg(e.data); setTimeout(() => !dead && onState('ok'), 0);
+    return { send: o => { if (!dead) bc.postMessage(o); }, close: () => { dead = true; bc.close(); } };
+  }
+  const raw = (event, payload, tp = topic) => ws.send(JSON.stringify({ topic: tp, event, payload, ref: String(++ref), join_ref: '1' }));
+  const push = o => raw('broadcast', { type: 'broadcast', event: 'm', payload: o });
+  const open = () => {
+    if (dead) return; ready = false;
+    const s = ws = new WebSocket(cfg.url.replace(/^http/, 'ws').replace(/\/+$/, '') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(cfg.key) + '&vsn=1.0.0');
+    s.onopen = () => { raw('phx_join', { config: { broadcast: { ack: false, self: false }, presence: { key: '' }, postgres_changes: [], private: false } }); clearInterval(beat); beat = setInterval(() => { if (s.readyState === 1) raw('heartbeat', {}, 'phoenix'); }, 25000); };
+    s.onmessage = e => {
+      let m; try { m = JSON.parse(e.data); } catch (x) { return; }
+      if (m.topic !== topic) return;
+      if (m.event === 'phx_reply' && !ready) { if (m.payload && m.payload.status === 'ok') { ready = true; tries = 0; onState('ok'); wait.splice(0).forEach(push); } else { onState('refuse'); s.close(); } }
+      else if (m.event === 'broadcast' && m.payload && m.payload.payload) onMsg(m.payload.payload);
+      else if (m.event === 'phx_error' || m.event === 'phx_close') s.close();
+    };
+    s.onclose = () => { if (ws !== s || dead) return; clearInterval(beat); ready = false; onState('coupe'); if (++tries < 12) setTimeout(open, Math.min(8000, 700 * tries)); };
+  };
+  open();
+  return { send: o => { if (ready && ws.readyState === 1) push(o); else if (wait.length < 50) wait.push(o); }, close: () => { dead = true; clearInterval(beat); try { ws.close(); } catch (e) { /* deja ferme */ } } };
+}
+const b64 = buf => { const a = new Uint8Array(buf); let s = ''; for (let i = 0; i < a.length; i += 8192) s += String.fromCharCode.apply(null, a.subarray(i, i + 8192)); return btoa(s); };
+const unb64 = t => { const s = atob(t), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a.buffer; };
+// Une liaison avec un autre joueur. sig : le canal de mise en relation ; me, to : identifiants ; first : c'est nous qui proposons (l'hote)
+function coopLink(cfg, sig, me, to, first, on) {
+  const L = { to, open: false, relay: false, closed: false, seen: Date.now() }; let pc = null, R = null, U = null, ice = [], q = [], u = null, timer = 0, giveUp = 0;
+  const say = o => sig.send({ ...o, to, from: me });
+  const up = () => { if (L.open || L.closed) return; L.open = true; clearTimeout(giveUp); on.open(L); };
+  const got = d => { L.seen = Date.now(); if (typeof d === 'string') { let o; try { o = JSON.parse(d); } catch (e) { return; } if (o && typeof o === 'object') on.msg(L, o); } else on.bin(L, d instanceof ArrayBuffer ? d : d.buffer); };
+  const goRelay = tell => {
+    if (L.relay || L.closed) return; L.relay = true; if (tell) say({ k: 'relais' }); try { if (pc) pc.close(); } catch (e) { /* deja fermee */ } pc = R = U = null;
+    timer = setInterval(() => { if (q.length || u) { say({ k: 'r', q: q.splice(0), u }); u = null; } }, cfg.relayEvery || 130); up();
+  };
+  const wire = c => { c.binaryType = 'arraybuffer'; c.onmessage = e => got(e.data); if (c.label === 'r') { R = c; } else U = c; c.onopen = () => { if (R && U && R.readyState === 'open' && U.readyState === 'open') up(); }; c.onopen(); };
+  if (!cfg.onlyRelay) try {
+    pc = new RTCPeerConnection({ iceServers: cfg.local ? [] : [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] });
+    pc.onicecandidate = e => { if (e.candidate) say({ k: 'ice', d: e.candidate.toJSON() }); };
+    pc.onconnectionstatechange = () => { if (pc && pc.connectionState === 'failed') goRelay(true); };
+    if (first) { wire(pc.createDataChannel('r')); wire(pc.createDataChannel('u', { ordered: false, maxRetransmits: 0 })); pc.createOffer().then(o => pc.setLocalDescription(o)).then(() => say({ k: 'offre', d: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } })).catch(() => goRelay(true)); }
+    else pc.ondatachannel = e => wire(e.channel);
+  } catch (e) { pc = null; }
+  if (first) giveUp = setTimeout(() => { if (!L.open) goRelay(true); }, pc ? cfg.patience || 9000 : 50);
+  const flush = async () => { for (const c of ice.splice(0)) try { await pc.addIceCandidate(c); } catch (e) { /* candidat inutilisable */ } };
+  L.signal = async m => {
+    L.seen = Date.now();
+    try {
+      if (m.k === 'relais') goRelay(false);
+      else if (m.k === 'r') { if (!L.relay) return; for (const o of m.q || []) if (o && typeof o === 'object') on.msg(L, o); if (m.u) got(m.u.b ? unb64(m.u.b) : m.u.s); }
+      else if (!pc) return;
+      else if (m.k === 'offre') { await pc.setRemoteDescription(m.d); await flush(); const a = await pc.createAnswer(); await pc.setLocalDescription(a); say({ k: 'reponse', d: { type: a.type, sdp: a.sdp } }); }
+      else if (m.k === 'reponse') { await pc.setRemoteDescription(m.d); await flush(); }
+      else if (m.k === 'ice') { if (pc.remoteDescription) await pc.addIceCandidate(m.d); else ice.push(m.d); }
+    } catch (e) { if (!L.open) goRelay(true); }
+  };
+  L.send = o => { if (!L.open) return; if (L.relay) q.push(o); else try { R.send(JSON.stringify(o)); } catch (e) { /* liaison qui se ferme */ } };
+  L.fast = d => { if (!L.open) return; if (L.relay) { if (typeof d === 'string') { if (u && u.b) q.push(JSON.parse(d)); else u = { s: d }; } else u = { b: b64(d) }; } else if (U && U.readyState === 'open' && U.bufferedAmount < 60000) try { U.send(d); } catch (e) { /* message perdu : le suivant le remplace */ } };   // connexion saturee : on saute une image
+  L.close = () => { if (L.closed) return; L.closed = true; L.open = false; clearInterval(timer); clearTimeout(giveUp); const p = pc; pc = null; setTimeout(() => { try { if (p) p.close(); } catch (e) { /* deja fermee */ } }, 300); on.close(L); };
+  return L;
+}
 
-// ---------- Mise en relation (PeerJS, service gratuit) ----------
-function startPeer() {
-  $('mycode').textContent = myCode;
-  peer = new Peer(PREFIX + myCode.toLowerCase());
-  peer.on('open', () => { ready = true; tries = 0; $('host').disabled = $('join').disabled = false; if (!G) say('Prêt. Crée une partie, ou entre le code de ton ami.'); checkFriends(); });
-  peer.on('connection', onIncoming);
-  peer.on('disconnected', () => { ready = false; setTimeout(() => { if (peer && !peer.destroyed) try { peer.reconnect(); } catch (e) { /* nouvel essai plus tard */ } }, 3000); });
-  peer.on('error', e => {
-    if (e.type === 'unavailable-id') { peer.destroy(); if (++tries < 3) { say('Ton code est encore occupé, nouvel essai…'); setTimeout(startPeer, 4000); } else { myCode = newCode(); say('Ton code est déjà utilisé dans une autre fenêtre : en voici un temporaire.'); startPeer(); } return; }
-    if (e.type === 'peer-unavailable') { const m = /arvelis1-(\w+)/.exec(e.message || ''); if (joining && (!m || m[1].toUpperCase() === joining.code)) failJoin('Personne n\'est en ligne avec ce code. Vérifie-le, et demande à ton ami d\'ouvrir cette page.'); return; }
-    if (!ready) say('Impossible de joindre le service de mise en relation (' + e.type + '). Vérifie ta connexion, puis recharge la page.');
+const cfg = { url: 'https://vpzwczcqfrgfcxidnyih.supabase.co', key: 'sb_publishable_vnFCRplNf0-0EULdZpv-Qg_9qXM1ecC' }, out = t => { const l = document.createElement('li'); l.textContent = t; document.getElementById('o').append(l); };
+function essai(nom, extra) {
+  return new Promise(fin => {
+    const code = coopNewCode(), c = { ...cfg, ...extra }, t0 = performance.now(), ms = () => Math.round(performance.now() - t0) + ' ms'; let hl = null, gl = null, a, b, n = 0, done = false;
+    const stop = t => { if (done) return; done = true; out(nom + ' : ' + t); a.close(); b.close(); if (hl) hl.close(); if (gl) gl.close(); fin(); };
+    const on = who => ({ open: L => { if (who === 'g') setTimeout(() => L.send({ t: 'coucou', at: performance.now() }), 50); }, msg: (L, o) => { if (o.t === 'coucou') { L.send(o); L.fast(new Float32Array([1, 2, 3]).buffer); } if (who === 'g') { n |= 1; o.at && out(nom + ' : aller-retour ' + Math.round(performance.now() - o.at) + ' ms' + (L.relay ? ' (par relais)' : ' (direct)')); } if (n === 3) stop('réussi en ' + ms()); }, bin: (L, d) => { if (new Float32Array(d)[2] === 3) n |= 2; if (n === 3) stop('réussi en ' + ms()); }, close: () => {} });
+    a = coopSignal(c, code, m => { if (m.k === 'join') hl = coopLink(c, a, 'h', 'g', true, on('h')); else if (m.to === 'h' && hl) hl.signal(m); }, s => { out(nom + ' : canal hôte ' + s); if (s === 'ok') { b = coopSignal(c, code, m => { if (m.to === 'g' && gl) gl.signal(m); }, s2 => { out(nom + ' : canal invité ' + s2); if (s2 === 'ok' && !gl) { gl = coopLink(c, b, 'g', 'h', false, on('g')); b.send({ k: 'join', from: 'g' }); } }); } });
+    b = b || { close() {} }; setTimeout(() => stop('échec'), 20000);
   });
 }
-const open = (code, meta) => peer.connect(PREFIX + code.toLowerCase(), { serialization: 'raw', reliable: false, metadata: meta });
-const send = (c, o) => { try { if (c.open) c.send(JSON.stringify(o)); } catch (e) { /* connexion qui se ferme */ } };
-const parse = d => { if (typeof d !== 'string' || d.length > 5000) return null; try { const o = JSON.parse(d); return o && typeof o === 'object' ? o : null; } catch (e) { return null; } };
-const bytes = d => d instanceof ArrayBuffer ? new Int16Array(d.slice(0)) : ArrayBuffer.isView(d) ? new Int16Array(d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength)) : null;
-function onIncoming(c) {
-  const m = c.metadata || {}, code = normCode(String(c.peer).slice(PREFIX.length));
-  c.on('open', () => {
-    if (m.k === 'join') hostAccept(c, code, m);
-    else if (m.k === 'ping') { send(c, { t: 'st', n: G ? G.players.size : 0 }); setTimeout(() => c.close(), 2500); }
-    else if (m.k === 'inv') { setTimeout(() => c.close(), 1500); if (!G) showInvite(code, m); }
-    else c.close();
-  });
-}
-// ---------- Amis ----------
-const status = {};
-function drawFriends() {
-  const box = $('friends'); box.textContent = '';
-  if (!friends.length) { const p = document.createElement('small'); p.textContent = 'Ajoute le code d\'un ami pour voir s\'il est en ligne et l\'inviter en un clic.'; box.append(p); }
-  for (const f of friends) {
-    const d = document.createElement('div'), dot = document.createElement('span'), b = document.createElement('b'), s = document.createElement('small'), go = document.createElement('button'), del = document.createElement('button'), st = status[f.code];
-    d.className = 'friend'; dot.className = 'dot' + (st ? ' on' : ''); b.textContent = f.name || f.code; s.textContent = st ? (st.n ? 'en partie (' + st.n + '/' + MAX + ')' : 'en ligne') : 'hors ligne';
-    go.className = del.className = 'small'; go.textContent = st && st.n ? 'Rejoindre' : 'Inviter'; go.disabled = !st || !ready; go.onclick = () => st && st.n ? join(f.code) : invite(f.code);
-    del.textContent = 'Retirer'; del.onclick = () => { friends = friends.filter(x => x !== f); store.set('friends', friends); drawFriends(); };
-    d.append(dot, b, s, go, del); box.append(d);
-  }
-}
-$('fadd').onclick = () => {
-  const code = normCode($('fcode').value); if (code.length !== 6 || code === myCode) { say('Un code ami contient 6 lettres ou chiffres.'); return; }
-  if (!friends.some(f => f.code === code)) friends.push({ code, name: clean($('fname').value.trim(), 16) }); store.set('friends', friends); $('fcode').value = $('fname').value = ''; drawFriends(); checkFriends();
-};
-function checkFriends() {
-  if (!ready || document.hidden) return;
-  for (const f of friends) { const c = open(f.code, { k: 'ping' }); let ok = false; if (!c) continue; c.on('data', d => { const o = parse(d); if (o && o.t === 'st') { ok = true; status[f.code] = { n: Math.max(0, Math.min(MAX, o.n | 0)) }; drawFriends(); c.close(); } }); setTimeout(() => { if (!ok) { delete status[f.code]; drawFriends(); try { c.close(); } catch (e) { /* deja fermee */ } } }, 8000); }
-}
-setInterval(() => { if (!G) checkFriends(); }, 20000);
-function invite(code) { if (!G) startHost(); const c = open(code, { k: 'inv', name: myName() }); say('Invitation envoyée.'); if (c) setTimeout(() => { try { c.close(); } catch (e) { /* deja fermee */ } }, 8000); }
-let invited = null;
-function showInvite(code, m) { invited = code; const f = friends.find(x => x.code === code); $('invite').querySelector('p').textContent = (f && f.name || clean(m.name, 16) || code) + ' t\'invite dans sa partie.'; $('invite').hidden = false; }
-$('iyes').onclick = () => { $('invite').hidden = true; join(invited); }; $('ino').onclick = () => { $('invite').hidden = true; };
-$('invfr').onclick = () => { const on = friends.filter(f => status[f.code]); if (!on.length) { copy(G.code, $('invfr')); return; } on.forEach(f => invite(f.code)); $('invfr').textContent = 'Invitation envoyée'; setTimeout(label, 1800); };
-// ---------- Hote : c'est lui qui fait vivre la partie ----------
-function base(host, code) { return { host, code, me: 0, players: new Map(), mobs: [], orbs: [], snaps: [], want: 300, t0: performance.now(), frames: 0, fps: 0, bytes: 0, kbs: 0, pings: [], lost: 0, got: 0, lastSeq: -1, route: '…', last: performance.now() }; }
-const newMob = () => { const a = Math.random() * 6.283; return { x: W / 2 + Math.cos(a) * W * 0.48, y: H / 2 + Math.sin(a) * H * 0.48, v: 45 + Math.random() * 40, hp: 3, to: 0 }; };
-function startHost() { G = base(true, myCode); G.players.set(0, { name: myName(), x: W / 2, y: H / 2, xp: 0, conn: null, cd: 0 }); while (G.mobs.length < G.want) G.mobs.push(newMob()); G.seq = 0; G.timer = setInterval(sendSnap, 50); show(); }
-$('host').onclick = startHost;
-function hostAccept(c, code, m) {
-  if (!G || !G.host) { send(c, { t: 'no', why: 'Ton ami n\'a pas créé de partie.' }); setTimeout(() => c.close(), 1000); return; }
-  if (m.v !== VERSION) { send(c, { t: 'no', why: 'Vous n\'avez pas la même version. Rechargez tous les deux la page.' }); setTimeout(() => c.close(), 1000); return; }
-  let slot = 1; while (slot < MAX && G.players.has(slot)) slot++;
-  if (slot >= MAX) { send(c, { t: 'no', why: 'La partie est complète (4 joueurs).' }); setTimeout(() => c.close(), 1000); return; }
-  const p = { name: clean(m.name, 16) || code, x: W / 2 + slot * 40, y: H / 2, xp: Math.min(...[...G.players.values()].map(q => q.xp)), conn: c, cd: 0, seen: performance.now(), ping: null };
-  G.players.set(slot, p); send(c, { t: 'yes', slot, x: p.x, y: p.y }); roster();
-  const mine = G;
-  c.on('data', d => {
-    p.seen = performance.now(); const b = typeof d === 'string' ? null : bytes(d);
-    if (b) { if (b.length === 3 && b[0] === 9) { p.x = Math.max(0, Math.min(W, b[1])); p.y = Math.max(0, Math.min(H, b[2])); } return; }
-    const o = parse(d); if (!o) return; if (o.t === 'p') send(c, { t: 'q', c: o.c }); else if (o.t === 'q') { p.ping = Math.max(0, performance.now() - Number(o.c)); if (Number.isFinite(p.ping)) mine.pings.push(p.ping); }
-  });
-  const bye = () => { if (mine.players.get(slot) === p) { mine.players.delete(slot); if (G === mine) roster(); } }; c.on('close', bye); c.on('error', bye); p.bye = bye; route(c);
-}
-function roster() { const l = [...G.players].map(([s, p]) => [s, p.name]); for (const p of G.players.values()) if (p.conn) send(p.conn, { t: 'pl', l, n: G.want }); }
-function simulate(dt) {
-  const P = [...G.players];
-  while (G.mobs.length < G.want) G.mobs.push(newMob()); if (G.mobs.length > G.want) G.mobs.length = G.want;
-  for (const m of G.mobs) {                                   // chaque monstre vise le joueur le plus proche de lui
-    let bd = Infinity, t = null; for (const [s, p] of P) { const d = (p.x - m.x) ** 2 + (p.y - m.y) ** 2; if (d < bd) { bd = d; t = p; m.to = s; } }
-    const d = Math.sqrt(bd) || 1; if (d > 22) { m.x += (t.x - m.x) / d * m.v * dt; m.y += (t.y - m.y) / d * m.v * dt; }
-  }
-  for (const [, p] of P) {
-    if ((p.cd -= dt) <= 0) { p.cd = 0.35; let n = 0; for (let i = 0; i < G.mobs.length && n < 6; i++) { const m = G.mobs[i]; if ((m.x - p.x) ** 2 + (m.y - p.y) ** 2 < 14400) { n++; if (--m.hp <= 0) { if (G.orbs.length < 250) G.orbs.push({ x: m.x, y: m.y }); G.mobs[i] = newMob(); } } } }
-    for (let i = G.orbs.length - 1; i >= 0; i--) { const o = G.orbs[i]; if ((o.x - p.x) ** 2 + (o.y - p.y) ** 2 < 1600) { G.orbs.splice(i, 1); for (const [, q] of P) q.xp += 12 / P.length; } }   // XP partagee a parts egales
-  }
-}
-function sendSnap() {
-  if (!G || !G.host) return; const to = [...G.players.values()].filter(p => p.conn), now = performance.now(); if (!to.length) return;
-  const P = [...G.players], a = new Int16Array(5 + P.length * 5 + G.mobs.length * 3 + G.orbs.length * 2); let i = 0;
-  G.seq = (G.seq + 1) % 30000; a[i++] = 7; a[i++] = G.seq; a[i++] = P.length; a[i++] = G.mobs.length; a[i++] = G.orbs.length;
-  for (const [s, p] of P) { a[i++] = s; a[i++] = p.x; a[i++] = p.y; const x = Math.floor(p.xp); a[i++] = x % 10000; a[i++] = Math.floor(x / 10000); }
-  for (const m of G.mobs) { a[i++] = m.x; a[i++] = m.y; a[i++] = m.to; } for (const o of G.orbs) { a[i++] = o.x; a[i++] = o.y; }
-  for (const p of to) { if (now - p.seen > 8000) { p.bye(); try { p.conn.close(); } catch (e) { /* deja fermee */ } continue; }
-    const dc = p.conn.dataChannel; if (dc && dc.bufferedAmount > 60000) { G.lost++; continue; }   // connexion saturee : on saute une image plutot que d'accumuler du retard
-    try { p.conn.send(a.buffer.slice(0)); G.bytes += a.byteLength; } catch (e) { /* connexion qui se ferme */ } }
-}
-// ---------- Invite ----------
-let joining = null;
-function failJoin(t) { if (joining) { clearTimeout(joining.timer); try { joining.c.close(); } catch (e) { /* deja fermee */ } joining = null; } say(t); $('join').disabled = !ready; }
-$('join').onclick = () => join(normCode($('code').value));
-function join(code) {
-  if (code.length !== 6) { say('Le code contient 6 lettres ou chiffres.'); return; } if (code === myCode) { say('C\'est ton propre code : entre celui de ton ami.'); return; } if (G || joining) return;
-  say('Connexion à ' + code + '…'); $('join').disabled = true; const c = open(code, { k: 'join', name: myName(), v: VERSION }); if (!c) { say('Le service ne répond pas. Réessaie dans un instant.'); $('join').disabled = false; return; }
-  joining = { code, c, timer: setTimeout(() => failJoin('Ton ami est trouvé, mais vos deux réseaux refusent de se connecter. Essayez avec un autre réseau (partage de connexion du téléphone, par exemple).'), 20000) };
-  let g = null;
-  c.on('data', d => {
-    const b = typeof d === 'string' ? null : bytes(d), now = performance.now();
-    if (b) { if (g && G === g) { g.last = now; g.bytes += b.byteLength; readSnap(b, now); } return; }
-    const o = parse(d); if (!o) return;
-    if (o.t === 'no') failJoin(clean(o.why, 160));
-    else if (o.t === 'yes' && !g && joining && joining.c === c) { clearTimeout(joining.timer); joining = null; g = G = base(false, code); g.conn = c; g.me = Math.max(1, Math.min(MAX - 1, o.slot | 0)); g.x = Number(o.x) || W / 2; g.y = Number(o.y) || H / 2; g.names = {}; route(c); show(); }
-    else if (o.t === 'pl' && g && Array.isArray(o.l)) { g.names = {}; for (const e of o.l.slice(0, MAX)) if (Array.isArray(e)) g.names[e[0] | 0] = clean(e[1], 16); g.want = o.n | 0; label(); }
-    else if (o.t === 'p') send(c, { t: 'q', c: o.c }); else if (o.t === 'q' && g) { const v = now - Number(o.c); if (v >= 0) g.pings.push(v); }
-  });
-  const bye = () => { if (g && G === g) { leave(); say('La connexion avec l\'hôte est terminée.'); } }; c.on('close', bye); c.on('error', bye);
-}
-function readSnap(b, now) {
-  const [k, seq, nP, nM, nO] = b; if (k !== 7 || nP > MAX || nM > 600 || nO > 260 || nP < 0 || nM < 0 || nO < 0 || b.length !== 5 + nP * 5 + nM * 3 + nO * 2) return;
-  const gap = G.lastSeq < 0 ? 1 : (seq - G.lastSeq + 30000) % 30000; if (gap > 15000 || gap === 0) return; G.lost += gap - 1; G.got++; G.lastSeq = seq;   // image arrivee en retard : ignoree
-  let i = 5; const s = { t: now, P: new Map(), M: null, O: null }; for (let n = 0; n < nP; n++, i += 5) s.P.set(b[i], { x: b[i + 1], y: b[i + 2], xp: b[i + 3] + b[i + 4] * 10000 });
-  s.M = b.subarray(i, i + nM * 3); s.O = b.subarray(i + nM * 3); G.snaps.push(s); if (G.snaps.length > 12) G.snaps.shift();
-}
-async function route(c) { const g = G; await new Promise(r => setTimeout(r, 2500)); try { const st = await c.peerConnection.getStats(); let pair = null; st.forEach(r => { if (r.type === 'transport' && r.selectedCandidatePairId) pair = st.get(r.selectedCandidatePairId); }); if (!pair) st.forEach(r => { if (r.type === 'candidate-pair' && r.nominated && r.state === 'succeeded') pair = r; }); if (pair && g) g.route = [pair.localCandidateId, pair.remoteCandidateId].some(i => st.get(i)?.candidateType === 'relay') ? 'par un relais' : 'directe'; } catch (e) { if (g) g.route = 'inconnue'; } }
-// ---------- Affichage ----------
-const cv = $('cv'), cx = cv.getContext('2d'), keys = {}; let touch = null;
-addEventListener('keydown', e => { if (G) { keys[e.key.toLowerCase()] = true; if (e.key.startsWith('Arrow')) e.preventDefault(); } }); addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; }); addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
-cv.style.touchAction = 'none'; cv.onpointerdown = e => { touch = { x: e.clientX, y: e.clientY, dx: 0, dy: 0 }; }; cv.onpointermove = e => { if (touch) { const dx = e.clientX - touch.x, dy = e.clientY - touch.y, d = Math.hypot(dx, dy); touch.dx = d > 8 ? dx / d : 0; touch.dy = d > 8 ? dy / d : 0; } }; cv.onpointerup = cv.onpointercancel = () => { touch = null; };
-function label() { $('mob').textContent = 'Monstres : ' + G.want; $('mob').disabled = !G.host; $('invfr').textContent = friends.some(f => status[f.code]) ? 'Inviter mes amis en ligne' : 'Copier le code ' + G.code; }
-function show() { $('lobby').hidden = true; $('game').hidden = false; $('invite').hidden = true; label(); resize(); prev = performance.now(); requestAnimationFrame(frame); }
-function leave() { if (!G) return; clearInterval(G.timer); for (const p of G.players.values()) if (p.conn) p.conn.close(); if (G.conn) { const c = G.conn; G.conn = null; setTimeout(() => c.close(), 0); } G = null; $('game').hidden = true; $('lobby').hidden = false; $('join').disabled = !ready; say('Partie quittée.'); drawFriends(); }
-$('quit').onclick = leave; $('mob').onclick = () => { G.want = { 100: 300, 300: 500, 500: 100 }[G.want]; roster(); label(); };
-function resize() { cv.width = innerWidth; cv.height = innerHeight; } addEventListener('resize', resize);
-let prev = 0, netT = 0, panT = 0;
-const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN;
-function frame(now) {
-  if (!G) return; requestAnimationFrame(frame); const dt = Math.min(0.1, (now - prev) / 1000); prev = now; G.frames++;
-  let dx = (keys.d || keys.arrowright ? 1 : 0) - (keys.q || keys.a || keys.arrowleft ? 1 : 0), dy = (keys.s || keys.arrowdown ? 1 : 0) - (keys.z || keys.w || keys.arrowup ? 1 : 0), l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l; if (touch) { dx = touch.dx; dy = touch.dy; }
-  const me = G.host ? G.players.get(0) : G; me.x = Math.max(0, Math.min(W, me.x + dx * 170 * dt)); me.y = Math.max(0, Math.min(H, me.y + dy * 170 * dt));
-  let P, M, O;
-  if (G.host) { simulate(dt); P = [...G.players].map(([s, p]) => [s, p.x, p.y, p.xp, p.name]); M = G.mobs.map(m => [m.x, m.y, m.to]); O = G.orbs.map(o => [o.x, o.y]); }
-  else {
-    if ((netT += dt) > 0.033) { netT = 0; try { if (G.conn && G.conn.open) G.conn.send(new Int16Array([9, me.x, me.y]).buffer); } catch (e) { /* connexion qui se ferme */ } }
-    if (now - G.last > 8000) { leave(); say('Plus aucune nouvelle de l\'hôte : connexion perdue.'); return; }
-    const t = now - 100, S = G.snaps; let b = S.find(s => s.t >= t) || S[S.length - 1], a = S[S.indexOf(b) - 1] || b;   // on affiche avec 0,1 s de retard pour des mouvements fluides
-    P = []; M = []; O = []; if (b) { const k = b === a ? 1 : Math.max(0, Math.min(1, (t - a.t) / (b.t - a.t))), mix = (u, v) => Math.abs(u - v) > 250 ? v : u + (v - u) * k;
-      for (const [s, p] of b.P) { const q = a.P.get(s) || p; P.push([s, s === G.me ? me.x : mix(q.x, p.x), s === G.me ? me.y : mix(q.y, p.y), p.xp, G.names[s] || 'Joueur']); }
-      for (let i = 0; i < b.M.length; i += 3) { const o = i < a.M.length ? a.M : b.M; M.push([mix(o[i], b.M[i]), mix(o[i + 1], b.M[i + 1]), b.M[i + 2]]); } for (let i = 0; i < b.O.length; i += 2) O.push([b.O[i], b.O[i + 1]]); }
-  }
-  draw(me, P, M, O); if ((panT += dt) > 0.5) { G.fps = Math.round(G.frames / panT); G.kbs = G.bytes / panT / 1024; G.frames = G.bytes = 0; panT = 0; panels(P); }
-}
-function draw(me, P, M, O) {
-  const cX = me.x - cv.width / 2, cY = me.y - cv.height / 2; cx.fillStyle = '#141040'; cx.fillRect(0, 0, cv.width, cv.height);
-  cx.strokeStyle = '#241c66'; cx.lineWidth = 1; cx.beginPath(); for (let x = -((cX % 80 + 80) % 80); x < cv.width; x += 80) { cx.moveTo(x, 0); cx.lineTo(x, cv.height); } for (let y = -((cY % 80 + 80) % 80); y < cv.height; y += 80) { cx.moveTo(0, y); cx.lineTo(cv.width, y); } cx.stroke();
-  cx.strokeStyle = '#7657f0'; cx.lineWidth = 3; cx.strokeRect(-cX, -cY, W, H);
-  cx.fillStyle = '#5ff0e2'; for (const [x, y] of O) { cx.save(); cx.translate(x - cX, y - cY); cx.rotate(0.785); cx.fillRect(-4, -4, 8, 8); cx.restore(); }
-  for (const [x, y, to] of M) { const X = x - cX, Y = y - cY; if (X < -20 || Y < -20 || X > cv.width + 20 || Y > cv.height + 20) continue; cx.fillStyle = '#4b3f8f'; cx.strokeStyle = COLORS[to] || '#fff'; cx.lineWidth = 2; cx.beginPath(); cx.arc(X, Y, 9, 0, 6.283); cx.fill(); cx.stroke(); }
-  cx.textAlign = 'center'; cx.font = '600 13px system-ui'; for (const [s, x, y, , name] of P) { const X = x - cX, Y = y - cY; cx.globalAlpha = 0.25; cx.strokeStyle = COLORS[s]; cx.lineWidth = 2; cx.beginPath(); cx.arc(X, Y, 120, 0, 6.283); cx.stroke(); cx.globalAlpha = 1; cx.fillStyle = COLORS[s]; cx.beginPath(); cx.arc(X, Y, 14, 0, 6.283); cx.fill(); cx.fillStyle = '#fff'; cx.fillText(name, X, Y - 21); }
-}
-function verdict() { const p = avg(G.pings.slice(-30)); if (!Number.isFinite(p)) return G.host && G.players.size < 2 ? 'En attente d\'un ami' : 'Mesure…'; return p < 60 ? 'Excellent' : p < 120 ? 'Bon' : p < 200 ? 'Jouable' : 'Trop lent'; }
-const lossPct = () => G.host ? 0 : G.lost / Math.max(1, G.lost + G.got) * 100;
-function panels(P) {
-  const w = $('who'); w.textContent = ''; for (const [s, , , xp, name] of P) { const d = document.createElement('div'), i = document.createElement('i'), n = document.createElement('span'), b = document.createElement('b'); d.className = 'pl'; i.style.background = COLORS[s]; n.textContent = name + (s === G.me ? ' (toi)' : ''); b.textContent = Math.floor(xp) + ' XP'; d.append(i, n, b); w.append(d); }
-  const t = document.createElement('div'); t.style.marginTop = '6px'; t.textContent = 'Code de la partie : ' + G.code; w.append(t);
-  const r = G.pings.slice(-30), n = $('net'); n.textContent = ''; for (const [a, b] of [['Qualité', verdict()], ['Décalage', r.length ? Math.round(avg(r)) + ' ms' : '–'], ['Pire récent', r.length ? Math.round(Math.max(...r)) + ' ms' : '–'], ['Images perdues', G.host ? '–' : lossPct().toFixed(1) + ' %'], ['Débit', Math.round(G.kbs) + ' Ko/s'], ['Connexion', G.route], ['Fluidité', G.fps + ' images/s']]) { const p = document.createElement('p'), x = document.createElement('span'), y = document.createElement('b'); x.textContent = a; y.textContent = b; p.append(x, y); n.append(p); }
-}
-setInterval(() => { if (!G) return; const now = performance.now(); if (G.host) { for (const p of G.players.values()) if (p.conn) send(p.conn, { t: 'p', c: now }); roster(); } else if (G.conn) send(G.conn, { t: 'p', c: now }); if (G.pings.length > 600) G.pings.splice(0, 300); }, 1000);
-$('report').onclick = () => { const p = G.pings; copy(['Test Arvelis ' + VERSION, 'Rôle : ' + (G.host ? 'hôte' : 'invité'), 'Joueurs : ' + (G.host ? G.players.size : (G.snaps.at(-1)?.P.size ?? '?')), 'Monstres : ' + G.want, 'Qualité : ' + verdict(), 'Décalage moyen : ' + Math.round(avg(p)) + ' ms, pire : ' + Math.round(Math.max(0, ...p)) + ' ms', 'Images perdues : ' + (G.host ? '-' : lossPct().toFixed(1) + ' %'), 'Débit : ' + Math.round(G.kbs) + ' Ko/s', 'Connexion : ' + G.route, 'Fluidité : ' + G.fps + ' images/s', 'Durée : ' + Math.round((performance.now() - G.t0) / 1000) + ' s'].join('\n'), $('report')); };
-drawFriends();
-// ---------- Chargement de PeerJS (version figee), avec une adresse de secours ----------
-(function load(urls) { const s = document.createElement('script'); s.src = urls[0]; s.onload = startPeer; s.onerror = () => urls.length > 1 ? load(urls.slice(1)) : say('Impossible de charger le module de connexion. Vérifie ta connexion, ou désactive ton bloqueur de publicité pour cette page.'); document.head.append(s); })(['https://unpkg.com/peerjs@1.5.3/dist/peerjs.min.js', 'https://cdn.jsdelivr.net/npm/peerjs@1.5.3/dist/peerjs.min.js']);
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-</script>
-</body>
-</html>
+essai('Connexion directe', {}).then(() => essai('Connexion de secours', { onlyRelay: true, patience: 100 })).then(() => out('Terminé'));
+</script></body></html>
