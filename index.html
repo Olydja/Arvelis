@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Arvelis</title>
-<meta name="version" content="2026.12.29-14">
+<meta name="version" content="2026.12.29-15">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#0b0a1f">
@@ -519,6 +519,7 @@
   #co-msg { min-height: 22px; max-width: 720px; margin: 0 auto 14px; text-align: center; color: #ffd48a; } #co-msg.bad { color: #ff9b9b; }
   .co-pl { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-top: 8px; border-radius: 12px; border: 1px solid var(--sd-line); background: rgba(255,255,255,.04); } .co-pl i { width: 12px; height: 12px; border-radius: 50%; background: var(--c); } .co-pl b { flex: 1; overflow-wrap: anywhere; } .co-pl small { color: var(--sd-muted); } .co-pl.free { opacity: .45; } .co-pl.free i { background: none; border: 1px dashed #fff; }
   #coop .menu-btn:disabled { opacity: .45; cursor: default; transform: none; }
+  #one-page { position: absolute; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; background: #0b0a1f; color: #ece9ff; text-align: center; } #one-page[hidden] { display: none; } #one-page > div { max-width: 480px; } #one-page h2 { margin: 0 0 12px; font-size: 26px; } #one-page p { margin: 0 0 20px; line-height: 1.55; color: #b9b3e0; } #one-page .menu-btn { margin: 0; }
   #coop-wait { position: absolute; left: 50%; top: 76px; transform: translateX(-50%); z-index: 12; max-width: 84%; padding: 10px 18px; border-radius: 12px; background: rgba(10,10,36,.86); border: 1px solid var(--sd-line, #3a3180); color: #ffd48a; font: 600 15px Arial, sans-serif; text-align: center; pointer-events: none; display: none; } #coop-wait.on { display: block; }
   #challenge.sd-screen { padding: 0; justify-content: flex-start; }
   .ch-start, .ch-board { padding: 16px 18px; }
@@ -738,6 +739,7 @@
 </div>
 <div id="weapon-chips"></div>
 <div id="toast" role="status"></div>
+<div id="one-page" role="alertdialog" aria-labelledby="one-title" hidden><div><h2 id="one-title">Arvelis est déjà ouvert</h2><p>Une seule page du jeu peut être ouverte à la fois sur cet appareil. Ferme l'autre page, ou continue ici : la partie en cours là-bas s'arrêtera et son or sera gardé.</p><button type="button" class="menu-btn" id="one-here">Jouer ici</button></div></div>
 <div id="coop-wait" role="status"></div>
 <div id="buffs"></div>
 <div id="tracker"></div>
@@ -1090,7 +1092,33 @@ async function loadSave() {
   updateCoinDisplay();
   refreshQuestPeriods();
 }
+// Une seule page du jeu a la fois dans un meme navigateur : sinon chaque page garde sa copie de la sauvegarde et l'or se cumule.
+// Le verrou est tenu par le navigateur et se libere tout seul quand la page se ferme, meme en cas de plantage.
+const OnePage = (() => {
+  const NAME = 'arvelis-page', box = () => document.getElementById('one-page'), O = { mine: true, start: null }; let bc = null, turn = 0, free = null;
+  const skip = !(window.isSecureContext && navigator.locks && window.BroadcastChannel) || !!window.COOP_TEST;   // vieux navigateur : pas de verrou
+  const mark = on => { try { if (on) sessionStorage.setItem(NAME, '1'); else sessionStorage.removeItem(NAME); } catch (e) { /* stockage indisponible */ } }, was = () => { try { return !!sessionStorage.getItem(NAME) && performance.getEntriesByType('navigation')[0].type === 'reload'; } catch (e) { return false; } };
+  const block = () => { O.mine = false; box().hidden = false; document.getElementById('one-here').focus(); };
+  const hold = (n, boot) => () => new Promise(done => { if (n !== turn) return done(); free = done; O.mine = true; box().hidden = true; mark(true); boot(); });
+  // Attend son tour : la page demarre toute seule des que l'autre se ferme
+  const queue = (boot, opt) => { const n = ++turn; navigator.locks.request(NAME, opt || {}, hold(n, boot)).catch(() => { if (n === turn && O.mine) lose(); }); };
+  const lose = () => { free = null; mark(false); block(); gameRunning = false; Coop.leave(); hideAllOverlays(); queue(O.start); };
+  O.open = boot => {
+    O.start = boot; if (skip) return boot();
+    try {
+      bc = new BroadcastChannel(NAME);
+      bc.onmessage = async e => {   // l'autre page demande la main : la partie en cours est rangee comme avec "Menu principal", l'or est garde
+        if (e.data !== 'cede' || !O.mine || !free) return;
+        try { if (runLive) document.getElementById('btn-pause-to-menu').onclick(); await writeSave(); } finally { const f = free; lose(); if (f) f(); }
+      };
+      navigator.locks.request(NAME, { ifAvailable: true }, l => { if (l) return hold(++turn, boot)(); block(); queue(boot); if (was()) O.take(); }).catch(() => { if (O.mine && free) lose(); else if (!turn) boot(); });
+    } catch (e) { bc = null; boot(); }
+  };
+  O.take = () => { const n = turn; bc.postMessage('cede'); setTimeout(() => { if (!O.mine && n === turn) queue(O.start, { steal: true }); }, 2500); };   // l'autre page ne repond pas : on prend la main
+  return O;
+})();
 async function writeSave() {
+  if (!OnePage.mine) return;   // une autre page a pris la main : on ne touche plus a la sauvegarde
   try { await storeSet('survivor-save', JSON.stringify(save)); }
   catch (e) { /* si l'écriture échoue, la partie continue quand même */ }
 }
@@ -6614,8 +6642,9 @@ function renderLevelDetail() {
 const ONLINE = { url: 'https://vpzwczcqfrgfcxidnyih.supabase.co', key: 'sb_publishable_vnFCRplNf0-0EULdZpv-Qg_9qXM1ecC' };
 const BOARD_MAX = 100, SCORE_KEY = 'arvelis-scores';
 let boards = { maps: {}, wait: [] }, lastScore = null, chMap = 0;   // wait : scores a envoyer (partie finie sans internet)
-const scoresReady = storeGet(SCORE_KEY).then(r => { const o = r && r.value && JSON.parse(r.value); if (o && o.maps) boards = { maps: o.maps, wait: Array.isArray(o.wait) ? o.wait.filter(s => s.run) : [] }; }).catch(() => {});
-const writeScores = () => storeSet(SCORE_KEY, JSON.stringify(boards));
+const loadScores = () => storeGet(SCORE_KEY).then(r => { const o = r && r.value && JSON.parse(r.value); if (o && o.maps) boards = { maps: o.maps, wait: Array.isArray(o.wait) ? o.wait.filter(s => s.run) : [] }; }).catch(() => {});
+const scoresReady = loadScores();
+const writeScores = () => OnePage.mine && storeSet(SCORE_KEY, JSON.stringify(boards));
 const cleanName = t => String(t || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim().replace(/^((?:[\ud800-\udbff][\udc00-\udfff]|[^]){16})[^]*$/, '$1').trim();
 const safeText = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 // Les sorts de la partie : 'f:cle' = fusion, 'id*' = evolue, 'm:id' = sort manuel lance au moins une fois
@@ -8541,7 +8570,9 @@ window.addEventListener('blur', maybeAutoPause);
 // =========================================================
 // DEMARRAGE
 // =========================================================
-loadSave().then(() => { draw(); showMainMenu(); });
+document.getElementById('one-here').onclick = () => OnePage.take();
+window.addEventListener('keydown', e => { if (!OnePage.mine && !(e.target && e.target.id === 'one-here')) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+OnePage.open(() => { Promise.all([loadSave(), loadScores()]).then(() => { draw(); showMainMenu(); }); });
 </script>
 <script>
 // Version en ligne : mise a jour automatique
