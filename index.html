@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Arvelis</title>
-<meta name="version" content="2026.12.29-9">
+<meta name="version" content="2026.12.29-10">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#0b0a1f">
@@ -93,9 +93,24 @@
   }
   body.joy-left #btn-egg { left: auto; right: 24px; }
   /* ----- Sorts manuels : barre en bas au centre sur PC, boutons sous le pouce oppose au joystick sur mobile ----- */
+  #tuto { position: absolute; left: 0; right: 0; top: 62px; z-index: 55; display: flex; justify-content: center; padding: 0 12px; pointer-events: none; }
+  #tuto[hidden] { display: none; }
+  #tuto.shop { top: auto; bottom: 18px; z-index: 100; }
+  .tu-card { width: 100%; max-width: 460px; padding: 13px 18px 11px; border-radius: 16px; border: 1px solid #5ff0e2; background: rgba(12,11,40,.95); box-shadow: 0 8px 34px rgba(0,0,0,.55), 0 0 26px -8px #5ff0e2; color: #fff; text-align: center; }
+  #tu-text { margin: 0; font-size: 16px; line-height: 1.4; } #tu-text b { color: #ffd48a; }
+  .tu-foot { display: flex; align-items: center; gap: 10px; margin-top: 9px; }
+  #tu-dots { flex: 1; text-align: left; color: #a8a3d6; font-size: 13px; }
+  .tu-foot button { pointer-events: auto; min-height: 34px; padding: 6px 14px; border-radius: 10px; border: 1px solid rgba(142,150,255,.4); background: transparent; color: #cfcaf5; font: inherit; font-size: 14px; cursor: pointer; }
+  #tu-next { border-color: #5ff0e2; background: rgba(95,240,226,.16); color: #fff; font-weight: 700; } #tu-next[hidden] { display: none; }
+  .tuto-hi, .tuto-go { outline: 3px solid #5ff0e2 !important; outline-offset: 4px; animation: tuHi 1.1s ease-in-out infinite alternate; }
+  @keyframes tuHi { from { outline-color: rgba(95,240,226,.35); } to { outline-color: #5ff0e2; } }
+  @media (prefers-reduced-motion: reduce) { .tuto-hi, .tuto-go { animation: none; } }
+  body.mobile.short #tuto { top: 8px; } body.mobile.short #tuto.shop, body.mobile.short #tuto.low { top: auto; bottom: 8px; }
+  body.mobile.short .tu-card { max-width: 400px; padding: 8px 14px 7px; } body.mobile.short #tu-text { font-size: 14px; } body.mobile.short .tu-foot { margin-top: 5px; }
   #mspells { display: none; position: absolute; z-index: 12; }
   body.playing #mspells { display: flex; }
   body:not(.mobile) #mspells { left: 50%; bottom: 18px; transform: translateX(-50%); gap: 10px; padding: 8px 10px 14px; border-radius: 14px; background: rgba(10,10,34,.62); border: 1px solid rgba(142,150,255,.28); }
+  .ms[hidden] { display: none !important; }
   .ms { --k: 0; position: relative; width: 58px; height: 58px; padding: 0; border-radius: 12px; border: 2px solid var(--c); background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--c) 42%, #14123a), #0c0b26 85%); color: #fff; cursor: pointer; touch-action: none; font-family: Arial, sans-serif; }
   .ms svg { position: absolute; inset: 15%; width: 70%; height: 70%; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
   .ms em { position: absolute; top: -7px; right: -7px; min-width: 20px; padding: 1px 5px; border-radius: 9px; background: var(--c); color: #14102a; font: 700 12px/16px Arial, sans-serif; pointer-events: none; } .ms em:empty { display: none; }
@@ -514,6 +529,7 @@
   #ch-msg { flex-basis: 100%; color: #ff9ab0; font-size: 14px; } #ch-msg:empty { display: none; }
   .ch-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; margin-bottom: 10px; }
   .ch-head b { font-size: 18px; } .ch-head small { color: var(--sd-muted); font-size: 13px; }
+  #ch-modes { justify-content: flex-start; margin: 0 0 12px; }
   .ch-row { display: grid; grid-template-columns: 44px minmax(0, 1.1fr) 84px minmax(0, 2.4fr); align-items: center; gap: 4px 14px; padding: 9px 10px; border-top: 1px solid rgba(255,255,255,.08); text-align: left; }
   .ch-row.last { background: rgba(95,240,226,.12); border-radius: 10px; }
   .ch-rank { color: var(--sd-muted); font-size: 15px; text-align: center; } .ch-row.top .ch-rank { color: #ffd48a; font-size: 19px; font-weight: 700; }
@@ -650,7 +666,7 @@
   #manual-picker button { font: inherit; color: var(--sd-text); cursor: pointer; } #manual-picker svg { width: 26px; height: 26px; flex: none; fill: none; stroke: var(--c); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .mp-slot { display: flex; align-items: center; gap: 9px; padding: 9px 11px; border-radius: 12px; border: 2px solid rgba(142,150,255,.25); background: rgba(20,18,58,.8); min-width: 0; } .mp-slot b { font-size: 14px; line-height: 1.2; text-align: left; } .mp-slot.on { border-color: var(--c); box-shadow: 0 0 18px -5px var(--c); }
   .mp-slot kbd { min-width: 24px; padding: 2px 6px; border-radius: 6px; background: #1b1948; border: 1px solid var(--c); font: 700 14px/18px Arial, sans-serif; text-align: center; }
-  .mp-spell { display: flex; align-items: center; gap: 8px; padding: 7px 13px 7px 9px; border-radius: 999px; border: 1px solid var(--c); background: rgba(20,18,58,.6); font-size: 13px !important; } .mp-spell:hover { background: rgba(60,54,130,.7); } .mp-spell.used { opacity: .5; }
+  .mp-spell { display: flex; align-items: center; gap: 8px; padding: 7px 13px 7px 9px; border-radius: 999px; border: 1px solid var(--c); background: rgba(20,18,58,.6); font-size: 13px !important; } .mp-spell:hover { background: rgba(60,54,130,.7); } .mp-spell.used { opacity: .5; } .mp-spell.shut { filter: grayscale(1); opacity: .42; border-style: dashed; } .mp-slot.shut { border-style: dashed; opacity: .6; cursor: default; }
   .mp-info { font-size: 13px; line-height: 1.45; min-height: 19px; }
   #weapon-select .sd-wrap { gap: 0; }
   body.mobile.short #weapon-select .sd-head { padding: 0; margin: 0 0 4px; } body.mobile.short #weapon-select .sd-rule, body.mobile.short #weapon-select .sd-sub { display: none; } body.mobile.short #weapon-select .sd-title { font-size: 21px; }
@@ -808,6 +824,7 @@
     </div>
     <div class="sd-panel ch-board">
       <div class="ch-head"><b id="ch-title"></b><small id="ch-note"></small></div>
+      <div class="shop-tabs" id="ch-modes"><button type="button" class="shop-tab-btn" data-m="solo">Solo</button><button type="button" class="shop-tab-btn" data-m="multi">Multijoueur</button></div>
       <div id="ch-rows"></div>
     </div>
     <div class="sd-foot"><button class="sd-back" id="btn-back-from-challenge">← Retour</button></div>
@@ -825,6 +842,7 @@
       <div class="shop-tabs">
         <button class="shop-tab-btn" id="shop-tab-weapons">Armes</button>
         <button class="shop-tab-btn" id="shop-tab-global">Global</button>
+        <button class="shop-tab-btn" id="shop-tab-manual">Sorts manuels</button>
         <button class="shop-tab-btn" id="shop-tab-fusion">Fusions</button>
       </div>
     </header>
@@ -980,7 +998,7 @@
   <div class="sd-wrap">
     <header class="sd-head">
       <h1 class="sd-title">Préparation</h1>
-      <div class="sd-sub">Choisis tes 3 sorts manuels, puis ta première arme pour commencer</div>
+      <div class="sd-sub">Choisis tes sorts manuels, puis ta première arme pour commencer</div>
       <div class="sd-rule"><i></i></div>
     </header>
     <h2 class="mp-h">Sorts manuels</h2>
@@ -992,6 +1010,9 @@
 </div>
 
 <!-- LEVEL UP / CAISSE DE BOSS -->
+<!-- TUTORIEL -->
+<div id="tuto" hidden><div class="tu-card"><p id="tu-text" aria-live="polite"></p><div class="tu-foot"><span id="tu-dots"></span><button type="button" id="tu-skip">Passer</button><button type="button" id="tu-next">Suivant</button></div></div></div>
+
 <div id="levelup" class="overlay">
   <h1 id="levelup-title">Niveau supérieur !</h1>
   <div id="upgrade-choices" style="display:flex; flex-wrap:wrap; justify-content:center;"></div>
@@ -1289,27 +1310,31 @@ for (const n of ['touchend', 'touchcancel']) joystickZone.addEventListener(n, e 
 // SORTS MANUELS : 3 sorts lances par le joueur (touches & e " ou boutons tactiles). Pour ajouter un sort : MANUAL et castManual
 // =========================================================
 const MANUAL = [
-  { id: 'dash', name: 'Bond lunaire', color: '#7fe3ff', cd: 5, desc: 'File dans ta direction sans prendre de dégâts.', icon: '<path d="M4 16h9M2 11h8M6 21h6"/><path d="M14 6l8 8-8 8"/>' },
-  { id: 'wave', name: 'Onde stellaire', color: '#ffc861', cd: 12, desc: 'Repousse et blesse les ennemis, et efface les tirs autour de toi.', icon: '<circle cx="14" cy="14" r="3"/><path d="M14 6a8 8 0 0 1 8 8M14 22a8 8 0 0 1-8-8M14 2a12 12 0 0 1 12 12M14 26A12 12 0 0 1 2 14"/>' },
+  { id: 'dash', name: 'Bond lunaire', color: '#7fe3ff', cd: 5, desc: 'Le personnage file droit devant sans prendre de dégâts.', icon: '<path d="M4 16h9M2 11h8M6 21h6"/><path d="M14 6l8 8-8 8"/>' },
+  { id: 'wave', name: 'Onde stellaire', color: '#ffc861', cd: 12, desc: 'Repousse et blesse les ennemis, et efface les tirs autour du personnage.', icon: '<circle cx="14" cy="14" r="3"/><path d="M14 6a8 8 0 0 1 8 8M14 22a8 8 0 0 1-8-8M14 2a12 12 0 0 1 12 12M14 26A12 12 0 0 1 2 14"/>' },
   { id: 'eclipse', name: 'Éclipse', color: '#c58bff', cd: 50, desc: "Fige tous les ennemis à l'écran pendant 4 s (2 s pour les boss).", icon: '<circle cx="14" cy="14" r="10"/><path d="M18 5a10 10 0 0 0 0 18 7.5 10 0 0 1 0-18z" fill="#fff"/>' },
-  { id: 'wall', name: 'Rempart runique', color: '#8f9bff', cd: 18, desc: 'Dresse devant toi un mur infranchissable pendant 8 s, pour les monstres comme pour toi.', icon: '<path d="M3 8h22v14H3zM3 15h22M10 8v7M18 8v7M7 15v7M14 15v7M21 15v7"/>' },
-  { id: 'portal', name: 'Portails jumeaux', color: '#ff9a5c', cd: 22, desc: "Lance-le deux fois pour poser deux portails reliés. Tu peux les traverser 4 fois.", icon: '<ellipse cx="8" cy="14" rx="4.5" ry="9"/><ellipse cx="20" cy="14" rx="4.5" ry="9"/><path d="M12 14h4"/>' },
-  { id: 'bubble', name: "Bulle d'astre", color: '#8fe3ff', cd: 30, desc: "Te rend intouchable pendant 3 s et renvoie les tirs.", icon: '<circle cx="14" cy="14" r="11"/><path d="M7 12a8 8 0 0 1 5-5"/><path d="M17 13l1.200 2.800L21 17l-2.800 1.200L17 21l-1.200-2.800L13 17l2.800-1.200z"/>' },
-  { id: 'magnet', name: "Appel des étoiles", color: '#ffd23e', cd: 45, desc: "Attire vers toi l'expérience et les objets visibles à l'écran.", icon: '<path d="M6 4v9a8 8 0 0 0 16 0V4h-5v9a3 3 0 0 1-6 0V4zM6 9h5M17 9h5"/><path d="M14 24v2M7 23l-1 2M21 23l1 2"/>' },
-  { id: 'decoy', name: "Sosie", color: '#b9a4ff', cd: 25, desc: "Laisse ton double sur place : les monstres le poursuivent 5 s, puis il explose.", icon: '<circle cx="10" cy="8" r="4"/><path d="M3 24c0-6 3-9 7-9s7 3 7 9"/><path d="M18 5a4 4 0 0 1 0 7M20 15c3 1 5 4 5 9" stroke-dasharray="2 3"/>' },
-  { id: 'well', name: "Puits d'étoiles", color: '#c08cff', cd: 20, desc: "Rassemble les monstres en un point devant toi, puis les écrase.", icon: '<circle cx="14" cy="14" r="3.500"/><path d="M14 3c7 0 10 6 7 11M25 14c0 7-6 10-11 7M14 25c-7 0-10-6-7-11M3 14c0-7 6-10 11-7"/>' },
-  { id: 'shadow', name: "Pas d'ombre", color: '#ff8fe0', cd: 16, desc: "Te téléporte à l'endroit le plus dégagé de l'écran.", icon: '<path d="M4 23c0-6 2-9 5-9s5 3 5 9" stroke-dasharray="2 3"/><circle cx="9" cy="9" r="3" stroke-dasharray="2 3"/><path d="M21 3v18M16 16l5 5 5-5"/>' },
-  { id: 'lane', name: "Mer fendue", color: '#6fd0f0', cd: 16, desc: "Ouvre devant toi un couloir où aucun monstre n'entre pendant 3 s.", icon: '<path d="M9 3c-4 4 3 7 0 11s2 7-1 11M19 3c4 4-3 7 0 11s-2 7 1 11"/><path d="M14 23V7M11 10l3-3 3 3"/>' },
-  { id: 'comet', name: "Ailes de comète", color: '#7df5d0', cd: 22, desc: "Tu cours 50 % plus vite pendant 4 s et ton sillage ralentit les monstres.", icon: '<path d="M14 21C6 21 3 14 3 6c5 0 9 3 11 8 2-5 6-8 11-8 0 8-3 15-11 15z"/><path d="M14 14v11"/>' },
-  { id: 'runes', name: "Runes sentinelles", color: '#5fe8b0', cd: 18, desc: "Pose 6 runes autour de toi : elles étourdissent les monstres qui marchent dessus.", icon: '<circle cx="14" cy="14" r="11"/><path d="M14 6v16M14 6l5 5-5 4 5 4"/>' },
+  { id: 'wall', name: 'Rempart runique', color: '#8f9bff', cd: 18, desc: 'Dresse devant le personnage un mur que rien ne traverse pendant 8 s, pas même lui.', icon: '<path d="M3 8h22v14H3zM3 15h22M10 8v7M18 8v7M7 15v7M14 15v7M21 15v7"/>' },
+  { id: 'portal', name: 'Portails jumeaux', color: '#ff9a5c', cd: 22, desc: "Se lance deux fois pour poser deux portails reliés. Le personnage peut les traverser 4 fois.", icon: '<ellipse cx="8" cy="14" rx="4.5" ry="9"/><ellipse cx="20" cy="14" rx="4.5" ry="9"/><path d="M12 14h4"/>' },
+  { id: 'bubble', name: "Bulle d'astre", color: '#8fe3ff', cd: 30, desc: "Rend le personnage intouchable pendant 3 s et renvoie les tirs.", icon: '<circle cx="14" cy="14" r="11"/><path d="M7 12a8 8 0 0 1 5-5"/><path d="M17 13l1.200 2.800L21 17l-2.800 1.200L17 21l-1.200-2.800L13 17l2.800-1.200z"/>' },
+  { id: 'magnet', name: "Appel des étoiles", color: '#ffd23e', cd: 45, desc: "Attire vers le personnage l'expérience et les objets visibles à l'écran.", icon: '<path d="M6 4v9a8 8 0 0 0 16 0V4h-5v9a3 3 0 0 1-6 0V4zM6 9h5M17 9h5"/><path d="M14 24v2M7 23l-1 2M21 23l1 2"/>' },
+  { id: 'decoy', name: "Sosie", color: '#b9a4ff', cd: 25, desc: "Laisse un double du personnage sur place : les monstres le poursuivent 5 s, puis il explose.", icon: '<circle cx="10" cy="8" r="4"/><path d="M3 24c0-6 3-9 7-9s7 3 7 9"/><path d="M18 5a4 4 0 0 1 0 7M20 15c3 1 5 4 5 9" stroke-dasharray="2 3"/>' },
+  { id: 'well', name: "Puits d'étoiles", color: '#c08cff', cd: 20, desc: "Rassemble les monstres en un point devant le personnage, puis les écrase.", icon: '<circle cx="14" cy="14" r="3.500"/><path d="M14 3c7 0 10 6 7 11M25 14c0 7-6 10-11 7M14 25c-7 0-10-6-7-11M3 14c0-7 6-10 11-7"/>' },
+  { id: 'shadow', name: "Pas d'ombre", color: '#ff8fe0', cd: 16, desc: "Téléporte le personnage à l'endroit le plus dégagé de l'écran.", icon: '<path d="M4 23c0-6 2-9 5-9s5 3 5 9" stroke-dasharray="2 3"/><circle cx="9" cy="9" r="3" stroke-dasharray="2 3"/><path d="M21 3v18M16 16l5 5 5-5"/>' },
+  { id: 'lane', name: "Mer fendue", color: '#6fd0f0', cd: 16, desc: "Ouvre devant le personnage un couloir qui repousse les monstres pendant 3 s.", icon: '<path d="M9 3c-4 4 3 7 0 11s2 7-1 11M19 3c4 4-3 7 0 11s-2 7 1 11"/><path d="M14 23V7M11 10l3-3 3 3"/>' },
+  { id: 'comet', name: "Ailes de comète", color: '#7df5d0', cd: 22, desc: "Le personnage court 50 % plus vite pendant 4 s et son sillage ralentit les monstres.", icon: '<path d="M14 21C6 21 3 14 3 6c5 0 9 3 11 8 2-5 6-8 11-8 0 8-3 15-11 15z"/><path d="M14 14v11"/>' },
+  { id: 'runes', name: "Runes sentinelles", color: '#5fe8b0', cd: 18, desc: "Pose 6 runes autour du personnage : elles étourdissent les monstres qui marchent dessus.", icon: '<circle cx="14" cy="14" r="11"/><path d="M14 6v16M14 6l5 5-5 4 5 4"/>' },
   { id: 'mini', name: "Rapetissement", color: '#ff7ad0', cd: 40, desc: "Réduit les monstres à l'écran pendant 6 s : ils font deux fois moins de dégâts.", icon: '<path d="M4 4l7 7M11 5v6H5M24 24l-7-7M17 23v-6h6M24 4l-7 7M17 5v6h6M4 24l7-7M11 23v-6H5"/>' },
-  { id: 'moon', name: "Faucheuse lunaire", color: '#e6dcff', cd: 30, desc: "Tranche tout autour de toi et achève les monstres sous 40 % de vie.", icon: '<path d="M20 4A11 11 0 1 0 24 19 9 9 0 0 1 20 4z"/><path d="M5 25L24 6" stroke-dasharray="3 3"/>' }
+  { id: 'moon', name: "Faucheuse lunaire", color: '#e6dcff', cd: 30, desc: "Tranche tout autour du personnage et achève les monstres sous 40 % de vie.", icon: '<path d="M20 4A11 11 0 1 0 24 19 9 9 0 0 1 20 4z"/><path d="M5 25L24 6" stroke-dasharray="3 3"/>' }
 ];
 const MANUAL_CAST = {};   // sorts ecrits avec les outils des fusions (voir "SORTS MANUELS dessines")
 const manualDef = id => MANUAL.find(m => m.id === id);
-// Les 3 sorts choisis par le joueur (save.manual), toujours differents et valides
+// Sorts manuels et emplacements achetes en boutique. Offerts : le Bond lunaire et le premier emplacement. Le mode test ouvre tout.
+const FREE_SPELL = 'dash', SPELL_PRICE = 1500, SLOT_PRICES = [0, 5000, 10000];
+const manualOpen = id => id === FREE_SPELL || (!!save.unlocks && (testMode || !!(save.unlocks.man || {})[id]));
+const slotsOpen = () => !save.unlocks ? 1 : testMode ? 3 : save.unlocks.slots || 1;
+// Les sorts choisis par le joueur (save.manual), toujours differents, valides et debloques
 function manualSlots() {
-  const ids = MANUAL.map(m => m.id), out = []; for (const id of [...(Array.isArray(save.manual) ? save.manual : []), ...ids]) if (ids.includes(id) && !out.includes(id) && out.length < 3) out.push(id);
+  const ids = MANUAL.map(m => m.id).filter(manualOpen), n = slotsOpen(), out = []; for (const id of [...(Array.isArray(save.manual) ? save.manual : []), ...ids]) if (ids.includes(id) && !out.includes(id) && out.length < n) out.push(id);
   return out;
 }
 const MANUAL_KEYS = ['&', 'é', '"'], DASH_TIME = 12, DASH_SPEED = 17, WAVE_TIME = 20, WAVE_R = 240, ECLIPSE_TIME = 240, WALL_TIME = 480, WALL_LEN = 270, WALL_HALF = 12, PORTAL_USES = 4;
@@ -1438,6 +1463,7 @@ msBox.innerHTML = '<button type="button" class="ms"><span class="ico"></span><sp
 const msBtns = [...msBox.children];
 msBtns.forEach((b, k) => { b.tabIndex = -1; b.addEventListener('pointerdown', e => { e.preventDefault(); if (e.button > 0) return; castManual(k); }); b.addEventListener('contextmenu', e => e.preventDefault()); });
 function buildManualHud() {
+  const open = manualSlots().length; msBtns.forEach((b, k) => { b.hidden = k >= open; });
   manualSlots().forEach((id, k) => { const m = manualDef(id), b = msBtns[k]; b.style.setProperty('--c', m.color); b.setAttribute('aria-label', m.name); b.querySelector('.ico').innerHTML = manualIcon(m); b.querySelector('kbd').textContent = manualKeys[k]; b.querySelector('.tip').innerHTML = `<b>${m.name}</b>${m.desc}<br><small>Recharge : ${m.cd} s</small>`; msSeen[k] = null; });
 }
 buildManualHud();
@@ -1453,17 +1479,24 @@ function syncManualHud() {
 // ----- Choix des 3 sorts, sur l'ecran de l'arme de depart : on touche un emplacement, puis un sort. Un sort deja pris change de place
 let manualPick = 0;
 function renderManualPicker(info) {
-  const slots = manualSlots(), box = document.getElementById('manual-picker'), show = manualDef(info || slots[manualPick]);
-  box.innerHTML = `<div class="mp-slots">${slots.map((id, k) => { const m = manualDef(id); return `<button type="button" class="mp-slot${k === manualPick ? ' on' : ''}" data-k="${k}" style="--c:${m.color}" aria-pressed="${k === manualPick}"><kbd>${isMobile() ? k + 1 : manualKeys[k]}</kbd>${manualIcon(m)}<b>${m.name}</b></button>`; }).join('')}</div>
-    <div class="mp-list">${MANUAL.map(m => `<button type="button" class="mp-spell${slots.includes(m.id) ? ' used' : ''}" data-id="${m.id}" style="--c:${m.color}" aria-label="${m.name}">${manualIcon(m)}<span>${m.name}</span></button>`).join('')}</div>
-    <p class="mp-info"><b style="color:${show.color}">${show.name}</b> ${show.desc} <small>Recharge : ${show.cd} s</small></p>`;
-  box.querySelectorAll('.mp-slot').forEach(b => { b.onclick = () => { manualPick = +b.dataset.k; renderManualPicker(); }; });
+  const slots = manualSlots(), open = slotsOpen(), box = document.getElementById('manual-picker'), key = k => isMobile() ? k + 1 : manualKeys[k];
+  const about = m => `<b style="color:${m.color}">${m.name}</b> ${m.desc} <small>${manualOpen(m.id) ? 'Recharge : ' + m.cd + ' s' : '🔒 À débloquer en boutique : ' + SPELL_PRICE.toLocaleString('fr-FR') + ' pièces'}</small>`;
+  if (manualPick >= open) manualPick = 0;
+  box.innerHTML = `<div class="mp-slots">${[0, 1, 2].map(k => {
+      if (k >= open) return `<div class="mp-slot shut" style="--c:#8a86b8"><kbd>${key(k)}</kbd><b>🔒 ${SLOT_PRICES[k].toLocaleString('fr-FR')} pièces, en boutique</b></div>`;
+      const m = manualDef(slots[k]); return `<button type="button" class="mp-slot${k === manualPick ? ' on' : ''}" data-k="${k}" style="--c:${m ? m.color : '#8a86b8'}" aria-pressed="${k === manualPick}"><kbd>${key(k)}</kbd>${m ? manualIcon(m) : ''}<b>${m ? m.name : 'Emplacement libre'}</b></button>`; }).join('')}</div>
+    <div class="mp-list">${MANUAL.map(m => `<button type="button" class="mp-spell${manualOpen(m.id) ? slots.includes(m.id) ? ' used' : '' : ' shut'}" data-id="${m.id}" style="--c:${m.color}" aria-label="${m.name}${manualOpen(m.id) ? '' : ' (verrouillé)'}">${manualIcon(m)}<span>${m.name}</span></button>`).join('')}</div>
+    <p class="mp-info">${about(manualDef(info || slots[manualPick] || slots[0]))}</p>`;
+  box.querySelectorAll('button.mp-slot').forEach(b => { b.onclick = () => { manualPick = +b.dataset.k; renderManualPicker(); }; });
   box.querySelectorAll('.mp-spell').forEach(b => {
     b.onclick = () => {
-      const now = manualSlots(), id = b.dataset.id, was = now.indexOf(id); if (was >= 0) now[was] = now[manualPick]; now[manualPick] = id; save.manual = now; writeSave();
-      manualPick = (manualPick + 1) % 3; buildManualHud(); renderManualPicker(id);
+      const now = manualSlots(), id = b.dataset.id, was = now.indexOf(id), at = Math.min(manualPick, now.length);
+      if (!manualOpen(id)) { Sound.sfx('error'); renderManualPicker(id); return; }
+      if (was >= 0 && at >= now.length) return;            // deja equipe : rien a mettre a sa place
+      if (was >= 0) now[was] = now[at]; now[at] = id; save.manual = now; writeSave();
+      manualPick = (at + 1) % slotsOpen(); buildManualHud(); renderManualPicker(id);
     };
-    b.onmouseenter = () => { const m = manualDef(b.dataset.id); box.querySelector('.mp-info').innerHTML = `<b style="color:${m.color}">${m.name}</b> ${m.desc} <small>Recharge : ${m.cd} s</small>`; };
+    b.onmouseenter = () => { box.querySelector('.mp-info').innerHTML = about(manualDef(b.dataset.id)); };
   });
 }
 window.addEventListener('keydown', e => {
@@ -1898,14 +1931,14 @@ function damageEnemy(idx, dmg, hitX, hitY, weaponId) {
 const weaponConfig = {
   aura: {
     shop: 0.5, power: 4, name: 'Aura', color: '#9d4edd', desc: "Blesse en continu les ennemis proches",
-    base: { radius: 70, tickDamage: 4, tickInterval: 20 },
-    perLevel: { radius: 6, tickDamage: 2, tickInterval: -1 },
-    mins: { tickInterval: 8 },
+    base: { radius: 70, tickDamage: 11, tickInterval: 48 },   // peu de coups, mais forts
+    perLevel: { radius: 6, tickDamage: 4.2, tickInterval: -3 },
+    mins: { tickInterval: 18 },
     evolvedName: 'Aura de vie', evolvedDesc: "Rend un peu de vie à chaque coup",
     evolvedBonus: { lifesteal: 0.03 }
   },
   orbit: {
-    shop: 0.9, power: 11.4, name: 'Orbite', color: '#a79fc6', desc: "Des rochers tournent autour de toi",
+    shop: 0.9, power: 11.4, name: 'Orbite', color: '#a79fc6', desc: "Des rochers tournent autour du personnage",
     base: { radius: 70, speed: 0.03, damage: 9, size: 10, hitCooldown: 15 },
     perLevel: { damage: 3, speed: 0.003 },
     evolvedName: 'Orbite glaciale', evolvedDesc: "Chaque impact ralentit de 20 %",
@@ -1928,7 +1961,7 @@ const weaponConfig = {
     evolvedBonus: { salvoCount: 3 }
   },
   trail: {
-    shop: 0.52, power: 0.77, name: 'Traînée ardente', color: '#ff7b00', desc: "Laisse un tapis de flammes derrière toi",
+    shop: 0.52, power: 0.77, name: 'Traînée ardente', color: '#ff7b00', desc: "Laisse un tapis de flammes derrière le personnage",
     base: { radius: 30, tickDamage: 3, tickInterval: 15, duration: 120, dropInterval: 12 },
     perLevel: { radius: 3, tickDamage: 1, tickInterval: -0.5, duration: 10, dropInterval: -0.5 },
     mins: { tickInterval: 6, dropInterval: 4 },
@@ -1961,7 +1994,7 @@ const weaponConfig = {
   },
   quake: {
     shop: 0.6, power: 0.8, name: 'Tremblement', color: '#c9a36b',
-    desc: "Fissure le sol autour de toi en 3 secousses",
+    desc: "Fissure le sol autour du personnage en 3 secousses",
     base: { damage: 20, cooldown: 200, radius: 170 },
     perLevel: { damage: 10.5, cooldown: -10, radius: 12 },
     mins: { cooldown: 90 },
@@ -1970,7 +2003,7 @@ const weaponConfig = {
   },
   telekinesis: {
     power: 0.75, name: 'Télékinésie', color: '#ff7ad9',
-    desc: "Des orbes s'éloignent de toi en arc de cercle",
+    desc: "Des orbes s'éloignent du personnage en arc de cercle",
     base: { damage: 18, cooldown: 130, range: 190, size: 16 },
     perLevel: { damage: 5, cooldown: -6, range: 10, size: 1 },
     mins: { cooldown: 70 },
@@ -2704,9 +2737,16 @@ function biggestGroup(view, reach, taken) {
   }
   return best;
 }
+// Tornade et orage : pause fixe entre la fin d'un sort et le suivant, que rien ne raccourcit (sinon il semble se teleporter)
+const CAST_REST = 30;
+function castRest(w, active) {
+  if (active.length) { w.rest = CAST_REST; return false; }
+  if (w.rest > 0) w.rest--;
+  return !(w.rest > 0);
+}
 function updateTempest(w) {
   const view = screenBounds();
-  if (!w.clouds.length && enemies.length) {   // aucun delai, comme la tornade
+  if (castRest(w, w.clouds) && enemies.length) {   // comme la tornade
     const taken = [];
     for (let n = 0; n < w.count; n++) {
       const g = biggestGroup(view, w.radius, taken), x = g ? g.x : view.l + Math.random() * (view.r - view.l), y = g ? g.y : view.t + Math.random() * (view.b - view.t), a = Math.random() * 6.2832;
@@ -3030,7 +3070,8 @@ const bare = w => !!(w.fuse && FUSIONS[w.fuse.kind].bare);   // le visuel du sor
 const oldFuse = w => w.fuse && !w.fuse.G ? w.fuse : null;        // premieres fusions, ecrites a la main dans chaque sort
 const gOn = (w, ev, ...a) => { const C = gOf(w); if (C && C.G[ev]) gRun(C, C.G[ev], ...a); };
 // Force du sort greffe : ses achats en boutique comptent donc aussi
-const G_REF = { aura: w => w.tickDamage * 2.4, orbit: w => w.damage * 1.2, sniper: w => w.damage * 0.4, rocket: w => w.damage * 0.75, trail: w => w.tickDamage * 4.5, meteor: w => w.damage * 0.45, tornado: w => w.damage * 4,
+const AURA_BEAT = 13 / 27, AURA_HIT = 18 / 40.4;   // fusions de l'aura : reglees pour des coups deux fois plus frequents et plus faibles, elles gardent ce rythme
+const G_REF = { aura: w => w.tickDamage * AURA_HIT * 2.4, orbit: w => w.damage * 1.2, sniper: w => w.damage * 0.4, rocket: w => w.damage * 0.75, trail: w => w.tickDamage * 4.5, meteor: w => w.damage * 0.45, tornado: w => w.damage * 4,
   stalagmite: w => w.damage * 0.55, quake: w => w.damage * 0.5, telekinesis: w => w.damage * 0.9, synapse: w => w.damage * 0.75, lightning: w => w.damage * 0.45, tempest: w => w.damage * 1.5 };
 function graftFuse(kind, a, b) {
   const R = FUSIONS[kind];
@@ -3368,7 +3409,7 @@ function updateWeapons() {
       if (oldFuse(w)) updateTwisters(w, w.twisters, screenBounds()); // fusion meteorite cyclonique
     } else if (w.id === 'tornado') {
       const view = screenBounds();
-      if (!w.twisters.length && enemies.length) {   // aucun delai : la relance part des que la precedente se termine
+      if (castRest(w, w.twisters) && enemies.length) {   // relance une demi-seconde apres la fin de la precedente
         // chaque lancer fait apparaitre w.count tornades, chacune sur le plus gros groupe d'ennemis encore libre a l'ecran
         const reach2 = w.radius * w.radius * 2.25, spots = [];
         for (let n = 0; n < (w.blasts ? 1 : w.count); n++) {
@@ -4747,6 +4788,7 @@ document.getElementById('btn-back-from-quests').onclick = closePage;
 // NAVIGATION ENTRE ECRANS
 // =========================================================
 function hideAllOverlays() {
+  if (document.getElementById('shop').style.display === 'flex') setTimeout(() => { if (document.getElementById('shop').style.display !== 'flex') Tuto.leave(); }, 0);
   ['main-menu', 'level-select', 'challenge', 'shop', 'codex', 'achv', 'quests', 'character', 'settings', 'credits', 'quit-confirm', 'weapon-select', 'levelup', 'gameover', 'pause-menu', 'testpanel']
     .forEach(id => document.getElementById(id).style.display = 'none');
   document.getElementById('coin-display').style.top = '46px';
@@ -4786,6 +4828,7 @@ document.getElementById('btn-all-maps').onclick = () => { save.allMaps = !save.a
 document.getElementById('btn-back-from-shop').onclick = showMainMenu;
 document.getElementById('shop-tab-weapons').onclick = () => { shopTab = 'weapons'; showShop(); };
 document.getElementById('shop-tab-global').onclick = () => { shopTab = 'global'; showShop(); };
+document.getElementById('shop-tab-manual').onclick = () => { shopTab = 'manual'; showShop(); };
 document.getElementById('shop-tab-fusion').onclick = () => { shopTab = 'fusion'; showShop(); };
 
 // =========================================================
@@ -4804,7 +4847,7 @@ function showWeaponSelect() {
     card.style.setProperty('--wc', cfg.color);
     card.innerHTML = `<div class="shp-wicon">${gameIcon(id, cfg.color, 30)}</div><div><b>${cfg.name}</b><small>${cfg.desc}</small></div>`;
     const choose = () => {
-      testMode = false; runLive = true; updateTracker(true);
+      testMode = false; buildManualHud(); runLive = true; updateTracker(true); openRun(); setTimeout(Tuto.game, 0);
       player.weapons.push(createWeaponInstance(id));
       weaponSelectDiv.style.display = 'none';
       stopMenuBg();
@@ -4890,6 +4933,7 @@ function applyFusion(kind) {
     // support : le tremblement. Une secousse souleve tout, puis une seule chute.
     a.fuse = { kind, dmg: a.damage * 2 + b.damage * 2 };
   }
+  for (const w of from.map(id => player.weapons.find(x => x.id === id && x.fuse))) if (w && w.id === 'aura') { w.tickInterval *= AURA_BEAT; w.tickDamage *= AURA_HIT; w.tickTimer = 0; }
   fusedOut.push(...from);
   player.weapons.splice(player.weapons.indexOf(gone), 1);
   bump('fusions'); record('fused', player.weapons.filter(w => w.fuse).length);
@@ -4991,7 +5035,7 @@ function syncTestHud() {
   }
 }
 document.getElementById('btn-test-mode').onclick = () => {
-  testMode = true; testInvincible = false;
+  testMode = true; testInvincible = false; buildManualHud();   // le mode test ouvre les 3 emplacements
   player.weapons.push(createWeaponInstance('aura'));
   weaponSelectDiv.style.display = 'none'; stopMenuBg();
   gameRunning = true; loop(); openTestPanel();
@@ -5088,6 +5132,7 @@ function endGame(victory) {
 
   document.getElementById('gameover-title').textContent = victory ? 'Carte terminée !' : challenge ? 'Fin du challenge' : 'Tu es tombé...';
   document.getElementById('final-rank').textContent = mine ? (mine.rank ? mine.rank === 1 ? 'Nouveau record sur cette carte !' : mine.rank + 'e de tes survies sur cette carte' : 'Hors de tes 100 meilleures survies') : opens ? 'Mode challenge débloqué sur cette carte !' : '';
+  if (mine && mine.local) document.getElementById('final-rank').textContent += ' (pas de connexion au départ : score gardé sur cet appareil)';
   document.getElementById('btn-see-board').style.display = challenge ? '' : 'none';
   document.getElementById('final-time').textContent = (victory ? 'Boss final vaincu en ' : 'Tu as survécu ') + min + ':' + sec + ' — Niveau ' + player.level;
   document.getElementById('coins-earned').textContent = '+' + runCoins + ' 🪙 gagnées cette partie';
@@ -5883,6 +5928,9 @@ function ensureStats() {
   save.stats = Object.assign({ games: 0, kills: 0, bosses: 0, wins: 0, bestTime: 0, bestLevel: 0, levelBest: {} }, save.stats || {});
   if (!save.stats.levelBest) save.stats.levelBest = {};
   if (!save.unlocks) save.unlocks = { evo: {}, fusions: 0 };
+  if (!save.unlocks.man) save.unlocks.man = {};
+  if (!save.unlocks.slots) save.unlocks.slots = 1;
+  if (!save.tuto) save.tuto = save.stats.games > 0 ? { game: 1, shop: 1 } : {};   // un joueur qui a deja joue n'a pas le tutoriel (il peut le revoir dans les parametres)
   // Sorts retires du jeu : l'or depense en boutique est rembourse et leur trace disparait de l'encyclopedie
   for (const id of ['sword']) {
     for (const k in (save.permaUpgrades || {})[id] || {}) for (let n = 0; n < save.permaUpgrades[id][k]; n++) save.coins += Math.ceil(12 * Math.pow(1.13, n));
@@ -6473,7 +6521,7 @@ function renderLevelDetail() {
 const ONLINE = { url: 'https://vpzwczcqfrgfcxidnyih.supabase.co', key: 'sb_publishable_vnFCRplNf0-0EULdZpv-Qg_9qXM1ecC' };
 const BOARD_MAX = 100, SCORE_KEY = 'arvelis-scores';
 let boards = { maps: {}, wait: [] }, lastScore = null, chMap = 0;   // wait : scores a envoyer (partie finie sans internet)
-const scoresReady = storeGet(SCORE_KEY).then(r => { const o = r && r.value && JSON.parse(r.value); if (o && o.maps) boards = { maps: o.maps, wait: Array.isArray(o.wait) ? o.wait : [] }; }).catch(() => {});
+const scoresReady = storeGet(SCORE_KEY).then(r => { const o = r && r.value && JSON.parse(r.value); if (o && o.maps) boards = { maps: o.maps, wait: Array.isArray(o.wait) ? o.wait.filter(s => s.run) : [] }; }).catch(() => {});
 const writeScores = () => storeSet(SCORE_KEY, JSON.stringify(boards));
 const cleanName = t => String(t || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim().replace(/^((?:[\ud800-\udbff][\udc00-\udfff]|[^]){16})[^]*$/, '$1').trim();
 const safeText = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -6481,19 +6529,32 @@ const safeText = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) 
 function runSpells() {
   return [...player.weapons.map(w => w.fuse ? 'f:' + w.fuse.kind : w.id + (w.evolved ? '*' : '')), ...Object.keys(runQuest.man || {}).map(k => 'm:' + k)];
 }
+// Duree reelle : la base note l'heure de depart et donne un numero de partie ; elle refuse ensuite un score plus long que le temps ecoule.
+// Sans reponse dans les 20 premieres secondes, le score restera sur l'appareil.
+let runTicket = null;
+async function openRun() {
+  const mine = runTicket = { id: null };
+  if (!ONLINE.url || !challenge || testMode) return;
+  const end = Date.now() + 20000;
+  while (runTicket === mine && !mine.id && Date.now() < end) {
+    try { const r = await online('rpc/start_run', { method: 'POST', body: JSON.stringify({ p_map: currentLevelIndex, p_players: 1 }) }); if (r.ok) { mine.id = await r.json(); return; } } catch (e) { /* on reessaie */ }
+    await new Promise(ok => setTimeout(ok, 3000));
+  }
+}
 function recordScore() {
   const time = Math.floor(gameTime / 60);
   if (!challenge || testMode || !runLive || time < 10) return null;
   const s = { name: cleanName(save.pseudo) || 'Anonyme', time, level: player.level, kills: runKillCount, spells: runSpells(), at: Date.now() }, m = currentLevelIndex;
   const l = boards.maps[m] = [...(boards.maps[m] || []), s].sort((a, b) => b.time - a.time).slice(0, BOARD_MAX);
   lastScore = s;
-  if (ONLINE.url && !save.unlimitedCoins) { boards.wait = [...boards.wait, { map: m, ...s }].slice(-50); sendScores(); }   // argent illimite : le score reste sur l'appareil
-  writeScores();
-  return { rank: l.indexOf(s) + 1 };
+  const run = runTicket && runTicket.id;
+  if (ONLINE.url && run && !save.unlimitedCoins) { boards.wait = [...boards.wait, { map: m, run, ...s }].slice(-50); sendScores(); }   // argent illimite : le score reste sur l'appareil
+  runTicket = null; writeScores();
+  return { rank: l.indexOf(s) + 1, local: !!ONLINE.url && !run };
 }
 function online(path, opt) {
   const stop = new AbortController(), t = setTimeout(() => stop.abort(), 8000);
-  return fetch(ONLINE.url.replace(/\/+$/, '') + '/rest/v1/scores' + path, { ...opt, signal: stop.signal, headers: { apikey: ONLINE.key, 'Content-Type': 'application/json', ...(opt && opt.headers) } }).finally(() => clearTimeout(t));
+  return fetch(ONLINE.url.replace(/\/+$/, '') + '/rest/v1/' + path, { ...opt, signal: stop.signal, headers: { apikey: ONLINE.key, 'Content-Type': 'application/json', ...(opt && opt.headers) } }).finally(() => clearTimeout(t));
 }
 let sending = null;
 function sendScores() {
@@ -6501,8 +6562,8 @@ function sendScores() {
   return sending = sending || (async () => {
     try {
       while (boards.wait.length) {
-        const s = boards.wait[0], r = await online('', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ map: s.map, name: s.name, time: s.time, level: s.level, kills: s.kills, spells: s.spells }) });
-        if (!r.ok && (r.status >= 500 || r.status === 429 || r.status === 401 || r.status === 404)) break;   // on reessaiera ; un score refuse par la table (400, 403...) est abandonne
+        const s = boards.wait[0], r = await online('rpc/submit_score', { method: 'POST', body: JSON.stringify({ p_run: s.run, p_map: s.map, p_name: s.name, p_time: s.time, p_level: s.level, p_kills: s.kills, p_spells: s.spells }) });
+        if (!r.ok && (r.status >= 500 || r.status === 429 || r.status === 401 || r.status === 404)) break;   // on reessaiera ; un score refuse par la base (duree impossible, deja envoye...) est abandonne
         boards.wait = boards.wait.filter(x => x !== s); writeScores();
       }
     } catch (e) { /* pas de connexion : on reessaiera a l'ouverture du classement */ }
@@ -6516,24 +6577,28 @@ function spellTag(k) {
   const evo = k.endsWith('*'), id = evo ? k.slice(0, -1) : k, c = Object.hasOwn(weaponConfig, id) && weaponConfig[id];
   return c ? `<span style="--c:${c.color}">${gameIcon(id, c.color, 17)}${evo ? c.evolvedName : c.name}</span>` : '';
 }
+let chMode = 'solo';   // deux classements separes : parties solo et parties a plusieurs (colonne players de la table)
+document.querySelectorAll('#ch-modes button').forEach(b => { b.onclick = () => { chMode = b.dataset.m; renderBoard(); }; });
 function boardRows(list) {
+  if (!list.length && chMode === 'multi') return '<div class="ch-empty">Le multijoueur n\'est pas encore dans le jeu. Ses records seront classés ici, à part des parties solo.</div>';
   if (!list.length) return '<div class="ch-empty">Personne n\'a encore tenté ce challenge. À toi l\'honneur !</div>';
   const n = v => Math.max(0, Math.floor(+v || 0)), mine = lastScore && list.find(s => s === lastScore || (s.name === lastScore.name && s.time === lastScore.time && s.kills === lastScore.kills));
   return list.map((s, i) => `<div class="ch-row${i < 3 ? ' top' : ''}${s === mine ? ' last' : ''}"><span class="ch-rank">${i + 1}</span><span class="ch-who"><b>${safeText(cleanName(s.name) || 'Anonyme')}</b><small>Niv. ${n(s.level)} · ${n(s.kills).toLocaleString('fr-FR')} tués</small></span><span class="ch-time">${fmtTime(n(s.time))}</span><span class="ch-spells">${(Array.isArray(s.spells) ? s.spells : []).slice(0, 12).map(spellTag).join('')}</span></div>`).join('');
 }
 async function renderBoard() {
-  const m = chMap, note = document.getElementById('ch-note'), rows = document.getElementById('ch-rows');
+  const m = chMap, mode = chMode, stale = () => m !== chMap || mode !== chMode, local = () => mode === 'solo' ? boards.maps[m] || [] : [], note = document.getElementById('ch-note'), rows = document.getElementById('ch-rows');
   document.getElementById('ch-title').textContent = 'Les 100 plus longues survies · ' + LEVEL_ENVS[m].name;
-  await scoresReady; if (m !== chMap) return;
-  rows.innerHTML = boardRows(boards.maps[m] || []); note.textContent = 'Scores de cet appareil';
+  document.querySelectorAll('#ch-modes button').forEach(b => b.classList.toggle('active', b.dataset.m === mode));
+  await scoresReady; if (stale()) return;
+  rows.innerHTML = boardRows(local()); note.textContent = 'Scores de cet appareil';
   if (!ONLINE.url) return;
   note.textContent = 'Chargement du classement en ligne...';
   try {
     await sendScores();
-    const r = await online('?select=name,time,level,kills,spells&map=eq.' + m + '&order=time.desc,id.asc&limit=' + BOARD_MAX); if (!r.ok) throw 0;
-    const l = await r.json(); if (m !== chMap) return;
+    const r = await online('scores?select=name,time,level,kills,spells&players=' + (mode === 'solo' ? 'eq.1' : 'gt.1') + '&map=eq.' + m + '&order=time.desc,id.asc&limit=' + BOARD_MAX); if (!r.ok) throw 0;
+    const l = await r.json(); if (stale()) return;
     rows.innerHTML = boardRows(l); note.textContent = 'Classement en ligne';
-  } catch (e) { if (m === chMap) note.textContent = 'Classement en ligne injoignable : scores de cet appareil'; }
+  } catch (e) { if (!stale()) note.textContent = 'Classement en ligne injoignable : scores de cet appareil'; }
 }
 function openChallenge(i) { chMap = i; openPage('challenge', renderChallenge); }
 function renderChallenge() {
@@ -6555,6 +6620,58 @@ function leaveChallenge() { showLevelSelect(); selectLevel(chMap); }
   };
   document.getElementById('btn-close-challenge').onclick = document.getElementById('btn-back-from-challenge').onclick = leaveChallenge;
   document.getElementById('btn-see-board').onclick = () => { const m = currentLevelIndex; resetRunState(); openChallenge(m); }; }
+
+// ---------- Tutoriel : premiere partie, puis premiere visite de la boutique. save.tuto garde ce qui est deja vu ----------
+const Tuto = (() => {
+  const $ = id => document.getElementById(id), box = $('tuto'), mob = () => isMobile();
+  let kind = null, n = 0, since = 0, timer = 0, from = null;
+  const later = s => () => Date.now() - since > s * 1000;
+  const GAME = [
+    [() => mob() ? 'Déplace le personnage avec le <b>joystick</b>.' : 'Déplace le personnage avec les <b>flèches</b> ou les touches <b>Z Q S D</b>.', () => Math.hypot(player.x - from[0], player.y - from[1]) > 160],
+    [() => 'Les sorts attaquent <b>tout seuls</b>. Garde tes distances avec les monstres !', () => runKillCount >= 3 && later(5)()],
+    [() => 'Ramasse les <b>billes colorées</b> laissées par les monstres : elles donnent de l\'expérience.', () => player.xp > 0 || player.level > 1],
+    [() => { const m = manualDef(manualSlots()[0]); return (mob() ? 'Touche le <b>bouton de sort</b> en bas de l\'écran' : 'Appuie sur la touche <b>1</b>') + ' pour lancer <b>' + m.name + '</b>, un sort manuel.'; }, () => !!runQuest.man],
+    [() => levelOpen() ? 'Niveau gagné ! Choisis un <b>nouveau sort</b> (4 au maximum) ou <b>améliore</b> ceux que tu as.' : 'Remplis la barre d\'expérience, tout en haut, pour <b>gagner un niveau</b>.', () => player.level > 1 && !levelOpen()],
+    [() => 'Casse les <b>caisses en bois</b> : elles cachent de l\'or, des soins et des bonus.', later(9)],
+    [() => 'Un <b>boss</b> arrive toutes les 5 minutes. Vaincs-le, puis ramasse son <b>coffre</b>.', later(9)],
+    [() => 'Vaincs le boss des <b>30 minutes</b> pour terminer la carte. L\'or gagné se dépense dans la <b>boutique</b>. Bonne chance !', later(10)]
+  ];
+  const card = k => () => document.querySelectorAll('#shop-list .shp-card')[k];
+  const SHOP = [
+    ['weapons', () => $('coin-display'), 'Voici ton <b>or</b>. Il se gagne en jouant, et tes achats restent pour <b>toutes tes parties</b>.'],
+    ['weapons', card(1), 'Chaque sort a ses <b>améliorations</b> : touche un prix pour acheter. Il augmente un peu à chaque achat.'],
+    ['weapons', card(0), 'L\'<b>évolution</b> rend un sort bien plus fort. Une fois débloquée ici, monte ce sort au niveau 8 en partie, puis ramasse un coffre de boss.'],
+    ['global', card(2), 'Les bonus de cet onglet servent <b>avec tous les sorts</b>. Pour débuter, la <b>vie maximum</b> est un bon achat.'],
+    ['manual', card(0), 'Débloque ici d\'autres <b>sorts manuels</b>, et des <b>emplacements</b> pour en emporter plusieurs.'],
+    ['fusion', card(0), 'Plus tard, tu pourras <b>fusionner</b> deux sorts évolués de niveau 8 en un seul sort ultime.']
+  ];
+  const levelOpen = () => levelupDiv.style.display === 'flex';
+  const unmark = () => document.querySelectorAll('.tuto-hi').forEach(e => e.classList.remove('tuto-hi'));
+  function show() {
+    const L = kind === 'game' ? GAME : SHOP, html = kind === 'game' ? L[n][0]() : L[n][2];
+    if ($('tu-text').innerHTML !== html) $('tu-text').innerHTML = html;
+    $('tu-dots').textContent = (n + 1) + ' / ' + L.length; $('tu-next').hidden = kind === 'game'; $('tu-next').textContent = n === L.length - 1 ? 'Terminer' : 'Suivant';
+    box.classList.toggle('shop', kind === 'shop'); box.classList.toggle('low', levelOpen()); box.hidden = false;
+  }
+  function stop(done) { clearInterval(timer); unmark(); box.hidden = true; if (kind && done) { save.tuto[kind] = 1; writeSave(); } kind = null; }
+  function tick() {
+    if (!runLive) { stop(false); return; }                         // partie finie : on reprendra a cette etape
+    if (!gameRunning && !levelOpen()) { box.hidden = true; since += 200; return; }   // pause
+    show();
+    if (!GAME[n][1]()) return;
+    n++; save.tuto.step = n; since = Date.now();
+    if (n >= GAME.length) { stop(true); Sound.sfx('levelup'); }
+  }
+  function shopStep() { const s = SHOP[n]; if (shopTab !== s[0]) { shopTab = s[0]; renderShop(); } else mark(); const e = s[1](); if (e && n) e.scrollIntoView({ block: 'center' }); show(); }
+  function mark() { if (kind !== 'shop') return; unmark(); const e = SHOP[n][0] === shopTab && SHOP[n][1](); if (e) e.classList.add('tuto-hi'); }
+  $('tu-skip').onclick = () => stop(true);
+  $('tu-next').onclick = () => { if (++n >= SHOP.length) { stop(true); shopTab = 'weapons'; showShop(); } else shopStep(); };
+  return {
+    game() { stop(false); if (save.tuto.game || challenge || testMode) return; kind = 'game'; n = Math.min(save.tuto.step || 0, GAME.length - 1); since = Date.now(); from = [player.x, player.y]; show(); timer = setInterval(tick, 200); },
+    shop() { if (save.tuto.shop || kind === 'shop') return; stop(false); kind = 'shop'; n = 0; shopStep(); },
+    leave() { if (kind === 'shop') stop(false); }, mark
+  };
+})();
 
 // ---------- Ecran : boutique ----------
 const STAT_DESC = {
@@ -6639,6 +6756,7 @@ function globalCards(rerender) {
 function renderShop() {
   document.getElementById('shop-tab-weapons').className = 'shop-tab-btn' + (shopTab === 'weapons' ? ' active' : '');
   document.getElementById('shop-tab-global').className = 'shop-tab-btn' + (shopTab === 'global' ? ' active' : '');
+  document.getElementById('shop-tab-manual').className = 'shop-tab-btn' + (shopTab === 'manual' ? ' active' : '');
   document.getElementById('shop-tab-fusion').className = 'shop-tab-btn' + (shopTab === 'fusion' ? ' active' : '');
   refreshShopTools();
   const root = document.getElementById('shop-list');
@@ -6672,6 +6790,14 @@ function renderShop() {
       });
       root.appendChild(panel);
     });
+  } else if (shopTab === 'manual') {
+    const U = save.unlocks, part = (title, text, cards) => { const p = document.createElement('section'); p.className = 'shp-weapon sd-panel'; p.innerHTML = `<div class="shp-wh"><div class="shp-wtxt"><h3>${title}</h3><p>${text}</p></div></div><div class="shp-grid"></div>`; p.querySelector('.shp-grid').append(...cards); root.appendChild(p); };
+    part('Emplacements', 'Le nombre de sorts manuels que tu peux emporter dans une partie. Le premier est offert.', [2, 3].map(n => buildUpgradeCard({
+      unlock: true, global: true, color: '#8fe3ff', icon: `<b style="font-size:22px; color:#8fe3ff">${n}</b>`, label: n === 2 ? 'Deuxième emplacement' : 'Troisième emplacement', desc: `Tu peux emporter ${n} sorts manuels par partie.`,
+      count: U.slots >= n ? 1 : 0, max: 1, cost: SLOT_PRICES[n - 1], wait: U.slots < n - 1 ? '2e emplacement requis' : '', apply: () => { U.slots = n; buildManualHud(); }, rerender })));
+    part('Sorts manuels', 'Des sorts que tu lances toi-même, au bon moment. Tu choisis ceux à emporter avant chaque partie.', MANUAL.map(m => buildUpgradeCard({
+      unlock: true, global: true, color: m.color, icon: `<svg viewBox="0 0 28 28" width="26" height="26" fill="none" stroke="${m.color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${m.icon}</svg>`, label: m.name, desc: `${m.desc} Recharge : ${m.cd} s.`,
+      count: m.id === FREE_SPELL || U.man[m.id] ? 1 : 0, max: 1, cost: SPELL_PRICE, apply: () => { U.man[m.id] = 1; buildManualHud(); }, rerender })));
   } else if (shopTab === 'fusion') {
     const panel = document.createElement('section'), n = save.unlocks.fusions;
     panel.className = 'shp-weapon sd-panel';
@@ -6688,6 +6814,7 @@ function renderShop() {
     globalCards(rerender).forEach(c => panel.querySelector('.shp-grid').appendChild(c));
     root.appendChild(panel);
   }
+  Tuto.mark();
 }
 function showShop() {
   hideAllOverlays();
@@ -6695,6 +6822,7 @@ function showShop() {
   renderShop();
   document.getElementById('coin-display').style.top = '54px';
   document.getElementById('shop').style.display = 'flex';
+  Tuto.shop();
 }
 
 // ---------- Ecran : personnage ----------
@@ -6784,6 +6912,7 @@ const SETTINGS_SCHEMA = {
     { key: 'camera', type: 'seg', mobile: true, label: 'Distance de la caméra', desc: 'Plus elle est éloignée, plus tu vois venir les ennemis', options: [['near', 'Proche'], ['normal', 'Normale'], ['far', 'Éloignée']] },
     { key: 'tracker', type: 'switch', label: 'Suivi des quêtes et succès', desc: 'Affiche en jeu la progression de ce que tu as épinglé, sinon les quêtes du jour' },
     { key: 'showHud', type: 'switch', label: 'Interface de jeu', desc: 'Chronomètre, niveau et barre d\'expérience' },
+    { type: 'tuto', label: 'Tutoriel', desc: 'Réexplique comment jouer et comment utiliser la boutique' },
     { type: 'savecode', label: 'Transférer ma sauvegarde', desc: 'Copie ta progression vers un autre ordinateur ou une autre version du jeu' }
   ]
 };
@@ -6853,6 +6982,10 @@ function renderSettings() {
           renderSettings();
         };
       });
+    } else if (def.type === 'tuto') {
+      const on = !save.tuto.game && !save.tuto.shop; ctl.innerHTML = `<button class="sd-action">${on ? 'Prêt !' : 'Revoir'}</button>`;
+      if (on) row.querySelector('small').textContent = 'Il s\'affichera à ta prochaine partie et à ta prochaine visite de la boutique';
+      ctl.querySelector('button').onclick = () => { save.tuto = {}; writeSave(); renderSettings(); };
     } else if (def.type === 'savecode') { saveCodeUI(row, ctl);
     } else if (def.type === 'fullscreen') {
       ctl.innerHTML = `<button class="sd-action">${document.fullscreenElement ? 'Quitter le plein écran' : 'Activer'}</button>`;
@@ -6917,6 +7050,7 @@ function updateHeroPlate() {
   document.getElementById('hp-wins').textContent = save.stats.wins;
 }
 function showMainMenu() {
+  document.getElementById('btn-goto-shop').classList.toggle('tuto-go', !save.tuto.shop && save.coins > 0);   // premieres pieces gagnees : direction la boutique
   runLive = false; fromPause = false; updateTracker(true);
   hideAllOverlays();
   startMenuBg();
@@ -7018,17 +7152,17 @@ Object.assign(FUSIONS, (() => {
     pulse: l => { const c = C(); c.n.fill = (c.n.fill || 0) + (l.length ? Math.max(l.length, 6) : 0); if (c.n.fill >= 45 && wait('heart', 40)) { c.n.fill = 0; const r = W().radius * 1.9; boom(player.x, player.y, r, 4, burn); wave(player.x, player.y, r * 1.25, 1, { push: 14 }); ring(8, a => boomAt(player.x + Math.cos(a) * r * 0.8, player.y + Math.sin(a) * r * 0.8, 46, gArt('boom', 'fire'))); } } });
   F('aura', 'stalagmite', 'Jardin de cristal', 'ice', "Des fleurs de glace éclosent au bord du cercle et figent peu à peu la foule.", {
     pulse: () => { if (wait('bud', 34)) { const r = W().radius * rnd(0.95, 1.35); ring(9, (a, k) => spike(player.x + Math.cos(a) * r, player.y + Math.sin(a) * r, rnd(0.5, 0.75), 1, { life: 60, maxLife: 60, eff: k % 3 ? null : chill })); } } });
-  F('aura', 'quake', 'Cœur de géant', 'blood', "Ton cœur bat si fort que chaque battement ébranle le sol.", {
+  F('aura', 'quake', 'Cœur de géant', 'blood', "Le cœur du personnage bat si fort que chaque battement ébranle le sol.", {
     frame: () => { const t = gameTime % 58, r = W().radius * 2.1; if (t === 0) wave(player.x, player.y, r * 0.8, 1.3, { rock: 1, T: 22 }); if (t === 14) wave(player.x, player.y, r, 2, { rock: 1, T: 26, push: 3 }); } });
-  F('aura', 'telekinesis', "Nuée d'esprits", 'psi', "Tes victimes libèrent des esprits qui attaquent les suivants.", {
+  F('aura', 'telekinesis', "Nuée d'esprits", 'psi', "Les ennemis vaincus libèrent des esprits qui attaquent les suivants.", {
     pulse: l => { const dead = l.filter(e => e.hp <= 0 && !e.isCrate).slice(0, 4); if (wait('soul', 40)) dead.push(player); for (const e of dead) shot(e.x, e.y, rnd(0, TAU), 1.8, { skin: 'orb', S: 20, home: 420, v: 5.5, life: 150, pierce: 3, turn: 0.16 }); } });
   F('aura', 'synapse', 'Pacte de sang', 'blood', "Lie les ennemis proches entre eux : la blessure de l'un devient celle de tous.", {
     pulse: l => { if (wait('pact', 60)) bind(some(l, 12), 130); if (wait('drain', 12)) for (const e of some(l, 12)) { bolt(e.x, e.y, player.x, player.y, { amp: 5, w: 1.8 }); hurt(e, 1.2); heal(0.3); } } });
-  F('aura', 'tempest', 'Nimbe orageux', 'storm', "Un nuage te suit partout et foudroie ceux qui s'approchent.", {
+  F('aura', 'tempest', 'Nimbe orageux', 'storm', "Un nuage suit le personnage partout et foudroie ceux qui s'approchent.", {
     pulse: () => { const r = W().radius * 1.7; keep('nimbus', () => cloud(player.x, player.y - 4, r, 1.3, { cw: 120, high: 26, at: me, life: 1e9, every: 9, n: 5, eff: volt })); } });
 
   // ---------------- Orbite
-  F('orbit', 'aura', 'Lunes nourricières', 'life', "Chaque rocher porte un halo qui blesse les ennemis et te soigne.", {
+  F('orbit', 'aura', 'Lunes nourricières', 'life', "Chaque rocher porte un halo qui blesse les ennemis et soigne le personnage.", {
     rock: c => { const w = W(); keep('halo' + c, () => zone(0, 0, 44, 0.7, { life: 1e9, every: 14, at: () => { const a = w.angleOffset + c * TAU / w.count; return [player.x + Math.cos(a) * w.radius, player.y + Math.sin(a) * w.radius]; }, fn: (o, l) => { if (l.length) heal(0.25 * Math.min(4, l.length)); } })); } });
   F('orbit', 'sniper', 'Satellites armés', 'arc', "Les rochers tirent des rayons vers l'extérieur en tournant.", {
     rock: (c, x, y) => { if (gameTime % 48 === c * 6) beam(x, y, Math.atan2(y - player.y, x - player.x), 300, 20, 1.5, { T: 18 }); } });
@@ -7074,10 +7208,10 @@ Object.assign(FUSIONS, (() => {
   F('rocket', 'lightning', 'Boule de plasma', 'plasma', "La boule crache des arcs pendant tout son vol.", {
     fly: p => { if (p.life % 7 === 0) for (const e of near(p.x, p.y, 170, 3)) zap(p.x, p.y, e, 1, 2, { eff: volt }); }, boom: (x, y) => { for (const e of near(x, y, 190, 6)) zap(x, y, e, 1.2, 1, { eff: volt }); } });
   // ---------------- Trainee ardente
-  F('trail', 'synapse', 'Mèche courte', 'syn', "Une étincelle remonte tes traces et les fait exploser une à une.", {
+  F('trail', 'synapse', 'Mèche courte', 'syn', "Une étincelle remonte les traces du personnage et les fait exploser une à une.", {
     frame: () => { if (wait('fuse', 130)) { const P = W().patches.slice(-26).reverse(); let last = null; P.forEach((p, k) => { if (k % 2) return; const from = last; last = p; later(3 + k * 2, () => { if (from) bolt(from.x, from.y, p.x, p.y, { amp: 6 }); boom(p.x, p.y, 74, 2.1); }); }); } } });
   // ---------------- Meteorite
-  F('meteor', 'aura', "Graine d'étoile", 'life', "Chaque cratère fleurit, empoisonne la foule et te rend de la vie.", {
+  F('meteor', 'aura', "Graine d'étoile", 'life', "Chaque cratère fleurit, empoisonne la foule et soigne le personnage.", {
     crash: (x, y, r, frag) => { if (!frag) zone(x, y, r * 1.05, 1.1, { life: 200, every: 14, look: 'sun', eff: slow, fn: (o, l) => { if (l.length) heal(0.3 * Math.min(5, l.length)); } }); } });
   F('meteor', 'orbit', 'Anneau de débris', 'earth', "Les débris de l'impact restent en orbite autour du cratère.", {
     crash: (x, y, r, frag) => { if (!frag) { spin(() => [x, y], 9, o => r * (0.6 + 0.45 * Math.sin(o.t * 0.05)), 1.6, { sp: 0.075, S: 24, life: 190 }); spin(() => [x, y], 5, r * 0.45, 1.2, { sp: -0.12, S: 18, life: 190 }); } } });
@@ -7119,7 +7253,7 @@ Object.assign(FUSIONS, (() => {
     cold: s => { for (const e of near(s.x, s.y, 210, 2)) pillar(e.x, e.y, 46, 1.5, { at: follow(e), eff: chill, pal: nth('hue', 2) ? 'aurora' : 'syn' }); } });
 
   // ---------------- Tremblement
-  F('quake', 'orbit', 'Rochers déterrés', 'earth', "Le sol recrache des rochers qui s'éloignent en spirale autour de toi.", {
+  F('quake', 'orbit', 'Rochers déterrés', 'earth', "Le sol recrache des rochers qui s'éloignent en spirale autour du personnage.", {
     shock: (q, n) => spin(() => [q.x, q.y], 9, o => 40 + o.t * 2.9, 1.8, { sp: n % 2 ? -0.07 : 0.07, S: 28, life: 90 }) });
   F('quake', 'rocket', 'Éruption', 'fire', "Les fissures explosent l'une après l'autre, du centre vers les bords.", {
     shock: (q, n) => { for (let i = 1; i <= 5; i++) for (let k = n % 2; k < 11; k += 3) later(i * 4, () => { const [x, y] = crackAt(q, k, i); boom(x, y, 46, 1.3); }); } });
@@ -7133,7 +7267,7 @@ Object.assign(FUSIONS, (() => {
     shock: (q, n) => later(12, () => { cloud(q.x, q.y, q.r * 0.8, 0, { life: 24, every: 99 }); for (const e of near(q.x, q.y, q.r * 1.1, 12)) { bolt(e.x + rnd(-30, 30), e.y - 260, e.x, e.y, { amp: 20, w: 3.2 }); boom(e.x, e.y, 44, 1.4, volt); } }) });
 
   // ---------------- Telekinesie
-  F('telekinesis', 'aura', 'Esprits gardiens', 'life', "Les orbes volent la vie sur leur trajet et te la rapportent.", {
+  F('telekinesis', 'aura', 'Esprits gardiens', 'life', "Les orbes volent la vie sur leur trajet et la rapportent au personnage.", {
     orbs: (c, pts) => { if (c.t % 9 === 0) for (const [x, y] of pts) { const l = area(x, y, 36, 0.9); c.life = Math.min(10, (c.life || 0) + l.length * 0.2); } }, back: c => { heal(c.life || 0); wave(c.x, c.y, 150, 3); boomAt(c.x, c.y, 80, gArt('boom', 'life')); } });
   F('telekinesis', 'orbit', 'Galaxie', 'arc', "Les orbes laissent une spirale d'étoiles qui continue de tourner.", {
     turn: c => { for (let k = 1; k <= 3; k++) spin(() => [c.x, c.y], 3 + k * 2, c.range * k / 3.2, 1.3, { sp: 0.09 - k * 0.015, S: 20, life: 190, skin: 'star', a: k * 0.7, pal: ['gold', 'arc', 'psi'][k - 1] }); } });
@@ -7153,7 +7287,7 @@ Object.assign(FUSIONS, (() => {
     orbs: (c, pts) => { if (c.t % 10 === 5) for (const [x, y] of pts) for (const e of near(x, y, 78, 1)) { bolt(x, y - 20, e.x, e.y, { T: 10 }); hurt(e, 1.1); volt(e); } }, back: c => { cloud(c.x, c.y, 100, 1.4, { life: 90, every: 9, n: 4 }); } });
 
   // ---------------- Synapse
-  F('synapse', 'aura', 'Transfusion', 'blood', "Les ennemis reliés te versent leur vie goutte à goutte.", {
+  F('synapse', 'aura', 'Transfusion', 'blood', "Les ennemis reliés versent leur vie au personnage, goutte à goutte.", {
     flow: g => { for (const e of some(g.members, 12)) { bolt(e.x, e.y, player.x, player.y, { amp: 4, w: 1.6 }); wave(e.x, e.y, 46, 0, { T: 12 }); area(e.x, e.y, 46, 1.2); heal(0.35); } } });
   F('synapse', 'sniper', 'Ligne directe', 'syn', "Le lien se tend en rayons qui traversent tout le groupe.", {
     flow: g => { const m = some(g.members, 7); for (let i = 1; i < m.length; i++) beam(m[i - 1].x, m[i - 1].y, aim(m[i - 1].x, m[i - 1].y, m[i]), Math.hypot(m[i].x - m[i - 1].x, m[i].y - m[i - 1].y) + 60, 18, 1.1, { T: 18 }); } });
@@ -7196,7 +7330,7 @@ Object.assign(FUSIONS, (() => {
   const bubble = (o, x, y, r, P) => { const w = Math.sin(o.t * 0.15) * 1.5, k = Math.min(1, o.t / 6); ctx.globalAlpha = 0.24 * k; ctx.fillStyle = P[2]; ctx.beginPath(); ctx.ellipse(x, y, r + w, r - w, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 0.9 * k; ctx.strokeStyle = P[3]; ctx.lineWidth = 2; ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, r * 0.72, 3.5, 4.5); ctx.stroke(); ctx.lineWidth = 1; dot(x + r * 0.42, y + r * 0.4, 4, '#ffffff', 0.8 * k); };
 
   // ---------- Avec la Trainee ardente
-  F('rocket', 'trail', 'Dragonnet', 'fire', "Un petit dragon te suit et crache le feu à chaque boule que tu lances.", {
+  F('rocket', 'trail', 'Dragonnet', 'fire', "Un petit dragon suit le personnage et crache le feu à chaque boule lancée.", {
     launch: () => { const d = C().keep.dragon; if (d && !(d.breath > 4)) d.breath = 40; },
     frame: () => keep('dragon', () => fx('air', player.x - 60, player.y - 60, 1e9, { a: 0, breath: 0, left: false, step: o => {
       const e = nearestTo(o.x, o.y, 420), side = o.left ? 54 : -54; o.x += (player.x + side - o.x) * 0.07; o.y += (player.y - 52 + Math.sin(o.t * 0.07) * 8 - o.y) * 0.07;
@@ -7218,7 +7352,7 @@ Object.assign(FUSIONS, (() => {
       C().lan.push(fx('air', x, y, 420, { seed: k * 1.7, step: o => { o.x += Math.sin(o.t * 0.02 + o.seed) * 0.35; o.y += Math.cos(o.t * 0.017 + o.seed) * 0.3; if (o.fuse === undefined && o.t > 16 && (o.t > 400 || inR(o.x, o.y, 30).length)) o.fuse = 1;
         if (o.fuse !== undefined && o.fuse-- <= 0) { boom(o.x, o.y, 66, 2.1, burn); for (const l of C().lan) if (l !== o && !l.dead && l.fuse === undefined && Math.hypot(l.x - o.x, l.y - o.y) < 175) { l.fuse = 9; bolt(o.x, o.y - 24, l.x, l.y - 24, { amp: 3, T: 10 }); } return false; } },
       draw: (o, x, y, P) => { const k = fade(o, 14, 1), h = 26 + Math.sin(o.t * 0.05 + o.seed) * 5; drawShadow(x, y, 9, 4); glow(x, y - h, 32 + Math.sin(o.t * 0.2) * 3, P[2], 0.75 * k); spr(o, 'lantern', x, y - h, o.fuse !== undefined ? 27 : 21, Math.sin(o.t * 0.04 + o.seed) * 0.16, k); } })); }) });
-  F('stalagmite', 'trail', 'Feux follets', 'psi', "Des feux follets attirent les ennemis loin de toi, puis éclatent.", {
+  F('stalagmite', 'trail', 'Feux follets', 'psi', "Des feux follets attirent les ennemis loin du personnage, puis éclatent.", {
     cold: s => { if (s.life < 60) return; const n = s.wn = (s.wn || 0) + 1; if (n % 3 !== 1) return; const a0 = rnd(0, TAU); for (let k = 0; k < 2; k++) fx('air', s.x, s.y, 170, { step: o => { const a = a0 + k * 3.14 + o.t * 0.022, r = Math.min(135, o.t * 2.2); o.x = s.x + Math.cos(a) * r; o.y = s.y + Math.sin(a) * r;
         for (const e of inR(o.x, o.y, 120)) { const b = aim(e.x, e.y, o), f = grip(e, 1.1); if (Math.hypot(e.x - o.x, e.y - o.y) > 12) { e.x += Math.cos(b) * f; e.y += Math.sin(b) * f; } } if (o.t % 16 === 0) area(o.x, o.y, 46, 0.7); if (o.t === 169) boom(o.x, o.y, 92, 3.4); },
       draw: (o, x, y, P) => { const h = 14 + Math.sin(o.t * 0.13) * 6; for (let j = 5; j > 0; j--) glow(x - Math.sin(o.t * 0.022 + a0 + k * 3.14) * -j * 5, y - h - Math.cos(o.t * 0.022 + a0 + k * 3.14) * j * 5, 15 - j * 2, P[2], 0.5 - j * 0.08); glow(x, y - h, 34, P[2], 0.8); spr(o, 'wisp', x, y - h, 24 + (o.t > 145 ? (o.t - 145) * 0.6 : 0), Math.sin(o.t * 0.1) * 0.2); } }); } });
@@ -7237,7 +7371,7 @@ Object.assign(FUSIONS, (() => {
   const petal = (x, y, a, r0, r1, w, P, k) => { const c = Math.cos(a), s = Math.sin(a), L = r1 - r0, at = (q, d) => [x + c * (r0 + L * q) - s * d, y + s * (r0 + L * q) + c * d], leaf = (m, q1) => [at(0, 0), at(0.18 * q1, w * 0.5 * m), at(0.42 * q1, w * 0.95 * m), at(0.66 * q1, w * 0.85 * m), at(0.86 * q1, w * 0.4 * m), at(q1, 0), at(0.86 * q1, -w * 0.4 * m), at(0.66 * q1, -w * 0.85 * m), at(0.42 * q1, -w * 0.95 * m), at(0.18 * q1, -w * 0.5 * m)]; poly(leaf(1, 1), P[0], k); poly(leaf(0.82, 0.95), P[1], k); poly(leaf(0.55, 0.86), P[2], k); poly(leaf(0.25, 0.74), P[3], k); line([at(0.55, 0), at(0.97, 0)], P[4], 1.6, 0.9 * k); };
 
   // ---------- Avec l'Aura en porteur
-  F('aura', 'tornado', 'Souffle vital', 'wind', "Un vent protecteur tient la foule à distance, l'emporte autour de toi, puis la souffle au loin.", {
+  F('aura', 'tornado', 'Souffle vital', 'wind', "Un vent protecteur tient la foule à distance, l'emporte autour du personnage, puis la souffle au loin.", {
     frame: () => keep('breath', () => fx('mid', player.x, player.y, 1e9, { step: o => { o.x = player.x; o.y = player.y; const r = W().radius, R = o.R = Math.max(92, r * 0.92), t = o.t % 150;
       for (const e of enemies) { const dx = e.x - o.x, dy = e.y - o.y, d = Math.hypot(dx, dy) || 1; if (d > r * 1.8 || e.isCrate) continue; const s = grip(e, 2), k = d < R ? grip(e, Math.min(R - d, 1.5)) : 0; e.x += (-dy * s + dx * k) / d; e.y += (dx * s + dy * k) / d; }
       if (o.t % 12 === 0) for (const e of inR(o.x, o.y, r * 1.5)) hurt(e, 0.6);
@@ -7247,7 +7381,7 @@ Object.assign(FUSIONS, (() => {
         for (let i = 0; i < 9; i++) { const rr = R * (0.86 + (i % 3) * 0.17) + Math.sin(o.t * 0.06 + i) * 4, a = turn * (1 + (i % 3) * 0.18) + i * TAU / 9, L = 0.55 + (i % 4) * 0.16; for (let j = 0; j < 5; j++) { ctx.globalAlpha = (0.12 + j * 0.15) * (0.6 + q * 0.4); ctx.strokeStyle = P[j > 3 ? 4 : 2 + (i % 2)]; ctx.lineWidth = 1.5 + j * 1.1; ctx.beginPath(); ctx.arc(x, y, rr, a + L * j / 5, a + L * (j + 1) / 5 + 0.02); ctx.stroke(); } }
         ctx.lineWidth = 1; for (let i = 0; i < 12; i++) { const a = turn * 1.25 + i * 2.4, rr = R * (0.8 + hsh(i, 4, 2) * 0.55), b = a + 1.57 + Math.sin(o.t * 0.12 + i) * 0.7, X = x + Math.cos(a) * rr, Y = y + Math.sin(a) * rr, c = Math.cos(b), s = Math.sin(b); poly([[X - c * 7, Y - s * 7], [X - s * 3.5, Y + c * 3.5], [X + c * 7, Y + s * 7], [X + s * 3.5, Y - c * 3.5]], i % 3 ? '#8fe8a0' : P[4], 0.9); }
         if (o.out) glow(x, y, R * 1.6, P[4], o.out / 22); } })) });
-  F('aura', 'trail', 'Lotus de feu', 'fire', "Un lotus de feu éclot sous toi, te soigne, puis lance ses pétales dans la foule.", {
+  F('aura', 'trail', 'Lotus de feu', 'fire', "Un lotus de feu éclot sous le personnage, le soigne, puis lance ses pétales dans la foule.", {
     frame: () => keep('lotus', () => fx('ground', player.x, player.y, 1e9, { step: o => { o.x = player.x; o.y = player.y; const t = o.t % 130, R = o.R = W().radius * 1.75; o.gone = t >= 104;
       if (t === 50) { heal(4); wave(o.x, o.y, R, 0.5, { push: 26, T: 18 }); } if (t >= 50 && t < 104 && t % 9 === 0) for (const e of inR(o.x, o.y, R)) { hurt(e, 1.3); burn(e); }
       if (t === 104) for (let i = 0; i < 16; i++) { const a0 = i * TAU / 16 + o.t * 0.004, side = i % 2 ? 1 : -1; fx('mid', o.x + Math.cos(a0) * R * 0.5, o.y + Math.sin(a0) * R * 0.5, 62, { a: a0, step: p => { p.a += side * 0.022; p.x += Math.cos(p.a) * 7.5; p.y += Math.sin(p.a) * 7.5; touch(p, 27, 2.6, 99, burn); }, draw: (p, x, y, P) => { const k = fade(p, 3, 16); glow(x, y, 30, P[2], 0.55 * k); petal(x, y, p.a + p.t * 0.35 * side, -24, 50, 13, P, k); } }); } },
@@ -7259,15 +7393,15 @@ Object.assign(FUSIONS, (() => {
   F('synapse', 'meteor', 'Rocher boulimique', 'plasma', "Un rocher roule d'un ennemi relié à l'autre et grossit à chaque bouchée.", {
     tie: g => fx('mid', g.members[0] ? g.members[0].x : player.x, g.members[0] ? g.members[0].y : player.y, 270, { R: 16, a: 0, seen: new Set(), step: o => { if (!alive(o.tg) || o.seen.has(o.tg)) { o.tg = live(g.members).filter(e => !o.seen.has(e))[0] || nearestTo(o.x, o.y, 480, o.seen) || null; if (!o.tg) o.seen.clear(); } if (o.tg) o.a = turnTo(o.a, aim(o.x, o.y, o.tg), 0.2); o.x += Math.cos(o.a) * 5.2; o.y += Math.sin(o.a) * 5.2; const l = touch(o, o.R, 1.2 + o.R / 28, 26, (e, x, y) => push(e, x, y, 7)); for (const e of l) o.seen.add(e); o.R = Math.min(62, o.R + l.length * 1.5); if (o.t === 269) { boom(o.x, o.y, o.R * 2.2, 4); } },
       draw: (o, x, y, P) => { drawShadow(x, y + o.R * 0.8, o.R, o.R * 0.35); glow(x, y, o.R * 1.5, P[1], 0.6); ctx.globalAlpha = 1; px(gArt('bigrock', o.pal), o.t / 2.4 * (Math.cos(o.a) < 0 ? -1 : 1), x, y, o.R * 2.1, o.R * 2.1, 0); for (let k = 1; k < 7; k++) dot(x - Math.cos(o.a) * (o.R + k * 9), y - Math.sin(o.a) * (o.R + k * 9) + o.R * 0.7 + Math.sin(o.t + k * 2) * 6, 7 - k * 0.7, P[3], 0.7 - k * 0.09); } }) });
-  F('lightning', 'meteor', 'Cadran zodiacal', 'gold', "Chaque rebond allume une étoile autour de toi ; à douze, la roue se déploie.", {
+  F('lightning', 'meteor', 'Cadran zodiacal', 'gold', "Chaque rebond allume une étoile autour du personnage ; à douze, la roue se déploie.", {
     hop: () => { const z = C().keep.zod; if (z && !z.go && z.n < 12) z.n++; },
     frame: () => keep('zod', () => fx('mid', player.x, player.y, 1e9, { n: 0, R: 92, a: 0, step: o => { o.x = player.x; o.y = player.y; o.a += o.go ? 0.055 : 0.008; if (!o.go && o.n >= 12) { o.go = 1; o.cd.clear(); } if (o.go) { o.go++; o.R = 92 + 330 * Math.pow(o.go / 52, 0.8); strike(o, enemies.filter(e => Math.abs(Math.hypot(e.x - o.x, e.y - o.y) - o.R) < 24 + e.size / 2), 5, 60); if (o.go > 52) { o.go = 0; o.n = 0; o.R = 92; } } },
       draw: (o, x, y, P) => { const k = o.go ? 1 - Math.max(0, o.go - 40) / 13 : 0.75; ctx.strokeStyle = P[2]; ctx.lineWidth = o.go ? 3 : 1.5; for (const r of [o.R - 9, o.R + 9]) { ctx.globalAlpha = 0.45 * k; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke(); } ctx.lineWidth = 1;
         for (let i = 0; i < 12; i++) { const a = o.a + i * TAU / 12, X = x + Math.cos(a) * o.R, Y = y + Math.sin(a) * o.R; line([[x + Math.cos(a + 0.26) * (o.R - 9), y + Math.sin(a + 0.26) * (o.R - 9)], [x + Math.cos(a + 0.26) * (o.R + 9), y + Math.sin(a + 0.26) * (o.R + 9)]], P[2], 1.5, 0.4 * k); if (i < o.n) { glow(X, Y, o.go ? 30 : 15, P[2], 0.8 * k); spr(o, 'star', X, Y, o.go ? 34 : 17, o.t * 0.05, k); } else dot(X, Y, 4, P[1], 0.8 * k); } } })) });
-  F('trail', 'meteor', 'Boulet céleste', 'plasma', "Tu traînes un astre au bout d'une chaîne : il balaie tout quand tu tournes.", {
+  F('trail', 'meteor', 'Boulet céleste', 'plasma', "Le personnage traîne un astre au bout d'une chaîne : il balaie tout dans les virages.", {
     frame: () => keep('ball', () => fx('mid', player.x + 60, player.y, 1e9, { vx: 0, vy: 0, step: o => { let dx = o.x - player.x, dy = o.y - player.y, d = Math.hypot(dx, dy) || 1; if (d > 600) { o.x = player.x + 60; o.y = player.y; o.vx = o.vy = 0; return; } o.vx = o.vx * 0.985 - dy / d * 0.2; o.vy = o.vy * 0.985 + dx / d * 0.2; const v0 = Math.hypot(o.vx, o.vy); if (v0 > 15) { o.vx *= 15 / v0; o.vy *= 15 / v0; } o.x += o.vx; o.y += o.vy; dx = o.x - player.x; dy = o.y - player.y; d = Math.hypot(dx, dy) || 1; const L = 135; if (d > L) { const vr = (o.vx * dx + o.vy * dy) / d; if (vr > 0) { o.vx -= dx / d * vr; o.vy -= dy / d * vr; } o.x = player.x + dx / d * L; o.y = player.y + dy / d * L; } const v = Math.hypot(o.vx, o.vy); touch(o, 31, 1 + v * 0.22, 16, (e, x, y) => push(e, x, y, 5 + v)); },
       draw: (o, x, y, P) => { const [X, Y] = cam([player.x, player.y + 6]); for (let k = 1; k < 13; k++) { const q = k / 13, cx = X + (x - X) * q, cy = Y + (y - Y) * q + Math.sin(q * 3.14) * 10; ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.atan2(y - Y, x - X)); ctx.globalAlpha = 1; ctx.strokeStyle = k % 2 ? '#d8d0ff' : '#8a80b8'; ctx.lineWidth = 2.4; ctx.strokeRect(-5, k % 2 ? -3 : -1, 10, k % 2 ? 6 : 2); ctx.restore(); } ctx.lineWidth = 1; drawShadow(x, y + 24, 26, 9); for (let j = 4; j > 0; j--) glow(x - o.vx * j * 1.6, y - o.vy * j * 1.6, 32 - j * 4, P[1], 0.45 - j * 0.08); glow(x, y, 48, P[2], 0.55); ctx.globalAlpha = 1; px(gArt('bigrock', o.pal), o.t / 5, x, y, 60, 60, 0); } })) });
-  F('aura', 'meteor', 'Comètes fidèles', 'life', "Trois comètes au long cours reviennent toujours raser ton cercle.", {
+  F('aura', 'meteor', 'Comètes fidèles', 'life', "Trois comètes au long cours reviennent toujours raser le personnage.", {
     frame: () => { for (let c = 0; c < 3; c++) keep('comet' + c, () => fx('mid', player.x, player.y, 1e9, { th: c * 2.1, w0: c * TAU / 3, step: o => { const E = 0.7, r = 215 * (1 - E * E) / (1 + E * Math.cos(o.th)); o.th += Math.min(0.16, 1500 / (r * r)); o.w0 += 0.0022; const a = o.th + o.w0; o.x = player.x + Math.cos(a) * r; o.y = player.y + Math.sin(a) * r; o.a = a; o.r = r; touch(o, 24, 2.1, 18); },
       draw: (o, x, y, P) => { const L = 30 + 4200 / o.r; for (let j = 12; j > 0; j--) { const q = j / 12, w = Math.sin(j * 1.7 + o.t * 0.3) * q * 7; glow(x + Math.cos(o.a) * L * q - Math.sin(o.a) * w, y + Math.sin(o.a) * L * q + Math.cos(o.a) * w, 17 * (1 - q * 0.65), P[j < 5 ? 3 : 2], 0.6 * (1 - q)); } glow(x, y, 28, P[3], 0.9); ctx.globalAlpha = 1; px(gArt('orb', o.pal), o.t / 4, x, y, 24, 24, 0); } })); } });
   F('quake', 'meteor', "Ciel à l'envers", 'ash', "Des rochers s'arrachent du sol, flottent, puis foncent sur les ennemis.", {
@@ -7281,7 +7415,7 @@ Object.assign(FUSIONS, (() => {
       draw: (o, x, y, P) => { if (!o.nova) { const b = 0.5 + 0.5 * Math.sin(o.t * 0.12), S = 24 + b * 6; glow(x, y, S * 1.8, P[2], 0.6 + b * 0.3); spr(o, 'star', x, y, S, o.t * 0.01, Math.min(1, o.t / 8)); drawRing(gArt('ring', o.pal), x, y, 34, 0.25, o.t * 0.02, true); return; } const n = o.nova, k = n < 16 ? 1 : 1 - (n - 16) / 24, L = n < 16 ? 60 - n * 3 : 60 + (n - 16) * 16, W = n < 16 ? 7 : 26 * k; for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + 0.785 * (n < 16 ? 0 : 0) + n * 0.004, c = Math.cos(a), d = Math.sin(a); poly([[x + c * L, y + d * L], [x - d * W, y + c * W], [x + d * W, y - c * W]], P[4], k * 0.95); const e = a + 0.785, L2 = L * 0.5; poly([[x + Math.cos(e) * L2, y + Math.sin(e) * L2], [x - Math.sin(e) * W * 0.7, y + Math.cos(e) * W * 0.7], [x + Math.sin(e) * W * 0.7, y - Math.cos(e) * W * 0.7]], P[3], k * 0.8); } glow(x, y, 40 + n * 4, P[3], k); ctx.globalAlpha = 1; } })); } });
 
   // ---------- Avec l'Orage
-  F('trail', 'tempest', 'Électricité statique', 'volt', "Marcher te charge de courant : tout part quand tu t'arrêtes ou à pleine charge.", {
+  F('trail', 'tempest', 'Électricité statique', 'volt', "Le personnage se charge en marchant : tout part à l'arrêt ou à pleine charge.", {
     frame: () => keep('stat', () => fx('mid', player.x, player.y, 1e9, { ch: 0, step: o => { o.x = player.x; o.y = player.y; if (player.moving) o.ch = Math.min(100, o.ch + 0.75); if (o.flash > 0) o.flash--; if (o.ch >= 100 || (!player.moving && o.ch > 25)) { const r = 130 + o.ch * 2.2, n = 5 + Math.floor(o.ch / 6); for (const e of near(o.x, o.y, r, n)) zap(o.x, o.y, e, 2 + o.ch / 40, 2, { eff: volt }); wave(o.x, o.y, r, 1, { T: 18 }); o.ch = 0; o.flash = 14; } },
       draw: (o, x, y, P) => { const q = o.ch / 100, Y = y + 24; ctx.lineWidth = 5; ctx.globalAlpha = 0.4; ctx.strokeStyle = P[0]; ctx.beginPath(); ctx.ellipse(x, Y, 34, 14, 0, 0, TAU); ctx.stroke(); ctx.globalAlpha = 0.95; ctx.strokeStyle = q > 0.8 ? P[4] : P[2]; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, Y, 34, 14, 0, -1.57, -1.57 + TAU * q); ctx.stroke(); ctx.lineWidth = 1; const n = Math.floor(q * 7), segs = []; for (let i = 0; i < n; i++) { const a = i * 2.4 + Math.floor(o.t / 5) * 1.7, r = 22 + q * 26; segs.push([x + Math.cos(a) * 16, y + Math.sin(a) * 20, x + Math.cos(a + 0.7) * r, y + Math.sin(a + 0.7) * r]); } if (segs.length) crackle(segs, P, 1.3, 0.9, 5); if (o.flash) glow(x, y, 110, P[3], o.flash / 18); ctx.globalAlpha = 1; } })) });
   F('meteor', 'tempest', "Gueule d'orage", 'storm', "Une mâchoire de foudre s'ouvre sur le cratère et mord trois fois.", {
@@ -7306,7 +7440,7 @@ Object.assign(FUSIONS, (() => {
   F('lightning', 'orbit', 'Bolas électriques', 'volt', "L'éclair finit en bolas : deux boules reliées qui tournoient à travers la foule.", {
     last: (x, y) => { for (let k = 0; k < 2; k++) { const e = near(x, y, 380, 1)[0]; fx('mid', x, y, 125, { a: e ? aim(x, y, e) + (k ? 0.5 : -0.5) : rnd(0, TAU), q: k * 1.5, step: o => { const e = o.t % 10 === 0 && nearestTo(o.x, o.y, 340); if (e) o.a = turnTo(o.a, aim(o.x, o.y, e), 0.5); o.x += Math.cos(o.a) * 3.8; o.y += Math.sin(o.a) * 3.8; o.q += 0.34; touch(o, 56, 1.5, 13, volt); },
       draw: (o, x, y, P) => { const k = fade(o, 6, 14), c = Math.cos(o.q) * 54, s = Math.sin(o.q) * 54; for (const d of [1, -1]) { ctx.globalAlpha = 0.35 * k; ctx.strokeStyle = P[2]; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(x, y, 54, o.q + (d < 0 ? 3.14 : 0) - 1.1, o.q + (d < 0 ? 3.14 : 0)); ctx.stroke(); } ctx.lineWidth = 1; crackle([[x - c, y - s, x + c, y + s]], P, 2.6, k, 7); for (const d of [1, -1]) { glow(x + c * d, y + s * d, 25, P[2], 0.8 * k); ctx.globalAlpha = k; px(gArt('orb', o.pal), o.t / 3, x + c * d, y + s * d, 24, 24, 0); } } }); } } });
-  F('trail', 'orbit', 'Serpent de braise', 'fire', "Tes traces s'assemblent en un serpent de lave qui chasse la foule.", {
+  F('trail', 'orbit', 'Serpent de braise', 'fire', "Les traces du personnage s'assemblent en un serpent de lave qui chasse la foule.", {
     drop: () => { const s = C().keep.snake; if (s) s.len = Math.min(24, s.len + 0.25); },
     frame: () => keep('snake', () => fx('mid', player.x, player.y, 1e9, { len: 9, a: 0, H: [], step: o => { if (!alive(o.tg) || o.t % 80 === 0 || Math.hypot(o.x - player.x, o.y - player.y) > 520) o.tg = near(player.x, player.y, 400, 1)[0]; if (Math.hypot(o.x - player.x, o.y - player.y) > 800) { o.x = player.x; o.y = player.y; o.H = []; } o.a = turnTo(o.a, aim(o.x, o.y, o.tg || player), 0.085) + Math.sin(o.t * 0.16) * 0.035; o.x += Math.cos(o.a) * 4.9; o.y += Math.sin(o.a) * 4.9; o.H.unshift([o.x, o.y]); if (o.H.length > 105) o.H.pop(); o.seg = Array.from({ length: Math.floor(o.len) }, (_, i) => o.H[(i + 1) * 4]).filter(Boolean); if (o.t % 4 === 0) { touch(o, 25, 2.6, 18, burn); strike(o, nearLine(o.seg, 13), 1.2, 22, burn); } },
       draw: (o, x, y, P) => { const S = o.seg || [], n = S.length; for (let i = n - 1; i >= 0; i--) { const [a, b] = cam(S[i]), r = 31 * (1 - i / (n + 3)) + 5; glow(a, b, r * 0.85, P[2], 0.4); ctx.globalAlpha = 1; px(gArt('rock', o.pal), i * 2 + o.t / 8, a, b, r, r, 0); } glow(x, y, 32, P[2], 0.6); ctx.save(); ctx.translate(x, y); ctx.rotate(o.a); poly([[-16, -15], [6, -13], [22, -5], [22, 5], [6, 13], [-16, 15], [-20, 0]], P[0]); poly([[-13, -12], [5, -10], [18, -3], [18, 3], [5, 10], [-13, 12], [-16, 0]], P[1]); poly([[-10, -4], [16, -1.5], [16, 1.5], [-10, 4]], P[2]); for (const d of [-1, 1]) { poly([[-6, d * 13], [-26, d * 24], [-14, d * 9]], P[3]); dot(6, d * 7, 6, P[4]); dot(8, d * 7, 3, '#1a0504'); } if (o.t % 50 < 14) line([[22, 0], [34, 0], [40, -4]], P[3], 2.5); ctx.restore(); } })) });
@@ -7320,7 +7454,7 @@ Object.assign(FUSIONS, (() => {
   F('lightning', 'quake', 'Faille rampante', 'ash', "L'éclair continue sous terre : une faille poursuit la foule puis s'ouvre.", {
     last: (x, y) => { for (let n = 0; n < 2; n++) fx('ground', x, y, 150, { pts: [[x, y]], a: rnd(0, TAU), seen: new Set(), step: o => { const p = o.pts[o.pts.length - 1]; if (o.t < 88 && o.t % 4 === 0) { const e = nearestTo(p[0], p[1], 320, o.seen); o.a = turnTo(o.a, e ? aim(p[0], p[1], e) : o.a, 0.8) + rnd(-0.55, 0.55); const q = [p[0] + Math.cos(o.a) * 25, p[1] + Math.sin(o.a) * 25]; o.pts.push(q); o.x = q[0]; o.y = q[1]; for (const t of inR(q[0], q[1], 32)) { if (!o.seen.has(t)) hurt(t, 2); o.seen.add(t); } } if (o.t === 104) { for (const e of nearLine(o.pts, 40)) { hurt(e, 3.6); if (!e.isCrate) stun(e); } o.pts.forEach((q, i) => i % 5 === 2 && boomAt(q[0], q[1], 42, gArt('boom', 'ash'))); } },
       draw: (o, x, y, P) => { const L = o.pts.map(cam), op = o.t > 104 ? 1 : 0, k = Math.min(1, (o.life - o.t) / 30), w = (i, n) => (op ? 17 : 8) * Math.sin(Math.min(1, (i + 0.6) / 3, (n - i) / 3) * 1.57); if (L.length < 2) return; const side = d => L.map((p, i) => { const q = L[Math.min(L.length - 1, i + 1)], r = L[Math.max(0, i - 1)], a = Math.atan2(q[1] - r[1], q[0] - r[0]) + 1.57, W = w(i, L.length) * (0.7 + hsh(i, d, 5) * 0.6); return [p[0] + Math.cos(a) * W * d, p[1] + Math.sin(a) * W * d]; }), O = [...side(1), ...side(-1).reverse()]; line(O, P[3], 4, 0.6 * k, true); poly(O, '#0b0406', 0.95 * k); line(L, P[2], op ? 9 : 3, k); line(L, P[4], op ? 3 : 1, k); if (!op) glow(x, y, 26, P[2], 0.8); ctx.globalAlpha = 1; } }); } });
-  F('trail', 'quake', 'Pas de géant', 'earth', "Un géant invisible marche à tes côtés et écrase tout sous ses pieds.", {
+  F('trail', 'quake', 'Pas de géant', 'earth', "Un géant invisible marche aux côtés du personnage et écrase tout sous ses pieds.", {
     frame: () => { if (!wait('step', 27)) return; const c = C(); c.side = -(c.side || 1); const mv = player.moving, e = near(player.x, player.y, 260, 1)[0], a = mv ? Math.atan2(player.vy || 0, player.vx || 0) : e ? aim(player.x, player.y, e) : 0, X = player.x + Math.cos(a) * 50 - Math.sin(a) * c.side * 95, Y = player.y + Math.sin(a) * 50 + Math.cos(a) * c.side * 95, left = c.side < 0; fx('ground', X, Y, 135, { step: o => { if (o.t === 15) { for (const e of area(X, Y, 78, 3)) if (!e.isCrate && nth('fst', 5)) stun(e); wave(X, Y, 125, 0.8, { rock: 1, T: 18, push: 6 }); } },
       draw: (o, x, y, P) => { const q = Math.min(1, o.t / 15), k = o.t < 15 ? q * 0.5 : Math.min(0.85, (o.life - o.t) / 60), z = o.t < 15 ? 1.7 - q * 0.7 : 1; ctx.save(); ctx.translate(x, y); ctx.rotate(a + 1.57); if (left) ctx.scale(-1, 1); if (o.t >= 15) { spr({ pal: 'void' }, 'foot', 0, 4, 100, 0, k * 0.6); } spr(o, 'foot', 0, 0, 96 * z, 0, k); ctx.restore(); if (o.t >= 15 && o.t < 30) glow(x, y, 80, P[3], (30 - o.t) / 22); ctx.globalAlpha = 1; } }); } });
   F('tempest', 'quake', 'Sables mouvants', 'earth', "Le sol devient mou sous le nuage : la foule s'enfonce, puis est engloutie.", {
@@ -7331,20 +7465,20 @@ Object.assign(FUSIONS, (() => {
       draw: (o, x, y, P) => { const k = Math.min(1, (o.life - o.t) / 14), up = Math.min(1, o.t / 12), q = o.t < 14 ? 0 : Math.min(1, Math.pow((o.t - 14) / 16, 2)), ord = [0, 1, 2, 3].sort((i, j) => Math.sin(a0 + i * TAU / 4) - Math.sin(a0 + j * TAU / 4)); for (const i of ord) { const a = a0 + i * TAU / 4, c = Math.cos(a), s = Math.sin(a), bx = x + c * 40, by = y + s * 40, hx = c * 88 * q, hy = s * 88 * q - 82 * up * Math.sqrt(1 - q * q), w = 34; const A = [bx - s * w, by + c * w], B = [bx + s * w, by - c * w], Q = [A, B, [B[0] + hx, B[1] + hy], [A[0] + hx, A[1] + hy]], cx = bx + hx / 2, cy = by + hy / 2, In = Q.map(p => [cx + (p[0] - cx) * 0.8, cy + (p[1] - cy) * 0.86]); poly(Q, P[0], k); poly(In, P[1 + i % 2], k); line(In, P[3], 1.5, 0.6 * k, true); line([[cx - s * 14, cy + c * 14 + hy * 0.2], [cx, cy], [cx + s * 9 + hx * 0.15, cy - c * 9 - hy * 0.2]], P[0], 2.5, 0.8 * k); } } }); } });
 
   // ---------- Avec l'Aura
-  F('rocket', 'aura', 'Bulles de vie', 'life', "L'explosion souffle des bulles qui emprisonnent les ennemis ; celle au cœur te soigne.", {
+  F('rocket', 'aura', 'Bulles de vie', 'life', "L'explosion souffle des bulles qui emprisonnent les ennemis ; celle au cœur soigne le personnage.", {
     boom: (x, y) => { if (!wait('bub', 10)) return; const L = C().caught ??= new Set(), l = near(x, y, 125, 9).filter(e => !e.isBoss && !L.has(e)).slice(0, 5); if (L.size > 60) L.clear(); for (const e of l) { L.add(e); fx('air', e.x, e.y, 84, { step: o => { if (!alive(e)) { L.delete(e); boom(o.x, o.y, 58, 2.2); return false; } e.stunTimer = Math.max(e.stunTimer || 0, 2); o.x = e.x; o.y = e.y; if (o.t === 83) { L.delete(e); boom(o.x, o.y, 64, 3.4); } }, draw: (o, x, y, P) => bubble(o, x, y - 8, e.size * 0.85 + 7, P) }); }
       for (const e of near(x, y, 125, 6).filter(e => e.isBoss)) hurt(e, 3); if (nth('heart', 2)) fx('air', x, y, 260, { step: o => { const d = Math.hypot(player.x - o.x, player.y - o.y) || 1, v = d < 200 ? 3 : 0.8; o.x += (player.x - o.x) / d * v; o.y += (player.y - o.y) / d * v; if (d < 34) { heal(3); wave(player.x, player.y, 90, 1.5, { T: 16 }); return false; } }, draw: (o, x, y, P) => { bubble(o, x, y, 18, P); spr({ pal: 'blood' }, 'fruit', x, y, 17); } }); } });
-  F('stalagmite', 'aura', 'Arbre-cœur', 'life', "Un arbre pousse sur le pic : ramasse ses fruits pour te soigner, sinon ils explosent.", {
+  F('stalagmite', 'aura', 'Arbre-cœur', 'life', "Un arbre pousse sur le pic : ses fruits soignent le personnage qui les ramasse, sinon ils explosent.", {
     rise: s => fx('mid', s.x, s.y, 1e9, { step: o => { if (s.life <= 0 || !iceSpikes.includes(s)) return false; if (o.t > 30 && o.t % 15 === 0) area(o.x, o.y, 125, 0.75, slow); if (o.t > 40 && o.t % 55 === 0) { const a = rnd(0, TAU), r = rnd(45, 95), X = o.x + Math.cos(a) * r, Y = o.y + Math.sin(a) * r * 0.8, x0 = o.x, y0 = o.y; fx('mid', X, Y, 210, { step: f => { if (f.t > 14 && Math.hypot(player.x - X, player.y - Y) < 40) { heal(5); wave(X, Y, 80, 1.5, { T: 16 }); return false; } if (f.t === 209 || (f.t > 60 && inR(X, Y, 12).length > 1)) { boom(X, Y, 78, 3.4); return false; } }, draw: (f, x, y, P) => { const q = Math.min(1, f.t / 14), [a, b] = cam([x0, y0 - 70]), fx0 = a + (x - a) * q, fy0 = b + (y - b) * q * q; drawShadow(x, y + 7, 8, 3); glow(fx0, fy0, 22, '#ff4d6d', 0.6); spr({ pal: 'blood' }, 'fruit', fx0, fy0, 19 + (f.t > 170 ? Math.sin(f.t) * 3 : 0)); } }); } },
       draw: (o, x, y, P) => { const z = Math.min(1, o.t / 34), pop = z < 1 ? Math.sin(z * 2.2) / 0.81 : 1; drawRing(gArt('ring', o.pal), x, y, 125, 0.35 * z, o.t * 0.01, true); glow(x, y - 48, 66 * z, P[2], 0.45); spr(o, 'tree', x + Math.sin(o.t * 0.04) * 1.5, y + 16, 108 * pop, 0, 1, 1); for (let k = 0; k < 10; k++) { const q = (o.t * 0.008 + k * 0.1) % 1, a = k * 2.4 + q * 5, r = 25 + q * 95; poly([[x + Math.cos(a) * r - 3, y - 50 + q * 60 + Math.sin(a) * r * 0.5], [x + Math.cos(a) * r, y - 53 + q * 60 + Math.sin(a) * r * 0.5], [x + Math.cos(a) * r + 4, y - 49 + q * 60 + Math.sin(a) * r * 0.5]], P[3], Math.sin(q * 3.14)); } } }) });
-  F('quake', 'aura', 'Ronces vampires', 'life', "Des ronces rampent hors du sol, retiennent la foule et boivent sa vie pour toi.", {
+  F('quake', 'aura', 'Ronces vampires', 'life', "Des ronces rampent hors du sol, retiennent la foule et boivent sa vie pour soigner le personnage.", {
     shock: (q, n) => { for (let k = 0; k < 4; k++) { let a = k * TAU / 4 + n * 0.55 + rnd(-0.2, 0.2); const cv = rnd(0, 1) < 0.5 ? 0.2 : -0.2, pts = [[q.x + Math.cos(a) * 20, q.y + Math.sin(a) * 20]]; for (let i = 0; i < 11; i++) { a += cv + rnd(-0.12, 0.12); const p = pts[i]; pts.push([p[0] + Math.cos(a) * q.r / 7.5, p[1] + Math.sin(a) * q.r / 7.5]); } fx('ground', q.x, q.y, 130, { step: o => { const L = pts.slice(0, Math.ceil(Math.min(1, o.t / 22) * pts.length)); if (o.t % 5) return; for (const e of nearLine(L, 22)) { if (e.isCrate) continue; slow(e); if (o.t % 15 === 0) { hurt(e, 1); heal(0.12); } } },
       draw: (o, x, y, P) => { const L = pts.slice(0, Math.ceil(Math.min(1, o.t / 22) * pts.length)).map(cam), k = Math.min(1, (o.life - o.t) / 20); line(L, '#0a1f12', 13, 0.9 * k); line(L, P[1], 8, k); line(L.map(p => [p[0] - 1, p[1] - 2]), P[2], 2.5, k); L.forEach((p, i) => { if (!i) return; const b = Math.atan2(p[1] - L[i - 1][1], p[0] - L[i - 1][0]) + (i % 2 ? 1.57 : -1.57), c = Math.cos(b), s = Math.sin(b); poly([[p[0] - s * 4, p[1] + c * 4], [p[0] + c * 15, p[1] + s * 15], [p[0] + s * 4, p[1] - c * 4]], P[3], k); if (i % 4 === 2) { glow(p[0], p[1], 14, '#ff4d6d', 0.6 * k); for (let j = 0; j < 5; j++) dot(p[0] + Math.cos(j * 1.257) * 5, p[1] + Math.sin(j * 1.257) * 5, 5, '#ff4d6d', k); dot(p[0], p[1], 4, '#ffe9a0', k); } }); } }); } } });
-  F('sniper', 'aura', 'Ailes de grâce', 'gold', "Chaque tir déploie tes ailes : leurs plumes te soignent et fendent la foule.", {
+  F('sniper', 'aura', 'Ailes de grâce', 'gold', "Chaque tir déploie des ailes : leurs plumes soignent le personnage et fendent la foule.", {
     ray: (a, l) => { heal(Math.min(3, l.length * 0.4)); const w = keep('wings', () => fx('mid', player.x, player.y, 1e9, { open: 0, step: o => { o.x = player.x; o.y = player.y; o.open = Math.max(0, o.open - 0.018); }, draw: (o, x, y, P) => { const q = Math.min(1, o.open * 1.6); if (q <= 0) return; glow(x, y - 4, 60, P[2], 0.45 * q); for (const d of [-1, 1]) for (let i = 0; i < 6; i++) { const b = -1.15 + i * 0.32 - (1 - q) * 0.5 + Math.sin(o.t * 0.25) * 0.08, L = (62 - i * 6) * (0.4 + 0.6 * q); ctx.save(); ctx.translate(x + d * 8, y - 4); ctx.scale(d, 1); ctx.rotate(b); spr(o, 'feather', L * 0.55, 0, L, 0, q); ctx.restore(); } } })); w.open = 1; for (let k = 0; k < 12; k++) { const d = k % 2 ? 1 : -1, b = a + d * (1.1 + (k >> 1) * 0.2); fx('mid', player.x, player.y, 74, { a: b, step: o => { const e = o.t > 10 && nearestTo(o.x, o.y, 420, o.hit ??= new Set()); o.a = turnTo(o.a, e ? aim(o.x, o.y, e) : a, 0.13); o.x += Math.cos(o.a) * 8.5; o.y += Math.sin(o.a) * 8.5; for (const t of touch(o, 14, 1.5, 99)) o.hit?.add(t); }, draw: (o, x, y, P) => { glow(x, y, 16, P[2], 0.5); spr(o, 'feather', x, y, 32, o.a, fade(o, 3, 12)); } }); } } });
 
   // ---------- Avec l'Eclair
-  F('orbit', 'lightning', 'Flipper', 'volt', "Des billes électriques rebondissent dans l'arène autour de toi.", {
+  F('orbit', 'lightning', 'Flipper', 'volt', "Des billes électriques rebondissent dans l'arène autour du personnage.", {
     frame: () => { const w = W(); for (let b = 0; b < 5; b++) keep('pin' + b, () => fx('mid', player.x, player.y, 1e9, { X: 0, Y: 0, a: b * 1.26, T: [], step: o => { const R = w.radius * 2.5; o.R = R; o.X += Math.cos(o.a) * 9; o.Y += Math.sin(o.a) * 9; const d = Math.hypot(o.X, o.Y); if (d > R) { o.X *= R / d; o.Y *= R / d; const n = Math.atan2(o.Y, o.X); o.a = 2 * n - o.a + 3.1416 + rnd(-0.2, 0.2); o.wall = 10; o.n = n; } o.x = player.x + o.X; o.y = player.y + o.Y; const l = touch(o, 22, 2.6, 12, volt); if (l.length) { boom(o.x, o.y, 58, 1.8, volt); zap(o.x, o.y, nearestTo(o.x, o.y, 170, new Set(l)), 1.6, 2, { eff: volt }); o.a = aim(l[0].x, l[0].y, o) + rnd(-0.4, 0.4); o.bump = [l[0].x, l[0].y, 8]; } if (o.wall > 0) o.wall--; if (o.bump && --o.bump[2] <= 0) o.bump = null; o.T.push([o.X, o.Y]); if (o.T.length > 7) o.T.shift(); },
       draw: (o, x, y, P) => { const [X, Y] = cam([player.x, player.y]); if (!b) { ctx.globalAlpha = 0.28; ctx.strokeStyle = P[1]; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(X, Y, o.R || 1, 0, TAU); ctx.stroke(); ctx.globalAlpha = 0.6; ctx.strokeStyle = P[3]; ctx.lineWidth = 1.5; ctx.stroke(); ctx.lineWidth = 1; } if (o.wall) { ctx.globalAlpha = o.wall / 10; ctx.strokeStyle = P[2]; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(X, Y, o.R, o.n - 0.22, o.n + 0.22); ctx.stroke(); ctx.lineWidth = 1; } if (o.bump) { const [a, c] = cam(o.bump); ctx.globalAlpha = o.bump[2] / 8; ctx.strokeStyle = P[2]; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(a, c, 32 - o.bump[2] * 1.5, 0, TAU); ctx.stroke(); ctx.lineWidth = 1; } line(o.T.map(p => [X + p[0], Y + p[1]]), P[2], 8, 0.5); glow(x, y, 25, P[2], 0.9); ctx.globalAlpha = 1; px(gArt('orb', o.pal), o.t / 2, x, y, 22, 22, 0); } })); } });
   F('meteor', 'lightning', 'Damier électrique', 'plasma', "L'impact trace un damier dont les cases claires, puis sombres, se déchargent.", {
@@ -7388,17 +7522,17 @@ Object.assign(FUSIONS, (() => {
   const RAIN = ['#ff4d5e', '#ff9a3c', '#ffe45c', '#5fe07a', '#4ab8ff', '#a06bff'];
 
   // ---------- TRAINEE : ce que tu laisses derriere toi
-  B('trail', 'aura', 'Danse des koïs', 'life', "Deux carpes de lumière nagent autour de toi et te soignent à chaque tour.", {
+  B('trail', 'aura', 'Danse des koïs', 'life', "Deux carpes de lumière nagent autour du personnage et le soignent à chaque tour.", {
     frame: () => { for (let k = 0; k < 2; k++) keep('koi' + k, () => fx('ground', player.x, player.y, 1e9, { cx: player.x, cy: player.y, H: [], step: o => { o.cx += (player.x - o.cx) * 0.05; o.cy += (player.y - o.cy) * 0.05; const a = o.t * 0.034 + k * 3.1416, r = 150 + Math.sin(o.t * 0.021 + k) * 45; o.x = o.cx + Math.cos(a) * r; o.y = o.cy + Math.sin(a) * r * 0.85; if (!o.H.length || Math.hypot(o.x - o.H[0][0], o.y - o.H[0][1]) > 3.6) { o.H.unshift([o.x, o.y]); if (o.H.length > 34) o.H.pop(); } touch(o, 34, 2.2, 18); if (o.t % 8 === 0) strike(o, nearLine(o.H.filter((p, i) => i % 8 === 4), 20), 1.1, 18); if (!k && o.t % 185 === 0) { heal(3); wave(player.x, player.y, 190, 1.6, { T: 30 }); } },
       draw: (o, x, y, P) => { const L = o.H.filter((p, i) => i % 3 === 0).map(cam); if (L.length < 5) return; const c = k ? ['#7a1410', '#ff5a36', '#ffd0a0', '#ffffff'] : ['#1a2450', '#f4f8ff', '#ff7a4a', '#ffffff'], n = L.length, wag = i => Math.sin(o.t * 0.3 - i * 0.7) * i * 0.55, S = L.map((p, i) => { const q = L[Math.min(n - 1, i + 1)], a = Math.atan2(q[1] - p[1], q[0] - p[0]) + 1.57; return [p[0] + Math.cos(a) * wag(i), p[1] + Math.sin(a) * wag(i)]; });
         for (let j = 0; j < 3; j++) { const q = (o.t * 0.012 + j / 3) % 1; rim(S[4][0], S[4][1], 14 + q * 46, (14 + q * 46) * 0.7, P[3], 2, (1 - q) * 0.4); } glow(S[3][0], S[3][1], 62, c[1], 0.45);
         const h = Math.atan2(S[0][1] - S[2][1], S[0][0] - S[2][0]), T = S[n - 1], ta = Math.atan2(T[1] - S[n - 3][1], T[0] - S[n - 3][0]); for (const d of [-1, 1]) { const f = S[3], b = h + d * (2.2 + Math.sin(o.t * 0.2) * 0.25); poly([[f[0], f[1]], [f[0] + Math.cos(b) * 32, f[1] + Math.sin(b) * 32], [f[0] + Math.cos(b + d * 0.55) * 24, f[1] + Math.sin(b + d * 0.55) * 24]], c[1], 0.7); poly([T, [T[0] + Math.cos(ta + d * 0.55) * 36, T[1] + Math.sin(ta + d * 0.55) * 36], [T[0] + Math.cos(ta) * 16, T[1] + Math.sin(ta) * 16]], c[1], 0.75); }
         const w = q => 15 * Math.sqrt(Math.max(0, Math.sin(Math.min(1, q * 0.92 + 0.12) * 3.1416))) + 1; poly(tube(S, q => w(q) + 2.5), c[0], 0.95); poly(tube(S, w), c[1], 1); for (const [i, r] of [[2, 8], [5, 9], [8, 5]]) if (S[i]) ell(S[i][0] + Math.sin(i) * 3, S[i][1] + 2, r, r * 0.75, c[2], 0.95, h); line(S.slice(1, n - 2), c[3], 2, 0.5); for (const d of [-1, 1]) { const e = [S[0][0] - Math.cos(h) * 5 - Math.sin(h) * d * 7, S[0][1] - Math.sin(h) * 5 + Math.cos(h) * d * 7]; dot(e[0], e[1], 4, '#0a0614'); } } })); } });
-  B('trail', 'stalagmite', 'Requin des glaces', 'ice', "Tes pas ouvrent une mer glacée où des requins surgissent pour mordre.", {
+  B('trail', 'stalagmite', 'Requin des glaces', 'ice', "Les pas du personnage ouvrent une mer glacée où des requins surgissent pour mordre.", {
     frame: () => { const w = W(); keep('sea', () => fx('ground', player.x, player.y, 1e9, { step: o => { o.x = player.x; o.y = player.y; if (o.t % 20 === 0) for (const e of enemies.filter(e => w.patches.some(p => Math.abs(p.x - e.x) < 34 && Math.abs(p.y - e.y) < 34))) { hurt(e, 0.5); if (!e.isCrate) slow(e); } }, draw: (o, x, y, P) => { const L = w.patches.map(p => cam([p.x, p.y])); if (L.length < 2) return; const S = []; for (let i = 0; i < L.length; i++) { if (i && Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]) > 120) S.push([]); if (!S.length) S.push([]); S[S.length - 1].push(L[i]); } for (const s of S) { line(s, P[4], 68, 0.35); line(s, P[1], 60, 0.75); line(s, P[0], 44, 0.55); s.forEach((p, i) => { if (i % 2) return; const q = Math.sin(o.t * 0.08 + i); line([[p[0] - 13 + q * 5, p[1] + q * 9], [p[0] - 4 + q * 5, p[1] - 4 + q * 9], [p[0] + 7 + q * 5, p[1] + q * 9]], P[3], 2, 0.7); }); } } }));
       for (let k = 0; k < 4; k++) keep('shark' + k, () => fx('mid', player.x, player.y, 1e9, { a: k * 2, hop: 0, step: o => { if (Math.hypot(o.x - player.x, o.y - player.y) > 640) { o.x = player.x; o.y = player.y; } if (o.hop > 0) { o.hop--; o.x += Math.cos(o.a) * 5.5; o.y += Math.sin(o.a) * 5.5; if (o.hop === 10) { area(o.x, o.y, 92, 4.4, chill); o.sp = 16; } return; } if (o.sp > 0) o.sp--; const e = nearestTo(o.x, o.y, 460); o.a = turnTo(o.a, e ? aim(o.x, o.y, e) : o.a + 0.05, 0.075); o.x += Math.cos(o.a) * 5; o.y += Math.sin(o.a) * 5; if (e && Math.hypot(e.x - o.x, e.y - o.y) < 105 && o.t > (o.rest || 0) + k * 5) { o.hop = 30; o.rest = o.t + 44; } },
         draw: (o, x, y, P) => { const L = Math.cos(o.a) < 0 ? -1 : 1; if (o.hop > 0) { const q = 1 - o.hop / 30, h = Math.sin(q * 3.1416) * 62; drawShadow(x, y + 6, 32, 10); at2(x, y - h, 0, () => { ctx.rotate((q - 0.45) * 1.5); poly([[50, 2], [34, -13], [6, -19], [-6, -40], [-14, -17], [-38, -7], [-58, -26], [-50, -2], [-56, 16], [-36, 5], [-6, 17], [-14, 32], [10, 17], [30, 13]], P[0]); poly([[46, 1], [32, -10], [5, -16], [-6, -34], [-12, -14], [-38, -5], [-52, -18], [-46, -1], [-36, 3], [4, 6], [28, 2]], P[1]); poly([[28, 4], [4, 7], [-34, 4], [-6, 14], [10, 14], [28, 11]], P[4]); poly([[48, 3], [26, 3], [30, 13]], '#7a1028'); for (let i = 0; i < 4; i++) { poly([[28 + i * 5, 3], [30.5 + i * 5, 8], [33 + i * 5, 3]], '#ffffff'); } dot(28, -6, 5, '#0a0614'); line([[-8, -4], [-6, 5]], P[0], 2); line([[-3, -4], [-1, 5]], P[0], 2); }, L); for (let i = 0; i < 8; i++) dot(x + Math.cos(i * 2.4) * (12 + q * 34), y - Math.abs(Math.sin(i * 1.9 + q * 3)) * 34, 5 - q * 2, P[3], 1 - q * 0.6); return; } rim(x, y + 3, 26, 9, P[4], 2, 0.6); line([[x - L * 42, y - 9], [x + L * 12, y + 3], [x - L * 42, y + 15]], P[4], 2.5, 0.6); poly([[x - L * 15, y + 4], [x - L * 13, y - 30], [x + L * 17, y + 4]], P[0]); poly([[x - L * 11, y + 2], [x - L * 10, y - 24], [x + L * 12, y + 2]], P[2]); if (o.sp) rim(x, y, 60 - o.sp * 2.5, 28 - o.sp, P[4], 4, o.sp / 18); } })); } });
-  B('trail', 'sniper', "Champ d'épées", 'gold', "Tu plantes des épées d'or ; à huit, elles se lèvent et fondent sur la foule.", {
+  B('trail', 'sniper', "Champ d'épées", 'gold', "Le personnage plante des épées d'or ; à huit, elles se lèvent et fondent sur la foule.", {
     frame: () => { const c = C(), L = c.blades = (c.blades || []).filter(o => !o.dead && !o.go); if (wait('sw', 9) && L.length < 8) { const a = rnd(0, TAU), r = rnd(30, 95); L.push(fx('mid', player.x + Math.cos(a) * r, player.y + Math.sin(a) * r, 900, { a: 1.57, z: rnd(-0.16, 0.16), step: o => { if (!o.go) return Math.hypot(o.x - player.x, o.y - player.y) < 700; const t = o.t - o.go; if (t < 26) { o.h = 74 * Math.sin(t / 26 * 1.57); const e = alive(o.tg) ? o.tg : (o.tg = near(o.x, o.y, 460, 1)[0]); o.a = turnTo(o.a, e ? aim(o.x, o.y - o.h, e) : o.a, 0.28); return; } if (t < 26 + o.k * 4) return; if (!o.v) { o.v = 1; o.end = o.t + 34; } o.h *= 0.7; o.x += Math.cos(o.a) * 21; o.y += Math.sin(o.a) * 21; touch(o, 32, 4.6, 99); return o.t < o.end; },
         draw: (o, x, y, P) => { const h = o.h || 0, S = 1, w = o.v, body = () => { if (w) poly([[-150, 0], [-10, -9], [-10, 9]], P[2], 0.45); poly([[-30, -6], [32, -6], [48, 0], [32, 6], [-30, 6]], P[0]); poly([[-28, -4], [32, -4], [44, 0], [-28, 0]], P[4]); poly([[-28, 0], [44, 0], [32, 4], [-28, 4]], P[2]); poly([[-34, -15], [-28, -15], [-28, 15], [-34, 15]], P[1]); poly([[-52, -3], [-34, -3], [-34, 3], [-52, 3]], '#5a1a3a'); ell(-54, 0, 5, 5, P[3]); }; glow(x, y - h - (o.go ? 0 : 20), 34, P[2], 0.5); if (o.go) { if (!w) drawShadow(x, y + 4, 18, 5); at2(x, y - h, o.a, body); } else { const q = Math.min(1, o.t / 7); ctx.save(); ctx.beginPath(); ctx.rect(x - 60, y - 200, 120, 204); ctx.clip(); at2(x, y - 26 - (1 - q) * 120, 1.57 + o.z, body); ctx.restore(); ell(x, y + 3, 12, 4, '#1a0e04', 0.7); if (o.t < 14) rim(x, y + 2, 10 + o.t * 2, 4 + o.t, P[3], 2, 1 - o.t / 14); } } })); }
       if (L.length >= 8 && L[7].t > 8 && enemies.some(e => Math.hypot(e.x - player.x, e.y - player.y) < 520)) L.forEach((o, k) => { o.go = o.t; o.k = k; }); } });
@@ -7408,16 +7542,16 @@ Object.assign(FUSIONS, (() => {
           if (q < 1) { const p = L[L.length - 1], b = a0 + q * 5.95 + 0.7; at2(p[0], p[1], b - 2.3, () => { poly([[0, 0], [16, -9], [30, -8], [30, 8], [16, 9]], '#07050d'); poly([[30, -9], [44, -7], [44, 7], [30, 9]], '#d9a441'); poly([[44, -6], [150, -4], [150, 4], [44, 6]], '#8a2a2a'); line([[46, -2], [148, -1]], '#e87a5a', 1.5); }); }
           if (o.cut) { const c = (o.t - 24) / 12; if (c < 1) for (let i = 0; i < 3; i++) { const b = a0 + i * 1.05, s = 128; line([[x - Math.cos(b) * s, y - Math.sin(b) * s], [x + Math.cos(b) * s, y + Math.sin(b) * s]], '#ffffff', 9 * (1 - c), 1 - c); } at2(x + 70, y + 66, 0.12, () => { poly([[-13, -13], [13, -13], [13, 13], [-13, 13]], '#d8202e', k); line([[-7, -7], [7, -7], [0, -7], [0, 7], [-7, 7], [7, 7]], '#ffe8e0', 2.5, k); }); } } }); } }
       keep('ink', () => fx('ground', player.x, player.y, 1e9, { w: W(), step: o => { o.x = player.x; o.y = player.y; if (o.t % 16 === 0) for (const e of enemies.filter(e => o.w.patches.some(p => Math.abs(p.x - e.x) < 24 && Math.abs(p.y - e.y) < 24))) hurt(e, 0.8); }, draw: o => { const L = o.w.patches.map(p => cam([p.x, p.y])); for (let i = 1; i < L.length; i++) { const d = Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]); if (d < 120) { const z = 0.35 + 0.65 * i / L.length; line([L[i - 1], L[i]], '#b9a8ff', 27 * z, 0.35); } } for (let i = 1; i < L.length; i++) if (Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]) < 120) line([L[i - 1], L[i]], '#07050d', (16 + Math.sin(i * 0.9) * 5) * (0.35 + 0.65 * i / L.length), 0.92); } })); } });
-  B('trail', 'telekinesis', 'Masques affamés', 'psi', "Trois masques géants flottent dans ton sillage et croquent les ennemis.", {
+  B('trail', 'telekinesis', 'Masques affamés', 'psi', "Trois masques géants flottent dans le sillage du personnage et croquent les ennemis.", {
     frame: () => { for (let k = 0; k < 3; k++) keep('mask' + k, () => fx('air', player.x, player.y, 1e9, { st: 0, step: o => { if (Math.hypot(o.x - player.x, o.y - player.y) > 700) { o.x = player.x; o.y = player.y; } if (o.st === 0) { const a = o.t * 0.02 + k * 2.094; o.x += (player.x + Math.cos(a) * 125 - o.x) * 0.09; o.y += (player.y + Math.sin(a) * 95 - o.y) * 0.09; o.jaw = Math.max(0, (o.jaw || 0) - 0.08); if (o.t > (o.rest ?? 20 + k * 16)) { o.tg = crowd(player.x, player.y, 420); if (o.tg) { o.st = 1; o.s = 0; } } } else { o.s++; if (alive(o.tg) && o.s < 16) { o.tx = o.tg.x; o.ty = o.tg.y; } if (o.s < 20) { o.x += (o.tx - o.x) * 0.24; o.y += (o.ty - o.y) * 0.24; o.jaw = Math.min(1, o.s / 14); } if (o.s === 22) { o.jaw = 0; area(o.x, o.y, 76, 5); o.bite = 12; } if (o.s > 34) { o.st = 0; o.rest = o.t + 26; } } if (o.bite > 0) o.bite--; },
       draw: (o, x, y, P) => { const c = [['#fff4ec', '#d8203a', '#ffb02e'], ['#2a1a4a', '#ff5fcf', '#8ff0ff'], ['#c81e2e', '#ffd84a', '#ffffff']][k], j = (o.jaw || 0) * 26, h = 26 + Math.sin(o.t * 0.06 + k) * 6, Y = y - h; drawShadow(x, y + 14, 26, 8); glow(x, Y, 62, c[1], 0.5); at2(x, Y, Math.sin(o.t * 0.05 + k) * 0.1, () => {
         poly([[-24, 8 + j], [24, 8 + j], [17, 27 + j], [0, 34 + j], [-17, 27 + j]], '#12061a'); poly([[-21, 10 + j], [21, 10 + j], [15, 25 + j], [0, 31 + j], [-15, 25 + j]], c[0]); poly([[-24, 6], [24, 6], [23, 10 + j], [-23, 10 + j]], '#3a0614'); for (let i = 0; i < 6; i++) { poly([[-21 + i * 7, 7], [-14 + i * 7, 7], [-17.5 + i * 7, 15]], '#ffffff'); poly([[-21 + i * 7, 11 + j], [-14 + i * 7, 11 + j], [-17.5 + i * 7, 4 + j]], '#ffffff', j > 3 ? 1 : 0); }
         poly([[-29, -10], [-33, -45], [-12, -27], [12, -27], [33, -45], [29, -10], [24, 9], [-24, 9]], '#12061a'); poly([[-26, -10], [-29, -37], [-11, -23], [11, -23], [29, -37], [26, -10], [21, 6], [-21, 6]], c[0]); for (const d of [-1, 1]) { poly([[d * 26, -34], [d * 23, -17], [d * 14, -23]], c[1]); poly([[d * 5, -3], [d * 21, -14], [d * 19, -4]], '#12061a'); poly([[d * 8, -4], [d * 18, -10], [d * 17, -5]], o.st ? '#ffffff' : c[2]); line([[d * 22, 0], [d * 13, 3]], c[1], 2.5); } poly([[-4, -22], [4, -22], [0, -9]], c[1]); dot(0, 2, 4, '#12061a'); }); if (o.bite) rim(x, y, 80 - o.bite * 3, 60 - o.bite * 2, P[3], 4, o.bite / 12); } })); } });
-  B('trail', 'lightning', 'Train fantôme', 'volt', "Tes pas posent des rails, et un train fantôme écrase tout ce qui s'y trouve.", {
+  B('trail', 'lightning', 'Train fantôme', 'volt', "Les pas du personnage posent des rails, et un train fantôme écrase tout ce qui s'y trouve.", {
     frame: () => keep('train', () => fx('mid', player.x, player.y, 1e9, { X: player.x, Y: player.y, H: [], step: o => { o.x = player.x; o.y = player.y; const a = o.t * 0.03, tx = player.moving ? player.x : player.x + Math.cos(a) * 185, ty = player.moving ? player.y : player.y + Math.sin(a) * 145; let dx = tx - o.X, dy = ty - o.Y, d = Math.hypot(dx, dy); if (d > 900) { o.X = player.x; o.Y = player.y; o.H = []; d = 0; } if (d > 1) { const v = Math.min(6.2, d); o.X += dx / d * v; o.Y += dy / d * v; o.H.unshift([o.X, o.Y]); if (o.H.length > 130) o.H.pop(); } const at = i => o.H[Math.min(o.H.length - 1, i)]; o.car = [16, 27, 38, 49].map(i => at(i)); if (o.H.length < 60) return; const h = o.car[0]; for (const e of strike(o, inR(h[0], h[1], 56), 5, 14, volt)) if (!e.isBoss) push(e, h[0], h[1], 12); strike(o, nearLine([...o.car.slice(1), at(21), at(32), at(43)], 44), 2.6, 14); },
       draw: (o, x, y, P) => { const L = o.H.map(cam); if (L.length < 6) return; const side = d => L.map((p, i) => { const q = L[Math.min(L.length - 1, i + 2)], r = L[Math.max(0, i - 2)], a = Math.atan2(q[1] - r[1], q[0] - r[0]) + 1.57; return [p[0] + Math.cos(a) * d, p[1] + Math.sin(a) * d]; }), A = side(13), Z = side(-13), A2 = side(19), Z2 = side(-19); for (let i = 2; i < L.length; i += 3) line([A2[i], Z2[i]], '#5a3a22', 5, Math.min(0.9, (L.length - i) / 25)); line(A, '#c9d6e8', 3, 0.85); line(Z, '#c9d6e8', 3, 0.85); if (o.H.length < 60) return;
         const f = i => { const a = L[Math.max(0, i - 3)], b = L[Math.min(L.length - 1, i + 3)]; return Math.atan2(a[1] - b[1], a[0] - b[0]); }; [49, 38, 27, 16].forEach((i, n) => { const p = L[Math.min(L.length - 1, i)], loco = n === 3; if (loco) at2(p[0], p[1], f(i), () => { poly([[24, -5], [170, -44], [170, 44], [24, 5]], P[3], 0.22); poly([[24, -4], [120, -20], [120, 20], [24, 4]], '#ffffff', 0.2); }); glow(p[0], p[1], 46, P[1], 0.55); at2(p[0], p[1], f(i), () => { poly([[-30, -19], [26, -19], [34, -9], [34, 9], [26, 19], [-30, 19]], '#0a1030', 0.97); poly([[-27, -15], [24, -15], [30, -7], [30, 7], [24, 15], [-27, 15]], loco ? P[1] : P[0], 0.95); if (loco) { ell(8, 0, 9, 9, '#0a1030'); ell(8, 0, 5, 5, P[2]); poly([[-24, -12], [-8, -12], [-8, 12], [-24, 12]], P[2]); poly([[30, -10], [44, 0], [30, 10]], '#ff4d5e'); ell(31, 0, 5, 5, '#ffffff'); } else for (let k = 0; k < 3; k++) for (const d of [-9, 6]) poly([[-22 + k * 16, d], [-12 + k * 16, d], [-12 + k * 16, d + 5], [-22 + k * 16, d + 5]], (o.t / 6 + k | 0) % 5 ? P[2] : '#ffffff'); }); }); const s = L[16]; for (let k = 0; k < 7; k++) { const q = (o.t * 0.02 + k / 7) % 1; ell(s[0] - Math.cos(f(16)) * q * 90 + Math.sin(k * 5) * 9 * q, s[1] - 14 - q * 58, 7 + q * 16, 6 + q * 13, '#cfe0ff', 0.4 * (1 - q)); } } })) });
-  B('trail', 'rocket', 'Boîtes à malice', 'ash', "Tu sèmes des boîtes surprises : un gant de boxe géant jaillit sur ceux qui passent.", {
+  B('trail', 'rocket', 'Boîtes à malice', 'ash', "Le personnage sème des boîtes surprises : un gant de boxe géant jaillit sur ceux qui passent.", {
     frame: () => { if (!wait('box', 30)) return; const a = rnd(0, TAU), hue = Math.floor(rnd(0, 6)); few('box', 9, () => fx('mid', player.x + Math.cos(a) * rnd(50, 130), player.y + Math.sin(a) * rnd(50, 130), 720, { n: 0, step: o => { if (o.pop) { o.pop++; if (o.pop === 8) { const q = [0.35, 0.65, 1].map(z => [o.x + Math.cos(o.a) * 150 * z, o.y + Math.sin(o.a) * 150 * z]); for (const e of nearLine(q, 40)) { hurt(e, 4.6); if (!e.isCrate) push(e, o.x, o.y, 34); } o.hit = q[2]; } if (o.pop > 30) { o.pop = 0; if (++o.n >= 4) { boom(o.x, o.y, 60, 2); return false; } } return; } if (o.t > 14 && o.t % 3 === 0) { const e = nearestTo(o.x, o.y, 150); if (e) { o.a = aim(o.x, o.y, e); o.pop = 1; } } },
       draw: (o, x, y, P) => { const c = RAIN[hue], q = !o.pop ? 0 : o.pop < 8 ? o.pop / 8 : Math.max(0, 1 - (o.pop - 14) / 16), g = Math.min(1, o.t / 8), j = !o.pop && o.t % 50 < 8 ? Math.sin(o.t * 2) * 2 : 0; drawShadow(x, y + 13, 22, 7); at2(x + j, y, 0, () => { poly([[-18, -14], [18, -14], [18, 15], [-18, 15]], '#12061a'); poly([[-15, -11], [15, -11], [15, 12], [-15, 12]], c); poly([[-15, -11], [-5, -11], [-5, 12], [-15, 12]], '#ffffff', 0.22); word('?', 0, 1, 19, '#ffffff', '#12061a'); at2(-18, -14, -q * 1.9, () => { poly([[-2, -6], [38, -6], [38, 1], [-2, 1]], '#12061a'); poly([[0, -4], [36, -4], [36, -1], [0, -1]], '#ffe45c'); }); }, g, g); if (q > 0) { const l = 150 * q, a = o.a, X = x + Math.cos(a) * l, Y = y - 8 + Math.sin(a) * l, Z = []; for (let i = 0; i <= 14; i++) Z.push([x + Math.cos(a) * l * i / 14 - Math.sin(a) * (i % 2 ? 9 : -9), y - 8 + Math.sin(a) * l * i / 14 + Math.cos(a) * (i % 2 ? 9 : -9)]); line(Z, '#12061a', 6); line(Z, '#dfe6f2', 3); at2(X, Y, a, () => { poly([[-16, -14], [-4, -16], [-4, 16], [-16, 14]], '#ffffff'); ell(10, 0, 25, 23, '#3a0614'); ell(10, 0, 21, 19, '#e8243c'); ell(4, -16, 11, 8, '#3a0614'); ell(4, -16, 8, 5, '#e8243c'); ell(16, -8, 8, 4, '#ff9aa8', 0.9, 0.4); }); if (o.pop > 7 && o.pop < 16) { const z = (o.pop - 7) / 9; for (let i = 0; i < 8; i++) line([[X + Math.cos(i * 0.785) * 28, Y + Math.sin(i * 0.785) * 28], [X + Math.cos(i * 0.785) * (34 + z * 26), Y + Math.sin(i * 0.785) * (34 + z * 26)]], '#ffffff', 4 * (1 - z), 1 - z); } } } })); } });
   B('tornado', 'trail', 'Éventail ardent', 'gold', "Un éventail géant s'ouvre d'un coup et balaie la foule d'une vague de feu.", {
@@ -7443,7 +7577,7 @@ Object.assign(FUSIONS, (() => {
     spin: tw => rideT(tw, 'mid', { m: 3, step: o => { pull(o.x, o.y, 150, 1.3); if (o.t % 11 === 0) area(o.x, o.y, 74, 1.1); if (o.t % 42 === 0) { const e = crowd(o.x, o.y, 430); if (e) { const a = aim(o.x, o.y, e); o.sl = 12; shot(o.x + Math.cos(a) * 80, o.y + Math.sin(a) * 80, a, 3.4, { skin: 'bigrock', S: 34, v: 9, life: 60, r: 76, pal: 'arc' }); } } if (o.sl > 0) o.sl--; },
       draw: (o, x, y, P) => { const R = 58, tilt = -0.35, C1 = ['#5a2a4a', '#c86a3a', '#f0b070', '#fbe0b0', '#d8845a', '#f5c890', '#9a4a4a', '#e8a868']; drawShadow(x, y + 62, 60, 17); glow(x, y, 104, '#ff9a5c', 0.45); const ringh = (a0, a1) => { for (const [r, c, w, al] of [[1.45, '#8a6a9a', 9, 0.8], [1.68, '#e8d0f0', 7, 0.85], [1.86, '#b088c0', 4, 0.7]]) rim(x, y, R * r, R * r * 0.27, c, w, al, tilt, a0, a1); }; const moon = back => { for (let i = 0; i < 3; i++) { const a = o.t * 0.035 + i * 2.094; if (Math.sin(a) < 0 !== back) continue; const X = Math.cos(a) * R * 2.05, Y = Math.sin(a) * R * 0.42, mx = x + X * Math.cos(tilt) - Y * Math.sin(tilt), my = y + X * Math.sin(tilt) + Y * Math.cos(tilt); ell(mx, my, 10, 10, '#2b2466'); ell(mx - 1, my - 1, 8, 8, ['#d8d0ff', '#ffd0a0', '#a0f0e0'][i]); } }; moon(true); ringh(3.1416, TAU);
         ctx.save(); ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.clip(); ctx.translate(x, y); ctx.rotate(tilt); for (let i = 0; i < 10; i++) { const yy = -R + i * R / 5; ctx.fillStyle = C1[i % 8]; ctx.beginPath(); ctx.moveTo(-R, yy); for (let k = 0; k <= 12; k++) ctx.lineTo(-R + k * R / 6, yy + Math.sin(k * 1.1 + o.t * 0.05 * (i % 2 ? 1 : -1) + i) * 3.2); ctx.lineTo(R, yy + R / 4); ctx.lineTo(-R, yy + R / 4); ctx.fill(); } const sx = (o.t * 0.7 + 40) % (R * 3) - R * 1.5; ell(sx, 15, 16, 9, '#a02a2a'); ell(sx, 15, 10, 5, '#ff7a5a'); ctx.restore(); const g = ctx.createRadialGradient(x - 20, y - 22, 8, x, y, R); g.addColorStop(0, 'rgba(255,255,255,.35)'); g.addColorStop(0.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(20,4,40,.75)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R + 0.5, 0, TAU); ctx.fill(); ringh(0, 3.1416); moon(false); if (o.sl) glow(x, y, 120, '#ffffff', o.sl / 24); } }) });
-  B('tornado', 'aura', 'Murmuration', 'wind', "Une nuée d'oiseaux de lumière danse dans le ciel, plonge sur la foule et te soigne.", {
+  B('tornado', 'aura', 'Murmuration', 'wind', "Une nuée d'oiseaux de lumière danse dans le ciel, plonge sur la foule et soigne le personnage.", {
     spin: tw => rideT(tw, 'air', { X: 0, Y: 0, step: o => { const p = o.t % 96; if (p === 60) { const e = crowd(o.x, o.y, 340); o.tg = e ? [e.x - o.x, e.y - o.y] : [0, 0]; } const T = p >= 60 && p < 82 ? o.tg : [0, 0]; o.X += (T[0] - o.X) * 0.16; o.Y += (T[1] - o.Y) * 0.16; o.dive = p >= 60 && p < 84; if (p === 74) { const l = area(o.x + o.X, o.y + o.Y, 112, 5); if (l.length) heal(2); } if (p % 14 === 0) area(o.x + o.X, o.y + o.Y, 82, 0.8); },
       draw: (o, x, y, P) => { const cx = x + o.X, cy = y + o.Y - (o.dive ? 6 : 46); drawShadow(cx, y + o.Y + 14, 60, 16); glow(cx, cy, 105, P[2], 0.3); const s = o.dive ? 0.55 : 1, pos = (i, t) => { const u = t * 0.045 + i * 0.137, v = i * 2.39; return [cx + (Math.sin(u) * 74 + Math.sin(u * 2.3 + v) * 30) * s, cy + (Math.sin(u * 1.7 + 1) * 34 + Math.cos(u * 1.3 + v) * 24) * s]; }; for (let i = 0; i < 46; i++) { const [X, Y] = pos(i, o.t), [A, D] = pos(i, o.t - 2), a = Math.atan2(Y - D, X - A), f = Math.sin(o.t * 0.5 + i * 1.7) * 0.75, z = 8 + i % 4, c = Math.cos(a), t = Math.sin(a); line([[A - c * 9, D - t * 9], [X, Y]], P[2], 2, 0.4); poly([[X + c * z * 0.7, Y + t * z * 0.7], [X - c * z * 0.5 - t * z * (1 - Math.abs(f) * 0.7), Y - t * z * 0.5 + c * z * (1 - Math.abs(f) * 0.7) - f * 5], [X - c * z * 0.15, Y - t * z * 0.15], [X - c * z * 0.5 + t * z * (1 - Math.abs(f) * 0.7), Y - t * z * 0.5 - c * z * (1 - Math.abs(f) * 0.7) - f * 5]], i % 5 ? '#ffffff' : '#8fffc0', 0.95); } } }) });
   B('tornado', 'sniper', 'Kaléidoscope', 'gold', "Un kaléidoscope géant tourne sur la foule et explose en six rayons de couleur.", {
@@ -7462,12 +7596,12 @@ Object.assign(FUSIONS, (() => {
       draw: (o, x, y, P) => { const g = Math.min(1, o.t / 12, (o.life - o.t) / 16), C = ['#0d2a5a', '#1f5fa8', '#5fb0e8', '#f4fbff']; for (const row of [-88, 0, 88]) at2(x + Math.sin(o.t * 0.1 + row) * 6 - d * Math.abs(row) * 0.25, y + row + 46, 0, () => { const b = Math.sin(o.t * 0.12 + row) * 4; poly([[-190, 0], [-150, -16], [-105, -34], [-60, -72], [-22, -112 + b], [18, -128 + b], [54, -120 + b], [76, -96 + b], [80, -74 + b], [62, -86 + b], [38, -84 + b], [22, -62], [20, -34], [40, -12], [82, 0]], C[0], 0.94); poly([[-170, 0], [-104, -26], [-58, -62], [-20, -102 + b], [16, -117 + b], [40, -110 + b], [22, -92 + b], [4, -62], [2, -28], [18, 0]], C[1], 0.96); for (let i = 0; i < 4; i++) line([[-150 + i * 36, -2], [-96 + i * 27, -30 - i * 5], [-52 + i * 17, -64 - i * 9], [-18 + i * 10, -98 - i * 4 + b]], C[2], 5 - i * 0.6, 0.85); const F0 = [[-22, -112 + b], [18, -128 + b], [54, -120 + b], [76, -96 + b], [80, -74 + b]]; line(F0, C[3], 11, 0.95); for (let i = 0; i < 9; i++) { const q = i / 8, X = -14 + q * 94, Y = -118 + b + Math.pow(q - 0.35, 2) * 95; ell(X, Y, 9, 8, C[3]); line([[X, Y], [X + 9, Y + 11], [X + 5, Y + 19 + Math.sin(o.t * 0.4 + i) * 4]], C[3], 4.5); } for (let i = 0; i < 9; i++) dot(50 + Math.sin(i * 4 + o.t * 0.15) * 46, -60 + b - Math.abs(Math.cos(i * 2 + o.t * 0.12)) * 95, 6 - i % 3, C[3], 0.9); for (let i = 0; i < 7; i++) ell(-70 + i * 25, 0, 17, 8, C[3], 0.9); }, d * g, g); } }); } });
 
   // ---------- AURA
-  F('aura', 'orbit', 'Meute lunaire', 'arc', "Cinq loups spectraux courent autour de toi et bondissent sur la foule.", {
+  F('aura', 'orbit', 'Meute lunaire', 'arc', "Cinq loups spectraux courent autour du personnage et bondissent sur la foule.", {
     frame: () => { const w = W(); for (let k = 0; k < 5; k++) keep('wolf' + k, () => fx('mid', player.x, player.y, 1e9, { st: 0, H: [], step: o => { const px0 = o.x, py0 = o.y; if (!o.st) { const a = o.t * 0.036 + k * 1.2566, r = w.radius * 1.15, tx = player.x + Math.cos(a) * r, ty = player.y + Math.sin(a) * r; o.x += (tx - o.x) * 0.16; o.y += (ty - o.y) * 0.16; if (o.t > (o.rest ?? 30 + k * 26)) { const e = crowd(player.x, player.y, 380); if (e) { o.st = 1; o.s = 0; o.a = aim(o.x, o.y, e); o.cd.clear(); } } } else { o.s++; o.x += Math.cos(o.a) * 11; o.y += Math.sin(o.a) * 11; if (o.s % 10 === 0 && o.s < 24) { const e = nearestTo(o.x, o.y, 230, new Set(o.cd.keys())); if (e) o.a = aim(o.x, o.y, e); } if (o.s > 34) { o.st = 0; o.rest = o.t + 34; } } o.L = o.x < px0 ? -1 : Math.abs(o.x - px0) > 0.2 ? 1 : o.L || 1; o.H.unshift([o.x, o.y]); if (o.H.length > 12) o.H.pop(); touch(o, o.st ? 48 : 36, o.st ? 5 : 1.8, o.st ? 24 : 20); },
       draw: (o, x, y, P) => { const L = o.L || 1, T = o.t * (o.st ? 0.5 : 0.32); o.H.forEach((p, i) => { if (i % 3 === 2) { const [a, b] = cam(p); glow(a, b, 34 - i * 1.5, P[1], 0.32 * (1 - i / 12)); } }); drawShadow(x, y + 18, 26, 7); glow(x, y, 50, P[2], 0.5); at2(x, y + Math.sin(T * 2) * 3, o.st ? -0.08 * L : 0, () => { const leg = (X, f, c) => { const s = Math.sin(T * 2 + f) * 13; line([[X, 4], [X + s * 0.5, 12], [X + s, 20]], c, 5); }; leg(-19, 0.4, P[1]); leg(15, 3.4, P[1]); const tl = Math.sin(T) * 5; poly([[-22, -8], [-34, -16 + tl], [-50, -17 + tl], [-62, -6 + tl], [-48, -2 + tl], [-32, 2], [-22, 2]], P[0]); poly([[-23, -6], [-35, -13 + tl], [-49, -14 + tl], [-57, -6 + tl], [-46, -4 + tl], [-32, 0]], P[3]);
         poly([[-29, -8], [-16, -15], [4, -15], [14, -22], [22, -31], [22, -45], [31, -36], [36, -46], [41, -31], [47, -25], [61, -20], [62, -14], [50, -10], [40, -8], [34, 2], [24, 11], [8, 9], [-10, 5], [-20, 9], [-29, 5]], P[0]); poly([[-26, -6], [-15, -12], [5, -12], [16, -19], [24, -29], [24, -39], [31, -32], [36, -40], [39, -29], [46, -22], [58, -18], [48, -13], [38, -11], [31, 0], [23, 8], [8, 5], [-10, 2], [-20, 5], [-26, 3]], P[2]);
         for (let j = 0; j < 5; j++) poly([[24 - j * 7, -24 + j * 2.6], [12 - j * 7, -23 + j * 3 + Math.sin(T + j) * 2], [18 - j * 7, -13 + j * 1.6]], P[3]); poly([[22, 8], [31, 0], [36, -9], [27, -10], [18, 0]], P[4], 0.85); poly([[46, -22], [58, -18], [48, -13], [41, -14]], P[3]); dot(60, -18, 5, P[0]); line([[46, -13], [56, -14]], P[0], 1.5); if (o.st) poly([[45, -13], [58, -14], [50, -4]], '#ffffff'); dot(40, -23, 4, '#ffe45c'); leg(-23, 2, P[2]); leg(20, 5, P[2]); }, L); } })); keep('moon', () => fx('ground', player.x, player.y, 1e9, { step: o => { o.x = player.x; o.y = player.y; }, draw: (o, x, y, P) => { const q = (Math.sin(o.t * 0.012) + 1) / 2, r = w.radius * 0.82; ell(x, y, r, r, P[3], 0.16); ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.clip(); ell(x + r * (0.4 + q * 0.9), y - r * 0.12, r, r, P[0], 0.4); for (const [a, b, c] of [[-0.4, -0.3, 0.17], [-0.1, 0.38, 0.13], [-0.55, 0.22, 0.09]]) rim(x + a * r, y + b * r, c * r, c * r, P[3], 2.5, 0.35); ctx.restore(); } })); } });
-  F('aura', 'sniper', 'Rosace', 'gold', "Une rosace de cathédrale s'illumine sous toi et tire un rayon par vitrail.", {
+  F('aura', 'sniper', 'Rosace', 'gold', "Une rosace de cathédrale s'illumine sous le personnage et tire un rayon par vitrail.", {
     frame: () => { const w = W(); keep('rose', () => fx('ground', player.x, player.y, 1e9, { on: 0, step: o => { o.x = player.x; o.y = player.y; const R = o.R = w.radius * 1.32; if (o.t % 9 === 0) { let best = -1, bn = 0; for (let i = 0; i < 12; i++) { const k = (o.on + 1 + i) % 12, a = o.t * 0.006 + k * TAU / 12, n = enemies.filter(e => { const d = Math.hypot(e.x - o.x, e.y - o.y); return d < 400 && Math.abs(Math.atan2(Math.sin(aim(o.x, o.y, e) - a), Math.cos(aim(o.x, o.y, e) - a))) < 0.2; }).length; if (n > bn) { bn = n; best = k; if (n > 2) break; } } if (best >= 0) { o.on = best; const a = o.t * 0.006 + best * TAU / 12; (o.sh ??= []).push([a, best, o.t]); const c = Math.cos(a), s = Math.sin(a); for (const e of enemies) { const q = (e.x - o.x) * c + (e.y - o.y) * s; if (q > 0 && q < 410 && Math.abs((e.x - o.x) * s - (e.y - o.y) * c) < 21 + e.size / 2) hurt(e, 2.6); } } } if (o.sh) o.sh = o.sh.filter(s => o.t - s[2] < 18); },
       draw: (o, x, y, P) => { const R = o.R || 120, a0 = o.t * 0.006; for (const [a, k, t] of o.sh || []) { const q = 1 - (o.t - t) / 18; at2(x, y, a, () => { poly([[R * 0.7, -9], [410, -22], [410, 22], [R * 0.7, 9]], RAIN[k % 6], 0.62 * q); poly([[R * 0.7, -3], [410, -8], [410, 8], [R * 0.7, 3]], '#ffffff', 0.75 * q); }); } ell(x, y, R, R, '#0c0a16', 0.55); for (let k = 0; k < 12; k++) { const lit = (o.sh || []).some(s => s[1] === k); at2(x, y, a0 + k * TAU / 12, () => { const c = RAIN[k % 6], al = lit ? 1 : 0.62; poly([[R * 0.5, 0], [R * 0.62, -R * 0.13], [R * 0.82, -R * 0.17], [R * 0.95, 0], [R * 0.82, R * 0.17], [R * 0.62, R * 0.13]], c, al); poly([[R * 0.6, 0], [R * 0.72, -R * 0.07], [R * 0.86, 0], [R * 0.72, R * 0.07]], '#ffffff', lit ? 0.95 : 0.28); line([[R * 0.5, 0], [R * 0.62, -R * 0.13], [R * 0.82, -R * 0.17], [R * 0.95, 0], [R * 0.82, R * 0.17], [R * 0.62, R * 0.13]], '#e8c878', 2.5, 0.95, true); }); at2(x, y, -a0 * 1.6 + k * TAU / 12, () => { if (k % 2) return; poly([[R * 0.15, 0], [R * 0.3, -R * 0.1], [R * 0.45, 0], [R * 0.3, R * 0.1]], RAIN[(k / 2 + 2) % 6], 0.7); line([[R * 0.15, 0], [R * 0.3, -R * 0.1], [R * 0.45, 0], [R * 0.3, R * 0.1]], '#e8c878', 2, 0.95, true); }); } rim(x, y, R * 0.48, R * 0.48, '#e8c878', 3, 0.95); rim(x, y, R, R, '#8a6428', 8, 0.95); rim(x, y, R, R, '#ffeaa0', 2, 0.95); ell(x, y, R * 0.13, R * 0.13, '#ffeaa0', 0.8); } })); } });
   R.aura_sniper.veil = true;
@@ -7489,7 +7623,7 @@ Object.assign(FUSIONS, (() => {
   B('lightning', 'trail', 'Cavalcade', 'fire', "Une charge de chevaux de feu galope à travers la foule.", {
     last: (x, y) => few('herd', 2, () => { const e = crowd(player.x, player.y, 470), a = e ? aim(player.x, player.y, e) : Math.atan2(y - player.y, x - player.x), c = Math.cos(a), s = Math.sin(a), L = c < 0 ? -1 : 1, F0 = [[0, 0], [-52, -50], [-52, 50], [-112, -88], [-104, 4], [-112, 88]]; return fx('mid', player.x - c * 60, player.y - s * 60, 92, { step: o => { o.x += c * 8.5; o.y += s * 8.5; o.P = F0.map(([f, g]) => [o.x + c * f - s * g, o.y + s * f + c * g]); if (o.t % 2 === 0) for (const p of o.P) for (const v of strike(o, inR(p[0], p[1], 32), 3.4, 40, burn)) if (!v.isCrate) push(v, o.x - c * 90, o.y - s * 90, 10); },
       draw: (o, x, y, P) => { const k = fade(o, 8, 14); (o.P || []).map((p, i) => [...cam(p), i]).sort((a, b) => a[1] - b[1]).forEach(([X, Y, i]) => { const T = o.t * 0.38 + i * 1.3, b = Math.abs(Math.sin(T)) * 8; drawShadow(X, Y + 25, 30, 8); glow(X, Y - 6, 52, P[2], 0.5 * k); for (let j = 1; j < 5; j++) { ctx.globalAlpha = (0.75 - j * 0.15) * k; px(gArt('flame', 'fire'), j * 2 + o.t / 3, X - L * (26 + j * 13), Y - 10 - b + Math.sin(T + j) * 5, 20, 30 - j * 4, -L * 1.3); } at2(X, Y - b, Math.sin(T) * 0.09 * L, () => { const leg = (lx, f, col) => { const u = Math.sin(T + f) * 17; line([[lx, 4], [lx + u * 0.55, 15], [lx + u, 26 - Math.abs(u) * 0.3]], col, 5, k); }; leg(-18, 0.5, P[1]); leg(18, 2.4, P[1]); poly([[-27, -12], [-8, -14], [14, -14], [25, -30], [30, -44], [35, -36], [50, -26], [54, -18], [46, -15], [36, -20], [31, -4], [20, 7], [-14, 7], [-27, 4]], P[0], k); poly([[-24, -9], [-8, -11], [15, -11], [27, -28], [32, -34], [48, -23], [45, -18], [35, -23], [28, -5], [18, 3], [-14, 3], [-24, 1]], P[2], k); poly([[-20, -8], [14, -9], [26, -26], [17, -6], [-10, -2]], P[3], k); for (let j = 0; j < 5; j++) poly([[28 - j * 5, -40 + j * 6], [10 - j * 7 + Math.sin(T + j) * 4, -46 + j * 5], [22 - j * 5, -29 + j * 5]], P[3 + j % 2], k); poly([[-26, -10], [-50, -22 + Math.sin(T) * 7], [-60, -6 + Math.sin(T) * 9], [-40, -6], [-26, 0]], P[3], k); dot(41, -27, 4, '#ffffff', k); leg(-24, 2, P[3]); leg(23, 4.2, P[3]); }, L); }); } }); }) });
-  B('lightning', 'aura', 'Âme du samouraï', 'blood', "Un samouraï spectral veille derrière toi, tranche la foule au sabre et te rend de la vie.", {
+  B('lightning', 'aura', 'Âme du samouraï', 'blood', "Un samouraï spectral veille derrière le personnage, le soigne et tranche la foule au sabre.", {
     frame: () => keep('samurai', () => fx('mid', player.x, player.y, 1e9, { s: 0, n: 0, a: 0, step: o => {
       o.x += (player.x - o.x) * 0.3; o.y += (player.y - o.y) * 0.3; if (o.s) { o.s++; const all = o.all;
         if (o.s === 10) { const l = all ? inR(player.x, player.y, 235) : sector(player, o.a, 285, 1.05); for (const e of l) { hurt(e, all ? 5.6 : 4.8); if (!e.isCrate) volt(e); } if (l.length) heal(all ? 2 : 1); o.cuts = l.slice(0, 16).map(e => [e.x, e.y, rnd(-0.9, 0.9)]); o.ox = player.x; o.oy = player.y; } if (o.s > 32) o.s = 0; }
@@ -7523,7 +7657,7 @@ Object.assign(FUSIONS, (() => {
   B('lightning', 'stalagmite', 'Flocon fractal', 'ice', "Un flocon géant se ramifie à l'infini sous la foule, puis éclate.", {
     last: (x, y) => few('koch', 3, () => { const e = crowd(x, y, 260) || { x, y }, G = [[...Array(3)].map((_, i) => [Math.cos(i * 2.094 - 1.57), Math.sin(i * 2.094 - 1.57)])]; for (let n = 0; n < 4; n++) { const L = G[n], N = []; L.forEach((p, i) => { const q = L[(i + 1) % L.length], dx = (q[0] - p[0]) / 3, dy = (q[1] - p[1]) / 3, a = [p[0] + dx, p[1] + dy], b = [p[0] + 2 * dx, p[1] + 2 * dy]; N.push(p, a, [a[0] + dx * 0.5 + dy * 0.866, a[1] + dy * 0.5 - dx * 0.866], b); }); G.push(N); } return fx('ground', e.x, e.y, 116, { step: o => { o.n = Math.min(4, Math.floor(o.t / 18)); if (o.t % 18 === 0 && o.t < 90) { o.fl = 9; area(o.x, o.y, 128, 1.7, chill); } if (o.fl > 0) o.fl--; if (o.t === 98) { area(o.x, o.y, 150, 4.6, chill); ring(6, a => shot(o.x + Math.cos(a) * 70, o.y + Math.sin(a) * 70, a, 1.2, { skin: 'shard', S: 26, v: 9, life: 22, pierce: 4 })); } },
       draw: (o, x, y, P) => { const L = G[o.n || 0], z = o.t < 98 ? 1 : 1 + (o.t - 98) / 18 * 0.5, k = o.t < 98 ? Math.min(1, o.t / 8) : 1 - (o.t - 98) / 18, S = (r, a) => L.map(p => { const c = Math.cos(a), s = Math.sin(a); return [x + (p[0] * c - p[1] * s) * r * z, y + (p[0] * s + p[1] * c) * r * z]; }), a = o.t * 0.007; glow(x, y, 170, P[2], 0.35 * k); poly(S(134, a), P[1], 0.5 * k); poly(S(102, a + 0.52), P[2], 0.42 * k); poly(S(70, a), P[3], 0.5 * k); line(S(134, a), P[0], 7, 0.6 * k, true); line(S(134, a), '#ffffff', 2.5 + (o.fl || 0) * 0.4, k, true); line(S(102, a + 0.52), P[4], 1.6, 0.8 * k, true); line(S(70, a), P[4], 1.6, 0.9 * k, true); line(S(38, a + 0.52), P[4], 2, k, true); } }); }) });
-  B('lightning', 'telekinesis', 'Tambours du tonnerre', 'gold', "Six tambours flottent autour de toi : chaque coup fait tomber la foudre.", {
+  B('lightning', 'telekinesis', 'Tambours du tonnerre', 'gold', "Six tambours flottent autour du personnage : chaque coup fait tomber la foudre.", {
     frame: () => keep('drums', () => fx('mid', player.x, player.y, 1e9, { h: [0, 0, 0, 0, 0, 0], n: 0, step: o => { o.x = player.x; o.y = player.y; o.h = o.h.map(v => Math.max(0, v - 1)); if (o.roll > 0) { o.roll--; if (o.roll % 5 === 0) o.h[o.roll / 5 % 6] = 12; if (o.roll === 0) { wave(o.x, o.y, 330, 4.6, { T: 26, push: 10, eff: volt }); o.h.fill(14); } } },
       draw: (o, x, y, P) => { rim(x, y, 86, 80, '#8a1a2a', 5, 0.8); rim(x, y, 86, 80, '#ffd84a', 1.5, 0.8); for (let i = 0; i < 6; i++) { const a = i * TAU / 6 - 1.57 + Math.sin(o.t * 0.01) * 0.4, v = o.h[i] / 14, X = x + Math.cos(a) * 86, Y = y + Math.sin(a) * 80 - v * 6, R = 23 * (1 + v * 0.22); if (v) glow(X, Y, 50, P[2], v); ell(X, Y + 9, R + 1, R * 0.94, '#2a0a10'); ell(X, Y + 6, R, R * 0.94, '#c0202e'); ell(X, Y, R, R * 0.94, '#2a0a10'); ell(X, Y, R - 3, R * 0.94 - 3, v > 0.4 ? '#ffffff' : '#fff0d0'); for (let k = 0; k < 10; k++) dot(X + Math.cos(k * 0.628) * (R - 1.5), Y + Math.sin(k * 0.628) * (R * 0.94 - 1.5), 3, '#ffd84a'); for (let k = 0; k < 3; k++) { const b = k * 2.094 + o.t * 0.03, tx = X + Math.cos(b) * 7, ty = Y + Math.sin(b) * 7; ell(tx, ty, 4.8, 4.8, '#1a0a1e'); rim(X, Y, 9.5, 9.5, '#1a0a1e', 3, 1, 0, b, b + 1.1); } if (v > 0) for (let k = 0; k < 2; k++) rim(X, Y, R + (1 - v) * 34 + k * 8, R + (1 - v) * 34 + k * 8, P[3], 3 * v, v); } } })), 
     hop: e => { const o = C().keep.drums; if (!o || o.roll > 0) return; const i = o.n++ % 6; o.h[i] = 14; bolt(e.x + rnd(-24, 24), e.y - 300, e.x, e.y, { amp: 18, w: 4, T: 12 }); boom(e.x, e.y, 62, 2.5, volt); if (o.n % 24 === 0) o.roll = 30; } });
@@ -7535,7 +7669,7 @@ Object.assign(FUSIONS, (() => {
       draw: (o, x, y, P) => { const k = fade(o, 10, 16), B0 = y + 98; o.pk ??= Array(n).fill(0); line([[x - 180, B0 + 5], [x + 180, B0 + 5]], '#8ff0ff', 4, 0.9 * k); glow(x, B0, 190, P[1], 0.35 * k); for (let i = 0; i < n; i++) { const h = H(i, o.t) * Math.min(1, o.t / 12), X = x + (i - (n - 1) / 2) * (W0 + 5) - W0 / 2, m = Math.floor(h / 13); o.pk[i] = Math.max(o.pk[i] - 1.6, h); for (let j = 0; j < m; j++) { const c = j < 5 ? '#3df0a0' : j < 9 ? '#ffe45c' : j < 12 ? '#ff9a3c' : '#ff3d7a'; ctx.globalAlpha = 0.88 * k; ctx.fillStyle = c; ctx.fillRect(X, B0 - 11 - j * 13, W0, 10); ctx.globalAlpha = 0.5 * k; ctx.fillStyle = '#ffffff'; ctx.fillRect(X + 3, B0 - 10 - j * 13, W0 - 6, 2); } ctx.globalAlpha = k; ctx.fillStyle = '#ffffff'; ctx.fillRect(X, B0 - 14 - o.pk[i], W0, 4); ctx.globalAlpha = 0.16 * k; ctx.fillStyle = '#8ff0ff'; ctx.fillRect(X, B0 + 9, W0, h * 0.24); } ctx.globalAlpha = 1; } }); }) });
 
   // ---------- ORAGE : ce qui flotte a la place du nuage
-  B('tempest', 'aura', 'Arc-en-ciel', 'life', "Un arc-en-ciel géant se pose sur la foule, s'abat, et te soigne quand tu es près.", {
+  B('tempest', 'aura', 'Arc-en-ciel', 'life', "Un arc-en-ciel géant se pose sur la foule, s'abat, et soigne le personnage s'il est près.", {
     drift: c => rideC(c, 'air', { step: o => { const p = o.t % 118; if (p % 14 === 0 && p < 90) for (const d of [-1, 1]) area(o.x + d * 138, o.y + 50, 84, 1.6); if (p % 28 === 0 && p > 20 && p < 90) area(o.x, o.y - 10, 118, 1.6); if (p === 100) { area(o.x, o.y + 22, 178, 4.8); o.fl = 14; } if (o.fl > 0) o.fl--; if (o.t % 30 === 0 && Math.hypot(player.x - o.x, player.y - o.y) < 210) heal(1); },
       draw: (o, x, y, P) => { const p = o.t % 118, g = Math.min(1, p / 22), f = p < 90 ? 1 : p < 100 ? 1 - (p - 90) / 10 * 0.82 : 0.18, B0 = y + 50, k = p > 108 ? 1 - (p - 108) / 10 : 1; for (let i = 0; i < 6; i++) { const r = 170 - i * 11.5; rim(x, B0, r, r * 1.02 * f, RAIN[i], 12, 0.82 * k, 0, 3.1416, 3.1416 + 3.1416 * g); } rim(x, B0, 176, 176 * 1.02 * f, '#ffffff', 2, 0.6 * k, 0, 3.1416, 3.1416 + 3.1416 * g); for (const d of [-1, 1]) if (d < 0 || g >= 1) { const X = x + d * 138; glow(X, B0, 78, '#ffffff', 0.4 * k); for (let i = 0; i < 6; i++) ell(X - 40 + i * 16, B0 + 4 + Math.sin(o.t * 0.08 + i) * 3, 21, 14, '#ffffff', 0.92 * k); for (let i = 0; i < 5; i++) { const q = (o.t * 0.02 + i / 5) % 1; spr({ pal: 'gold' }, 'star', X - 44 + i * 22, B0 - 10 - q * 58, 15 * (1 - q) + 5, q * 3, 1 - q); } } if (o.fl) { const q = 1 - o.fl / 14; for (let i = 0; i < 6; i++) rim(x, B0 - 22, 60 + q * 125 + i * 9, (60 + q * 125 + i * 9) * 0.62, RAIN[i], 9 * (1 - q) + 1, 1 - q); } } }) });
   B('tempest', 'rocket', 'Soucoupe volante', 'fire', "Une soucoupe volante aspire la foule dans son rayon et la bombarde.", {
@@ -7682,19 +7816,19 @@ function discoverSpells() {
 }
 const CODEX_MONSTERS = [
   { id: 'slime', desc: 'Se divise en deux quand il meurt, deux fois de suite.' },
-  { id: 'triangle', desc: 'Rapide et fragile. Elle vise là où tu vas, pas là où tu es.' },
+  { id: 'triangle', desc: 'Rapide et fragile. Elle vise là où le personnage va, pas là où il est.' },
   { id: 'golem', desc: "Lent mais très résistant. L'aspiration et les ralentissements lui font peu d'effet." },
-  { id: 'diamond', name: 'Losange tireur', desc: "Il avance très lentement pour t'avoir à portée de tir, et recule si tu t'approches. Absent de la première carte." },
+  { id: 'diamond', name: 'Losange tireur', desc: "Il avance très lentement pour avoir le personnage à portée de tir, et recule s'il s'approche trop. Absent de la première carte." },
   { id: 'boss', name: 'Boss', desc: 'Apparaît toutes les 5 minutes, de plus en plus fort. Il lâche un coffre, et le sixième termine la carte.', hp: 220, dmg: 14, speed: 0.7, xp: 25 },
   { id: 'eggHunter', name: "Chasseur d'œuf", desc: "N'apparaît que pendant l'événement de l'œuf. Il t'ignore et fonce sur l'œuf.", hp: 18, dmg: 10, speed: 1.4, xp: 4 }
 ];
 const CODEX_ITEMS = [
   { id: 'xp', name: "Orbe d'expérience", color: '#e89f2a', desc: "Lâchée par les monstres. 4 orbes proches fusionnent en une orbe d'une autre couleur, qui vaut leur somme." },
   { id: 'heal', name: 'Trousse de soin', color: '#e94560', desc: 'Rend 25 points de vie. Rare, lâchée par les monstres.' },
-  { id: 'star', name: "Étoile d'XP", color: '#ffd60a', desc: "Attire vers toi toute l'expérience de la carte." },
+  { id: 'star', name: "Étoile d'XP", color: '#ffd60a', desc: "Attire vers le personnage toute l'expérience de la carte." },
   { id: 'chest', name: 'Coffre de boss', color: '#b07bff', desc: 'Lâché par les boss. Fait évoluer un sort au niveau maximum, sinon offre une amélioration.' },
   { id: 'gold', name: "Sac d'or", desc: "Contient entre 10 et 300 pièces, plus le bonus de Gain d'or." },
-  { id: 'weapon', name: "Niveau d'arme", desc: 'Donne un niveau à un de tes sorts, au hasard.' },
+  { id: 'weapon', name: "Niveau d'arme", desc: 'Donne un niveau à un des sorts du personnage, au hasard.' },
   { id: 'shield', name: "Bouclier d'invulnérabilité", desc: 'Aucun dégât pendant 5 secondes.' },
   { id: 'speed', name: 'Chaussure ailée', desc: 'Déplacement 40 % plus rapide pendant 10 secondes.' },
   { id: 'cast', name: 'Livre de sorts', desc: 'Sorts 50 % plus rapides pendant 10 secondes.' },
@@ -7953,8 +8087,7 @@ window.addEventListener('blur', maybeAutoPause);
 loadSave().then(() => { draw(); showMainMenu(); });
 </script>
 <script>
-// Version en ligne : lien vers le test a plusieurs (menu principal seulement) et mise a jour automatique
-{ const box = document.querySelector('.mm-chips'), chip = box.lastElementChild, a = document.createElement('a'); a.id = 'multi-link'; a.href = 'multi.html'; a.className = chip.className; a.textContent = 'Test à plusieurs'; a.style.cssText = 'position:absolute;top:62px;right:12px;z-index:5;text-decoration:none'; document.getElementById('main-menu').append(a); }
+// Version en ligne : mise a jour automatique
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
