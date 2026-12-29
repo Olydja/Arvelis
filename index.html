@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Arvelis</title>
-<meta name="version" content="2026.12.29-10">
+<meta name="version" content="2026.12.29-11">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#0b0a1f">
@@ -231,12 +231,6 @@
   .shop-buy-btn:disabled { background: #555; }
   .shop-buy-btn.maxed { background: #ffd60a; color: #111; }
 
-  .close-x-btn {
-    position: fixed; top: 10px; right: 10px; z-index: 65;
-    width: 34px; height: 34px; border-radius: 8px;
-    background: rgba(0,0,0,0.6); color: white; border: 1px solid rgba(255,255,255,0.3);
-    font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center;
-  }
 
   .quest-bar { width: 100%; height: 6px; background: rgba(255,255,255,0.15); border-radius: 3px; overflow: hidden; margin-top: 5px; }
   .quest-bar > div { height: 100%; background: #f4d35e; }
@@ -349,12 +343,8 @@
   }
   .sd-back:hover { border-color: var(--sd-line2); box-shadow: 0 0 20px rgba(95,240,226,.25); transform: translateY(-2px); }
 
-  .close-x-btn {
-    background: rgba(14,16,46,.78) !important; border: 1px solid var(--sd-line) !important; color: var(--sd-text) !important;
-    border-radius: 50% !important; width: 38px !important; height: 38px !important;
-    box-shadow: 0 0 16px rgba(124,92,255,.35); transition: .3s;
-  }
-  .close-x-btn:hover { border-color: var(--sd-line2) !important; box-shadow: 0 0 22px rgba(95,240,226,.45); transform: rotate(90deg); }
+  /* Retour : en haut a droite, juste sous l'or */
+  .page-back { position: fixed; top: 52px; right: 10px; z-index: 65; padding: 8px 18px; background: rgba(14,16,46,.88); box-shadow: 0 0 16px rgba(124,92,255,.3); }
 
   #coin-display {
     display: flex; align-items: center; gap: 8px; background: rgba(14,16,46,.8); border: 1px solid rgba(255,212,138,.45);
@@ -793,7 +783,7 @@
 
 <!-- CHOIX DU NIVEAU -->
 <div id="level-select" class="overlay sd-screen">
-  <button class="close-x-btn" id="btn-close-levels">✕</button>
+  <button class="sd-back page-back" id="btn-close-levels">← Retour</button>
   <div class="sd-wrap">
     <header class="sd-head">
       <h1 class="sd-title">Choix du niveau</h1>
@@ -802,13 +792,13 @@
     </header>
     <div class="ls-row" id="level-list"></div>
     <div class="ls-detail sd-panel" id="level-detail"></div>
-    <div class="sd-foot"><button class="sd-back" id="btn-back-from-levels">← Retour</button> <button class="sd-back" id="btn-all-maps" type="button">🗺 Toutes les cartes ouvertes : non</button></div>
+    <div class="sd-foot"><button class="sd-back" id="btn-all-maps" type="button">🗺 Toutes les cartes ouvertes : non</button></div>
   </div>
 </div>
 
 <!-- MODE CHALLENGE -->
 <div id="challenge" class="overlay sd-screen">
-  <button class="close-x-btn" id="btn-close-challenge">✕</button>
+  <button class="sd-back page-back" id="btn-close-challenge">← Retour</button>
   <div class="sd-wrap">
     <header class="sd-head">
       <h1 class="sd-title">Mode challenge</h1>
@@ -827,13 +817,12 @@
       <div class="shop-tabs" id="ch-modes"><button type="button" class="shop-tab-btn" data-m="solo">Solo</button><button type="button" class="shop-tab-btn" data-m="multi">Multijoueur</button></div>
       <div id="ch-rows"></div>
     </div>
-    <div class="sd-foot"><button class="sd-back" id="btn-back-from-challenge">← Retour</button></div>
   </div>
 </div>
 
 <!-- BOUTIQUE -->
 <div id="shop" class="overlay sd-screen">
-  <button class="close-x-btn" id="btn-close-shop">✕</button>
+  <button class="sd-back page-back" id="btn-close-shop">← Retour</button>
   <div class="sd-wrap">
     <header class="sd-head">
       <h1 class="sd-title">Boutique</h1>
@@ -847,13 +836,13 @@
       </div>
     </header>
     <div id="shop-list" class="shp-root"></div>
-    <div class="sd-foot"><button class="sd-back" id="btn-back-from-shop">← Retour</button> <button class="sd-back" id="btn-unlimited" type="button">♾ Argent illimité : non</button> <button class="sd-back" id="btn-reset-progress" type="button">↺ Réinitialiser la progression</button></div>
+    <div class="sd-foot"><button class="sd-back" id="btn-unlimited" type="button">♾ Argent illimité : non</button> <button class="sd-back" id="btn-reset-progress" type="button">↺ Réinitialiser la progression</button></div>
   </div>
 </div>
 
 <!-- QUETES -->
 <div id="quests" class="overlay sd-screen">
-  <button class="close-x-btn" id="btn-close-quests">✕</button>
+  <button class="sd-back page-back" id="btn-close-quests">← Retour</button>
   <div class="sd-wrap">
     <header class="sd-head">
       <h1 class="sd-title">Quêtes</h1>
@@ -866,13 +855,12 @@
       </div>
     </header>
     <div id="quest-list"></div>
-    <div class="sd-foot"><button class="sd-back" id="btn-back-from-quests">← Retour</button></div>
   </div>
 </div>
 
 <!-- ENCYCLOPEDIE -->
 <div id="codex" class="overlay sd-screen">
-  <button class="close-x-btn" id="btn-close-codex">✕</button>
+  <button class="sd-back page-back" id="btn-close-codex">← Retour</button>
   <div class="sd-wrap">
     <header class="sd-head">
       <h1 class="sd-title">Encyclopédie</h1>
@@ -885,13 +873,12 @@
       </div>
     </header>
     <div id="codex-body"></div>
-    <div class="sd-foot"><button class="sd-back" id="btn-back-from-codex">← Retour</button></div>
   </div>
 </div>
 
 <!-- SUCCES -->
 <div id="achv" class="overlay sd-screen">
-  <button class="close-x-btn" id="btn-close-achv">✕</button>
+  <button class="sd-back page-back" id="btn-close-achv">← Retour</button>
   <div class="sd-wrap">
     <header class="sd-head">
       <h1 class="sd-title">Succès</h1>
@@ -899,13 +886,12 @@
       <div class="sd-rule"><i></i></div>
     </header>
     <div id="achv-body"></div>
-    <div class="sd-foot"><button class="sd-back" id="btn-back-from-achv">← Retour</button></div>
   </div>
 </div>
 
 <!-- PERSONNAGE -->
 <div id="character" class="overlay sd-screen">
-  <button class="close-x-btn" id="btn-close-character">✕</button>
+  <button class="sd-back page-back" id="btn-close-character">← Retour</button>
   <div class="sd-wrap">
     <header class="sd-head">
       <h1 class="sd-title">Personnage</h1>
@@ -932,13 +918,12 @@
         <section class="ch-box sd-panel"><h3>Records</h3><div class="ch-stats" id="ch-records"></div></section>
       </div>
     </div>
-    <div class="sd-foot"><button class="sd-back" id="btn-back-from-character">← Retour</button></div>
   </div>
 </div>
 
 <!-- PARAMETRES -->
 <div id="settings" class="overlay sd-screen">
-  <button class="close-x-btn" id="btn-close-settings">✕</button>
+  <button class="sd-back page-back" id="btn-close-settings">← Retour</button>
   <div class="sd-wrap">
     <header class="sd-head">
       <h1 class="sd-title">Paramètres</h1>
@@ -953,14 +938,14 @@
     <div class="set-panel sd-panel" id="settings-body"></div>
     <div class="sd-foot">
       <button class="sd-back" id="btn-reset-settings" style="margin-right:10px">Réinitialiser</button>
-      <button class="sd-back" id="btn-back-from-settings">← Retour</button>
+      
     </div>
   </div>
 </div>
 
 <!-- CREDITS -->
 <div id="credits" class="overlay sd-screen">
-  <button class="close-x-btn" id="btn-close-credits">✕</button>
+  <button class="sd-back page-back" id="btn-close-credits">← Retour</button>
   <div class="sd-wrap">
     <header class="sd-head">
       <h1 class="sd-title">Crédits</h1>
@@ -968,7 +953,6 @@
       <div class="sd-rule"><i></i></div>
     </header>
     <div class="cr-window"><div class="cr-roll" id="credits-roll"></div></div>
-    <div class="sd-foot"><button class="sd-back" id="btn-back-from-credits">← Retour</button></div>
   </div>
 </div>
 
@@ -995,6 +979,7 @@
 
 <!-- CHOIX DE L'ARME DE DEPART -->
 <div id="weapon-select" class="overlay sd-screen">
+  <button class="sd-back page-back" id="btn-back-from-weapons">← Retour</button>
   <div class="sd-wrap">
     <header class="sd-head">
       <h1 class="sd-title">Préparation</h1>
@@ -1005,7 +990,7 @@
     <div id="manual-picker"></div>
     <h2 class="mp-h">Arme de départ</h2>
     <div id="weapon-select-list" class="wsel-grid"></div>
-    <div class="sd-foot"><button class="sd-back" id="btn-back-from-weapons">← Changer de carte</button> <button class="sd-back" id="btn-test-mode">🧪 Mode test</button></div>
+    <div class="sd-foot"><button class="sd-back" id="btn-test-mode">🧪 Mode test</button></div>
   </div>
 </div>
 
@@ -4772,14 +4757,13 @@ function showQuests() {
     };
     list.appendChild(row);
   });
-  document.getElementById('coin-display').style.top = '54px';
+  document.getElementById('coin-display').style.top = '10px';
   document.getElementById('quests').style.display = 'flex';
   page.scrollTop = scroll;
 }
 
 document.getElementById('btn-goto-quests').onclick = () => { questTab = 'daily'; questOrder = {}; showQuests(); };
 document.getElementById('btn-close-quests').onclick = closePage;
-document.getElementById('btn-back-from-quests').onclick = closePage;
 ['daily', 'weekly', 'monthly'].forEach(p => {
   document.getElementById('quest-tab-' + p).onclick = () => { questTab = p; showQuests(); };
 });
@@ -4823,9 +4807,7 @@ let shopTab = 'weapons';
 document.getElementById('btn-close-shop').onclick = showMainMenu;
 document.getElementById('btn-goto-levels').onclick = showLevelSelect;
 document.getElementById('btn-goto-shop').onclick = () => { shopTab = 'weapons'; showShop(); };
-document.getElementById('btn-back-from-levels').onclick = showMainMenu;
 document.getElementById('btn-all-maps').onclick = () => { save.allMaps = !save.allMaps; writeSave(); updateHeroPlate(); showLevelSelect(); };
-document.getElementById('btn-back-from-shop').onclick = showMainMenu;
 document.getElementById('shop-tab-weapons').onclick = () => { shopTab = 'weapons'; showShop(); };
 document.getElementById('shop-tab-global').onclick = () => { shopTab = 'global'; showShop(); };
 document.getElementById('shop-tab-manual').onclick = () => { shopTab = 'manual'; showShop(); };
@@ -4837,7 +4819,7 @@ document.getElementById('shop-tab-fusion').onclick = () => { shopTab = 'fusion';
 const weaponSelectDiv = document.getElementById('weapon-select');
 const weaponSelectList = document.getElementById('weapon-select-list');
 function showWeaponSelect() {
-  startMenuBg(); manualPick = 0; buildManualHud(); renderManualPicker();
+  document.getElementById('coin-display').style.top = '10px'; startMenuBg(); manualPick = 0; buildManualHud(); renderManualPicker();
   weaponSelectList.innerHTML = '';
   Object.keys(weaponConfig).forEach(id => {
     const cfg = weaponConfig[id];
@@ -5912,7 +5894,8 @@ const CREDITS = [
   { role: 'Direction du jeu', names: ['Olydja'] },
   { role: 'Programmation', names: ['Assistée par Claude (Anthropic)'] },
   { role: 'Sprites du personnage', names: ['Générés avec Pixellab'] },
-  { role: 'Interface et effets visuels', names: ['Créés en code, sans image externe'] },
+  { role: 'Décors des cartes et monstres', names: ['Images créées avec ChatGPT (OpenAI)'] },
+  { role: 'Interface et effets visuels', names: ['Créés en code'] },
   { role: 'Musique et sons', names: ['Synthétisés en direct (Web Audio)'] },
   { role: 'Remerciements', names: ['À toutes celles et ceux qui testent le jeu'] }
 ];
@@ -6072,7 +6055,7 @@ const Sound = (() => {
   document.addEventListener('click', e => {
     const t = e.target.closest(SEL);
     if (!t || t.disabled || t.closest('[data-nosfx]') || t.dataset.nosfx) return;
-    const isBack = t.classList.contains('sd-back') || t.classList.contains('close-x-btn');
+    const isBack = t.classList.contains('sd-back');
     Sound.sfx(isBack ? 'back' : 'click');
   });
 })();
@@ -6478,7 +6461,7 @@ function showLevelSelect() {
   });
   document.getElementById('btn-all-maps').textContent = '🗺 Toutes les cartes ouvertes : ' + (save.allMaps ? 'oui' : 'non');
   renderLevelDetail();
-  document.getElementById('coin-display').style.top = '54px';
+  document.getElementById('coin-display').style.top = '10px';
   document.getElementById('level-select').style.display = 'flex';
   const sel = list.querySelector('.sel');
   if (sel && sel.scrollIntoView) sel.scrollIntoView({ inline: 'center', block: 'nearest' });
@@ -6618,7 +6601,7 @@ function leaveChallenge() { showLevelSelect(); selectLevel(chMap); }
     keep(); if (!save.pseudo) { document.getElementById('ch-msg').textContent = 'Choisis un pseudo pour apparaître dans le classement.'; input.focus(); return; }
     startLevel(chMap, true);
   };
-  document.getElementById('btn-close-challenge').onclick = document.getElementById('btn-back-from-challenge').onclick = leaveChallenge;
+  document.getElementById('btn-close-challenge').onclick = leaveChallenge;
   document.getElementById('btn-see-board').onclick = () => { const m = currentLevelIndex; resetRunState(); openChallenge(m); }; }
 
 // ---------- Tutoriel : premiere partie, puis premiere visite de la boutique. save.tuto garde ce qui est deja vu ----------
@@ -6820,7 +6803,7 @@ function showShop() {
   hideAllOverlays();
   startMenuBg();
   renderShop();
-  document.getElementById('coin-display').style.top = '54px';
+  document.getElementById('coin-display').style.top = '10px';
   document.getElementById('shop').style.display = 'flex';
   Tuto.shop();
 }
@@ -6881,7 +6864,7 @@ function showCharacter() {
   hideAllOverlays();
   startMenuBg();
   renderCharacter();
-  document.getElementById('coin-display').style.top = '54px';
+  document.getElementById('coin-display').style.top = '10px';
   document.getElementById('character').style.display = 'flex';
   charAnim.start();
 }
@@ -7002,7 +6985,7 @@ function showSettings() {
   hideAllOverlays();
   startMenuBg();
   renderSettings();
-  document.getElementById('coin-display').style.top = '54px';
+  document.getElementById('coin-display').style.top = '10px';
   document.getElementById('settings').style.display = 'flex';
 }
 ['audio', 'graphics', 'gameplay'].forEach(t => { document.getElementById('set-tab-' + t).onclick = () => { settingsTab = t; renderSettings(); }; });
@@ -7020,7 +7003,7 @@ function showCredits() {
     CREDITS.map(c => `<div class="cr-block"><small>${c.role}</small>${c.names.map(n => `<b>${n}</b>`).join('')}</div>`).join('') +
     `<div class="cr-end">Merci d'avoir joué</div>`;
   roll.style.animation = 'none'; void roll.offsetWidth; roll.style.animation = '';
-  document.getElementById('coin-display').style.top = '54px';
+  document.getElementById('coin-display').style.top = '10px';
   document.getElementById('credits').style.display = 'flex';
 }
 
@@ -7058,7 +7041,7 @@ function showMainMenu() {
   updateHeroPlate(); if (checkAchievements(true)) writeSave();   // succes deja merites avant l'ajout de la page : debloques en silence
   refreshQuestPeriods();
   updateCoinDisplay();
-  document.getElementById('coin-display').style.top = '18px';
+  document.getElementById('coin-display').style.top = '10px';
   document.getElementById('main-menu').style.display = 'flex';
   heroAnim.start();
 }
@@ -7070,7 +7053,6 @@ document.getElementById('btn-goto-credits').onclick = showCredits;
 document.getElementById('btn-goto-quit').onclick = showQuit;
 ['levels', 'character', 'settings', 'credits'].forEach(n => {
   document.getElementById('btn-close-' + n).onclick = showMainMenu;
-  document.getElementById('btn-back-from-' + n).onclick = showMainMenu;
 });
 document.getElementById('btn-back-from-weapons').onclick = () => challenge ? openChallenge(currentLevelIndex) : showLevelSelect();
 
@@ -7894,7 +7876,7 @@ function renderCodex() {
 }
 function openPage(id, render) {
   hideAllOverlays(); startMenuBg(); render();
-  document.getElementById('coin-display').style.top = '54px';
+  document.getElementById('coin-display').style.top = '10px';
   const el = document.getElementById(id); el.style.display = 'flex'; el.scrollTop = 0;
 }
 for (const t in CODEX_TABS) document.getElementById('codex-tab-' + t).onclick = () => { codexTab = t; renderCodex(); document.getElementById('codex').scrollTop = 0; };
@@ -8032,7 +8014,7 @@ function checkAchvBottom() {
 }
 document.getElementById('achv').addEventListener('scroll', checkAchvBottom, { passive: true });
 document.getElementById('btn-goto-achv').onclick = () => openPage('achv', renderAchv);
-for (const id of ['codex', 'achv']) for (const b of ['btn-close-', 'btn-back-from-']) document.getElementById(b + id).onclick = closePage;
+for (const id of ['codex', 'achv']) document.getElementById('btn-close-' + id).onclick = closePage;
 
 // =========================================================
 // SUIVI EN JEU : petit panneau mis a jour deux fois par seconde. On epingle jusqu'a TRACK_MAX quetes ou succes ; sans epingle, les
