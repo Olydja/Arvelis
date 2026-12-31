@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Arvelis</title>
-<meta name="version" content="2026.12.31-2">
+<meta name="version" content="2026.12.31-3">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#0b0a1f">
@@ -166,6 +166,7 @@
   .cx-stats { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 12.5px; color: var(--sd-muted); } .cx-stats i { font-style: normal; color: #fff; }
   .cx-card.off { opacity: .62; border-style: dashed; } .cx-card.off .cx-pic { font-size: 34px; font-weight: 700; color: var(--sd-muted); }
   .av-row { display: flex; align-items: center; gap: 14px; padding: 13px 16px; border-radius: 14px; margin-bottom: 9px; text-align: left; background: rgba(14,16,46,.72); border: 1px solid var(--sd-line); }
+  .av-row .shop-buy-btn { flex: 0 0 auto; margin: 0; } .av-all { display: block; margin: 0 auto 14px; }
   .av-gold { display: inline-block; margin-top: 5px; font-size: 13px; font-weight: 700; color: #ffd48a; } .av-row.done .av-gold { font-weight: 400; color: var(--sd-muted); }
   .av-row .av-ico { flex: 0 0 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; color: var(--sd-muted); border: 1px solid var(--sd-line); } .av-ico svg { width: 23px; height: 23px; }
   .av-row.done { border-color: rgba(255,212,138,.5); background: linear-gradient(100deg, rgba(255,212,138,.14), rgba(14,16,46,.72)); } .av-row.done .av-ico { color: #ffd48a; border-color: rgba(255,212,138,.6); }
@@ -448,7 +449,7 @@
   }
   .mm-quest:hover { box-shadow: 0 0 24px rgba(255,212,138,.3); transform: translateY(-2px); }
   .mm-quest svg { width: 18px; height: 18px; }
-  #quest-badge:not(:empty) { background: var(--sd-pink); color: #190a1e; border-radius: 999px; padding: 1px 8px; font-weight: 800; font-size: 12px; box-shadow: 0 0 12px rgba(255,122,217,.8); }
+  #quest-badge:not(:empty), #achv-badge:not(:empty) { background: var(--sd-pink); color: #190a1e; border-radius: 999px; padding: 1px 8px; font-weight: 800; font-size: 12px; box-shadow: 0 0 12px rgba(255,122,217,.8); }
   .mm-foot { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: space-between; padding: 0 clamp(24px, calc(5 * var(--vw)), 76px); color: rgba(154,159,208,.7); font-size: 12px; letter-spacing: .12em; z-index: 3; pointer-events: none; }
 
   .mm-right { position: relative; display: flex; align-items: center; justify-content: center; min-height: 520px; }
@@ -543,6 +544,7 @@
   .ch-row { display: grid; grid-template-columns: 44px minmax(0, 1.1fr) 84px minmax(0, 2.4fr); align-items: center; gap: 4px 14px; padding: 9px 10px; border-top: 1px solid rgba(255,255,255,.08); text-align: left; }
   .ch-row.last { background: rgba(95,240,226,.12); border-radius: 10px; }
   .ch-rank { color: var(--sd-muted); font-size: 15px; text-align: center; } .ch-row.top .ch-rank { color: #ffd48a; font-size: 19px; font-weight: 700; }
+  #co-mode:empty { display: none; } #co-mode { margin: 10px 0 !important; text-align: center; } #co-mode b { color: #ffd48a; } #co-modes[hidden] { display: none; }
   .ch-who { min-width: 0; } .ch-who b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; } .ch-who small { color: var(--sd-muted); font-size: 12px; }
   .ch-time { font-size: 18px; font-weight: 700; color: var(--sd-cyan); font-variant-numeric: tabular-nums; }
   .ch-spells { display: flex; flex-wrap: wrap; gap: 5px; }
@@ -788,7 +790,7 @@
       </nav>
       <div class="mm-chips">
         <button class="mm-quest" id="btn-goto-quests"><span data-icon="quests"></span>Quêtes<span id="quest-badge"></span></button>
-        <button class="mm-quest" id="btn-goto-achv"><span data-icon="achv"></span>Succès <small id="achv-count"></small></button>
+        <button class="mm-quest" id="btn-goto-achv"><span data-icon="achv"></span>Succès <small id="achv-count"></small><span id="achv-badge"></span></button>
       </div>
     </div>
     <div class="mm-right">
@@ -866,7 +868,7 @@
     </div>
     <div id="co-room" hidden>
       <div class="sd-panel co-box"><p>Code de la partie</p><div class="co-row"><span id="co-code"></span><button class="menu-btn secondary" id="co-copy">Copier le code</button></div></div>
-      <div class="sd-panel co-box"><div class="shop-tabs" id="co-maps"></div><div id="co-players"></div></div>
+      <div class="sd-panel co-box"><div class="shop-tabs" id="co-modes"><button type="button" class="shop-tab-btn" data-c="">Partie normale</button><button type="button" class="shop-tab-btn" data-c="1">Challenge</button></div><p id="co-mode"></p><div class="shop-tabs" id="co-maps"></div><div id="co-players"></div></div>
       <div class="co-box co-row" style="justify-content:center"><button class="menu-btn" id="co-go">Lancer la partie</button><button class="menu-btn secondary" id="co-leave">Quitter le salon</button></div>
     </div>
   </div>
@@ -6803,38 +6805,40 @@ function renderLevelDetail() {
 // La table se cree avec classement.sql.
 const ONLINE = { url: 'https://vpzwczcqfrgfcxidnyih.supabase.co', key: 'sb_publishable_vnFCRplNf0-0EULdZpv-Qg_9qXM1ecC' };
 const BOARD_MAX = 100, SCORE_KEY = 'arvelis-scores';
-let boards = { maps: {}, wait: [] }, lastScore = null, chMap = 0;   // wait : scores a envoyer (partie finie sans internet)
-const loadScores = () => storeGet(SCORE_KEY).then(r => { const o = r && r.value && JSON.parse(r.value); if (o && o.maps) boards = { maps: o.maps, wait: Array.isArray(o.wait) ? o.wait.filter(s => s.run) : [] }; }).catch(() => {});
+let boards = { maps: {}, team: {}, wait: [] }, lastScore = null, chMap = 0;   // wait : scores a envoyer (partie finie sans internet)
+const loadScores = () => storeGet(SCORE_KEY).then(r => { const o = r && r.value && JSON.parse(r.value); if (o && o.maps) boards = { maps: o.maps, team: o.team || {}, wait: Array.isArray(o.wait) ? o.wait.filter(s => s.run) : [] }; }).catch(() => {});
 const scoresReady = loadScores();
 const writeScores = () => OnePage.mine && storeSet(SCORE_KEY, JSON.stringify(boards));
 const cleanName = t => String(t || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim().replace(/^((?:[\ud800-\udbff][\udc00-\udfff]|[^]){16})[^]*$/, '$1').trim();
+const teamName = t => String(t || '').split(' + ').map(cleanName).filter(Boolean).slice(0, 4).join(' + ');
 const safeText = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 // Les sorts de la partie : 'f:cle' = fusion, 'id*' = evolue, 'm:id' = sort manuel lance au moins une fois
 function runSpells() {
-  return [...player.weapons.map(w => w.fuse ? 'f:' + w.fuse.kind : w.id + (w.evolved ? '*' : '')), ...Object.keys(runQuest.man || {}).map(k => 'm:' + k)];
+  const all = [player, ...(coop ? coop.mates : [])].flatMap(p => p.weapons).map(w => w.fuse ? 'f:' + w.fuse.kind : w.id + (w.evolved ? '*' : ''));
+  return [...new Set([...all, ...Object.keys(runQuest.man || {}).map(k => 'm:' + k)])].slice(0, 24);   // en equipe : les sorts de tout le monde, sans doublon
 }
 // Duree reelle : la base note l'heure de depart et donne un numero de partie ; elle refuse ensuite un score plus long que le temps ecoule.
 // Sans reponse dans les 20 premieres secondes, le score restera sur l'appareil.
 let runTicket = null;
 async function openRun() {
   const mine = runTicket = { id: null };
-  if (!ONLINE.url || !challenge || testMode) return;
+  if (!ONLINE.url || !challenge || testMode || (coop && !coop.host)) return;   // en equipe, l'hote envoie le score pour tous
   const end = Date.now() + 20000;
   while (runTicket === mine && !mine.id && Date.now() < end) {
-    try { const r = await online('rpc/start_run', { method: 'POST', body: JSON.stringify({ p_map: currentLevelIndex, p_players: 1 }) }); if (r.ok) { mine.id = await r.json(); return; } } catch (e) { /* on reessaie */ }
+    try { const r = await online('rpc/start_run', { method: 'POST', body: JSON.stringify({ p_map: currentLevelIndex, p_players: coop ? coop.n0 : 1 }) }); if (r.ok) { mine.id = await r.json(); return; } } catch (e) { /* on reessaie */ }
     await new Promise(ok => setTimeout(ok, 3000));
   }
 }
 function recordScore() {
   const time = Math.floor(gameTime / 60);
   if (!challenge || testMode || !runLive || time < 10) return null;
-  const s = { name: cleanName(save.pseudo) || 'Anonyme', time, level: player.level, kills: runKillCount, spells: runSpells(), at: Date.now() }, m = currentLevelIndex;
-  const l = boards.maps[m] = [...(boards.maps[m] || []), s].sort((a, b) => b.time - a.time).slice(0, BOARD_MAX);
+  const book = coop ? boards.team : boards.maps, s = { name: coop ? coop.team : cleanName(save.pseudo) || 'Anonyme', time, level: player.level, kills: runKillCount, spells: runSpells(), at: Date.now() }, m = currentLevelIndex;
+  const l = book[m] = [...(book[m] || []), s].sort((a, b) => b.time - a.time).slice(0, BOARD_MAX);
   lastScore = s;
   const run = runTicket && runTicket.id;
   if (ONLINE.url && run && !save.unlimitedCoins) { boards.wait = [...boards.wait, { map: m, run, ...s }].slice(-50); sendScores(); }   // argent illimite : le score reste sur l'appareil
   runTicket = null; writeScores();
-  return { rank: l.indexOf(s) + 1, local: !!ONLINE.url && !run };
+  return { rank: l.indexOf(s) + 1, local: !!ONLINE.url && !run && !(coop && !coop.host) };
 }
 function online(path, opt) {
   const stop = new AbortController(), t = setTimeout(() => stop.abort(), 8000);
@@ -6851,8 +6855,7 @@ function sendScores() {
         boards.wait = boards.wait.filter(x => x !== s); writeScores();
       }
     } catch (e) { /* pas de connexion : on reessaiera a l'ouverture du classement */ }
-    sending = null;
-  })();
+  })().finally(() => { sending = null; });   // finally, et non a la fin de la fonction : sans score en attente elle se termine avant meme d'etre rangee dans "sending"
 }
 // ---------- Compte facultatif : la progression suit le joueur d'un appareil a l'autre (Google, via Supabase) ----------
 // Sans compte, rien ne change : tout reste sur l'appareil. Le bouton n'apparait que si la connexion Google est activee cote Supabase.
@@ -6969,15 +6972,15 @@ function spellTag(k) {
 let chMode = 'solo';   // deux classements separes : parties solo et parties a plusieurs (colonne players de la table)
 document.querySelectorAll('#ch-modes button').forEach(b => { b.onclick = () => { chMode = b.dataset.m; renderBoard(); }; });
 function boardRows(list) {
-  if (!list.length && chMode === 'multi') return '<div class="ch-empty">Le mode challenge se joue seul pour l\'instant. Les records à plusieurs seront classés ici, à part.</div>';
+  if (!list.length && chMode === 'multi') return '<div class="ch-empty">Aucune équipe n\'a encore tenté ce challenge. Appelle tes amis !</div>';
   if (!list.length) return '<div class="ch-empty">Personne n\'a encore tenté ce challenge. À toi l\'honneur !</div>';
   const n = v => Math.max(0, Math.floor(+v || 0)), mine = lastScore && list.find(s => s === lastScore || (s.name === lastScore.name && s.time === lastScore.time && s.kills === lastScore.kills));
-  return list.map((s, i) => `<div class="ch-row${i < 3 ? ' top' : ''}${s === mine ? ' last' : ''}"><span class="ch-rank">${i + 1}</span><span class="ch-who"><b>${safeText(cleanName(s.name) || 'Anonyme')}</b><small>Niv. ${n(s.level)} · ${n(s.kills).toLocaleString('fr-FR')} tués</small></span><span class="ch-time">${fmtTime(n(s.time))}</span><span class="ch-spells">${(Array.isArray(s.spells) ? s.spells : []).slice(0, 12).map(spellTag).join('')}</span></div>`).join('');
+  return list.map((s, i) => `<div class="ch-row${i < 3 ? ' top' : ''}${s === mine ? ' last' : ''}"><span class="ch-rank">${i + 1}</span><span class="ch-who"><b>${safeText((chMode === 'multi' ? teamName(s.name) : cleanName(s.name)) || 'Anonyme')}</b><small>Niv. ${n(s.level)} · ${n(s.kills).toLocaleString('fr-FR')} tués</small></span><span class="ch-time">${fmtTime(n(s.time))}</span><span class="ch-spells">${(Array.isArray(s.spells) ? s.spells : []).slice(0, 12).map(spellTag).join('')}</span></div>`).join('');
 }
 async function renderBoard() {
-  const m = chMap, mode = chMode, stale = () => m !== chMap || mode !== chMode, local = () => mode === 'solo' ? boards.maps[m] || [] : [], note = document.getElementById('ch-note'), rows = document.getElementById('ch-rows');
+  const m = chMap, mode = chMode, stale = () => m !== chMap || mode !== chMode, local = () => (mode === 'solo' ? boards.maps : boards.team)[m] || [], note = document.getElementById('ch-note'), rows = document.getElementById('ch-rows');
   document.getElementById('ch-title').textContent = 'Les 100 plus longues survies · ' + LEVEL_ENVS[m].name;
-  document.querySelectorAll('#ch-modes button').forEach(b => b.classList.toggle('active', b.dataset.m === mode));
+  document.querySelectorAll('#ch-modes button').forEach(b => b.classList.toggle('active', b.dataset.m === mode)); document.getElementById('ch-go').textContent = mode === 'solo' ? 'Lancer le challenge' : 'Lancer en équipe';
   await scoresReady; if (stale()) return;
   rows.innerHTML = boardRows(local()); note.textContent = 'Scores de cet appareil';
   if (!ONLINE.url) return;
@@ -6998,17 +7001,17 @@ function renderChallenge() {
   document.getElementById('ch-msg').textContent = open ? '' : 'Termine une première fois la carte ' + (chMap + 1) + ' (' + LEVEL_ENVS[chMap].name + ') pour débloquer son challenge.';
   renderBoard();
 }
-function leaveChallenge() { showLevelSelect(); selectLevel(chMap); }
+function leaveChallenge() { if (Coop.inRoom()) { Coop.show(); return; } showLevelSelect(); selectLevel(chMap); }
 { const input = document.getElementById('ch-name'), keep = () => { save.pseudo = cleanName(input.value); writeSave(); };
   ['keydown', 'keyup'].forEach(k => input.addEventListener(k, e => { if (e.key === 'Escape') return; e.stopPropagation(); if (k === 'keydown' && e.key === 'Enter') document.getElementById('ch-go').click(); }));
   input.onchange = keep;
   document.getElementById('ch-go').onclick = () => {
     if (!challengeOpen(chMap)) return;   // la touche Entree du pseudo passe aussi par ici
     keep(); if (!save.pseudo) { document.getElementById('ch-msg').textContent = 'Choisis un pseudo pour apparaître dans le classement.'; input.focus(); return; }
-    startLevel(chMap, true);
+    if (chMode === 'multi') Coop.show(chMap, true); else startLevel(chMap, true);
   };
   document.getElementById('btn-close-challenge').onclick = leaveChallenge;
-  document.getElementById('btn-see-board').onclick = () => { const m = currentLevelIndex; resetRunState(); openChallenge(m); }; }
+  document.getElementById('btn-see-board').onclick = () => { const m = currentLevelIndex; chMode = coop ? 'multi' : 'solo'; coop = null; player.down = false; resetRunState(); openChallenge(m); }; }
 
 // ---------- Multijoueur : liaison entre les joueurs ----------
 // 1. Mise en relation par un code de 6 caracteres : un canal temps reel Supabase, juste le temps de se trouver (rien n'est enregistre).
@@ -7094,16 +7097,19 @@ const Coop = (() => {
   const say = (t, bad) => { const m = $('co-msg'); m.textContent = t || ''; m.classList.toggle('bad', !!bad); };
   const myName = () => cleanName($('co-name').value) || cleanName(save.pseudo);
   function needName() { const n = myName(); if (!n) { say('Choisis d\'abord un pseudo.', true); $('co-name').focus(); return ''; } if (n !== save.pseudo) { save.pseudo = n; writeSave(); } return n; }
-  function show(map) {
-    if (map !== undefined && !room) selectedMap = map;
+  function show(map, ch) {
+    if (map !== undefined && !room) { selectedMap = map; wantCh = !!ch; }
     hideAllOverlays(); startMenuBg(); $('coin-display').style.top = '10px'; $('co-name').value = save.pseudo || ''; $('coop').style.display = 'flex'; $('coop').scrollTop = 0; render();
   }
-  let selectedMap = 0;
+  let selectedMap = 0, wantCh = false;   // wantCh : le salon s'ouvre en mode challenge (bouton de l'ecran Challenge)
   function render() {
     const map = room ? room.map : selectedMap, on = !!(cfg().url || cfg().local);
     $('co-map').textContent = 'Carte ' + (map + 1) + ' · ' + LEVEL_ENVS[map].name; $('co-home').hidden = !!room; $('co-room').hidden = !room; $('co-who').hidden = !!room;
     $('co-create').disabled = $('co-join').disabled = !on; if (!on) say('Le multijoueur fonctionne sur la version en ligne du jeu, pas sur cette page de test.');
     if (!room) return;
+    if (room.host && room.ch && !challengeOpen(room.map)) room.ch = false;
+    $('co-modes').hidden = !room.host; $('co-modes').querySelectorAll('button').forEach(b => { const c = !!b.dataset.c; b.classList.toggle('active', c === !!room.ch); b.textContent = c ? (challengeOpen(room.map) ? '' : '🔒 ') + 'Challenge' : 'Partie normale'; b.onclick = () => { if (c && !challengeOpen(room.map)) { say('Termine une première fois cette carte pour débloquer son challenge.', true); return; } room.ch = c; roster(); render(); }; });
+    $('co-mode').innerHTML = room.ch ? '<b>Mode challenge</b> : la carte ne finit jamais, tenez le plus longtemps possible. Un seul score pour toute l\'équipe.' : room.host ? '' : 'Partie normale';
     $('co-code').textContent = room.code; $('co-maps').hidden = !room.host; $('co-go').hidden = !room.host;
     $('co-maps').innerHTML = ''; if (room.host) LEVELS.forEach((l, i) => { if (!mapOpen(i)) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'shop-tab-btn' + (i === room.map ? ' active' : ''); b.textContent = LEVEL_ENVS[i].name; b.onclick = () => { room.map = i; roster(); render(); }; $('co-maps').append(b); });
     $('co-players').innerHTML = Array.from({ length: COOP_MAX }, (_, i) => { const p = room.list[i]; return p ? `<div class="co-pl" style="--c:${COOP_COLORS[p.slot]}"><i></i><b>${safeText(p.name)}</b><small>${p.slot === 0 ? 'Hôte' : 'Prêt'}${p.slot === room.me ? ' (toi)' : ''}</small></div>` : '<div class="co-pl free"><i></i><b>Place libre</b></div>'; }).join('');
@@ -7114,7 +7120,7 @@ const Coop = (() => {
     msg: (L, o) => { if (room === r) message(L, o); }, bin: (L, d) => { if (room === r && !r.host && coop) coop.snapshot(d); },
     close: L => { if (room !== r) return; if (r.host) lost(L); else hostGone(); } });
   function create() {
-    if (!needName() || room) return; const code = coopNewCode(), c = cfg(), r = room = { host: true, code, me: 0, map: selectedMap, list: [{ slot: 0, name: save.pseudo }], links: new Map(), playing: false }, id = coopNewCode() + coopNewCode(), by = new Map(); r.id = id;
+    if (!needName() || room) return; const code = coopNewCode(), c = cfg(), r = room = { host: true, code, me: 0, map: selectedMap, ch: wantCh && challengeOpen(selectedMap), list: [{ slot: 0, name: save.pseudo }], links: new Map(), playing: false }, id = coopNewCode() + coopNewCode(), by = new Map(); r.id = id;
     r.sig = coopSignal(c, code, m => {
       if (room !== r || !m || typeof m !== 'object') return;
       if (m.k === 'join' && typeof m.from === 'string' && !by.has(m.from)) {
@@ -7143,7 +7149,7 @@ const Coop = (() => {
     const r = room; if (!r) return; room = null; coop = null; clearTimeout(r.timer); wait(''); for (const L of r.host ? [...r.links.values()] : r.link ? [r.link] : []) { L.send({ t: 'bye' }); setTimeout(() => L.close(), 60); } setTimeout(() => r.sig.close(), 500);
   }
   const tellAll = o => { for (const L of room.links.values()) L.send(o); };
-  function roster() { tellAll({ t: 'salon', map: room.map, l: room.list.map(p => [p.slot, p.name]) }); for (const [s, L] of room.links) L.send({ t: 'toi', s }); }
+  function roster() { tellAll({ t: 'salon', map: room.map, c: room.ch ? 1 : 0, l: room.list.map(p => [p.slot, p.name]) }); for (const [s, L] of room.links) L.send({ t: 'toi', s }); }
   function lost(L) {
     if (room.links.get(L.slot) !== L) return; room.links.delete(L.slot); const p = room.list.find(p => p.slot === L.slot); room.list = room.list.filter(q => q !== p); if (!p) return;
     if (coop) { coop.gone(L.slot); showToast(p.name + ' a quitté la partie'); } roster(); if ($('coop').style.display === 'flex') render();
@@ -7155,13 +7161,13 @@ const Coop = (() => {
   function message(L, o) {
     if (o.t === 'bye') return L.close(); if (o.t === 'ping') return;
     if (room.host) { if (coop) coop.fromGuest(L.slot, o); return; }
-    if (o.t === 'salon' && Array.isArray(o.l)) { room.map = num(o.map, 0, LEVELS.length - 1) | 0; room.list = o.l.slice(0, COOP_MAX).map(p => ({ slot: num(p[0], 0, 3) | 0, name: cleanName(p[1]) || 'Joueur' })); if (coop) coop.roster(room.list); if ($('coop').style.display === 'flex') render(); }
+    if (o.t === 'salon' && Array.isArray(o.l)) { room.map = num(o.map, 0, LEVELS.length - 1) | 0; room.ch = !!o.c; room.list = o.l.slice(0, COOP_MAX).map(p => ({ slot: num(p[0], 0, 3) | 0, name: cleanName(p[1]) || 'Joueur' })); if (coop) coop.roster(room.list); if ($('coop').style.display === 'flex') render(); }
     else if (o.t === 'toi') { room.me = num(o.s, 1, 3) | 0; if ($('coop').style.display === 'flex') render(); }
     else if (o.t === 'go') begin(); else if (coop) coop.fromHost(o);
   }
   function launch() { if (!room || !room.host || room.list.length < 2) return; room.playing = true; roster(); tellAll({ t: 'go' }); begin(); }
   function begin() {
-    if (document.activeElement) document.activeElement.blur(); coop = null; currentLevelIndex = room.map; challenge = false; hideAllOverlays(); resetRunState(); player.down = false;
+    if (document.activeElement) document.activeElement.blur(); coop = null; currentLevelIndex = room.map; challenge = !!room.ch; hideAllOverlays(); resetRunState(); player.down = false;
     coop = session(); player.x = coop.me * 60 - (room.list.length - 1) * 30; player.px = player.x; showWeaponSelect(); coop.poll();
   }
   setInterval(() => { if (!room) return; const all = room.host ? [...room.links.values()] : room.link ? [room.link] : []; for (const L of all) if (L.open) { L.send({ t: 'ping' }); if (Date.now() - L.seen > 20000) L.close(); } }, 2500);
@@ -7171,7 +7177,7 @@ const Coop = (() => {
 
   // ===== Partie =====
   function session() {
-    const n0 = room.list.length, S = { host: room.host, me: room.me, over: false, mates: [], rate: 1 + 0.7 * (n0 - 1), hpK: 1 + 0.25 * (n0 - 1), bossK: 1 + 0.8 * (n0 - 1), crowdK: 1 + 0.3 * (n0 - 1), shots: [], view: 0 };
+    const n0 = room.list.length, S = { n0, team: room.list.map(p => p.name).join(' + '), host: room.host, me: room.me, over: false, mates: [], rate: 1 + 0.7 * (n0 - 1), hpK: 1 + 0.25 * (n0 - 1), bossK: 1 + 0.8 * (n0 - 1), crowdK: 1 + 0.3 * (n0 - 1), shots: [], view: 0 };
     const r = room, busy = new Map(room.list.map(p => [p.slot, 'arme'])); let hold = [...busy], mine = 'arme', since = Date.now(), frame = 0, chest = 0, xp = 0, seq = 0, nid = 0, revive = 0, sig = '', dirty = true;
     const say = o => { if (S.host) { for (const L of r.links.values()) L.send(o); } else if (r.link) r.link.send(o); };
     S.roster = list => { S.mates = list.filter(p => p.slot !== S.me).map(p => S.mates.find(m => m.slot === p.slot) || newMate(p)); };
@@ -7851,7 +7857,7 @@ document.getElementById('btn-close-account').onclick = closePage;
 ['levels', 'character', 'settings', 'credits'].forEach(n => {
   document.getElementById('btn-close-' + n).onclick = showMainMenu;
 });
-document.getElementById('btn-back-from-weapons').onclick = () => challenge ? openChallenge(currentLevelIndex) : showLevelSelect();
+document.getElementById('btn-back-from-weapons').onclick = () => Coop.inRoom() ? (Coop.leave(), resetRunState(), showLevelSelect()) : challenge ? openChallenge(currentLevelIndex) : showLevelSelect();
 
 document.addEventListener('keydown', e => {
   const vis = id => document.getElementById(id).style.display === 'flex';
@@ -8680,7 +8686,7 @@ for (const t in CODEX_TABS) document.getElementById('codex-tab-' + t).onclick = 
 document.getElementById('btn-goto-codex').onclick = () => openPage('codex', renderCodex);
 
 // =========================================================
-// SUCCES : definitifs. Chacun rapporte de l'or une seule fois, de 400 a 50 000 pieces selon sa difficulte (voir ACHV_GRADES)
+// SUCCES : definitifs. Chacun rapporte de l'or une seule fois, a recuperer avec son bouton, de 400 a 50 000 pieces selon sa difficulte (voir ACHV_GRADES)
 // =========================================================
 const countOf = o => Object.keys(o).length;
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
@@ -8797,33 +8803,36 @@ const ACHV_GRADES = {
 const achvGoal = a => typeof a.goal === 'function' ? a.goal() : a.goal;
 // Debloque ce qui est atteint. Un succes obtenu le reste, meme si de nouveaux sorts sont ajoutes au jeu ensuite.
 function checkAchievements(silent) {
-  if (!save.achvPaid) save.achvPaid = {};
-  let got = [], gold = 0, late = 0;
-  for (let turn = 0; turn < 8; turn++) {   // l'or verse peut debloquer un succes "Or possede" : on refait un tour
-    const fresh = ACHIEVEMENTS.filter(a => !save.achv[a.id] && a.val() >= achvGoal(a)); fresh.forEach(a => { save.achv[a.id] = Date.now(); }); got = got.concat(fresh);
-    const due = ACHIEVEMENTS.filter(a => save.achv[a.id] && !save.achvPaid[a.id]); if (!due.length) break;   // y compris les succes obtenus avant l'ajout des recompenses
-    for (const a of due) { save.achvPaid[a.id] = 1; save.coins += a.gold; gold += a.gold; if (!fresh.includes(a)) late++; }
-  }
-  if (gold) updateCoinDisplay();
-  if (late) showToast('🏆 Récompenses de tes succès : +' + fmtN(gold) + ' 🪙');
-  else if (got.length && !silent) showToast('🏆 Succès : ' + (got.length > 2 ? got.length + ' débloqués' : got.map(a => a.name).join(', ')) + ' · +' + fmtN(gold) + ' 🪙');
+  const got = ACHIEVEMENTS.filter(a => !save.achv[a.id] && a.val() >= achvGoal(a)); got.forEach(a => { save.achv[a.id] = Date.now(); });
+  if (got.length && !silent) showToast('🏆 Succès : ' + (got.length > 2 ? got.length + ' débloqués' : got.map(a => a.name).join(', ')) + ' · ' + fmtN(got.reduce((s, a) => s + a.gold, 0)) + ' 🪙 à récupérer');
   updateAchvCount();
-  return got.length + late;
+  return got.length;
 }
-function updateAchvCount() { document.getElementById('achv-count').textContent = ACHIEVEMENTS.filter(a => save.achv[a.id]).length + '/' + ACHIEVEMENTS.length; }
+// L'or d'un succes se recupere avec son bouton, une seule fois (save.achvPaid). Vaut aussi pour les succes obtenus avant l'ajout des recompenses
+const achvDue = () => ACHIEVEMENTS.filter(a => save.achv[a.id] && !(save.achvPaid || {})[a.id]);
+function claimAchv(list) {
+  if (!save.achvPaid) save.achvPaid = {};
+  const due = list.filter(a => save.achv[a.id] && !save.achvPaid[a.id]), gold = due.reduce((s, a) => s + a.gold, 0); if (!due.length) return;
+  for (const a of due) save.achvPaid[a.id] = 1;
+  save.coins += gold; Sound.sfx('buy'); checkAchievements(); writeSave(); updateCoinDisplay(); updateAchvCount();
+  const page = document.getElementById('achv'), y = page.scrollTop; renderAchv(); page.scrollTop = y; if (due.length > 1) showToast('+' + fmtN(gold) + ' 🪙');
+}
+document.getElementById('achv-body').addEventListener('click', e => { const b = e.target.closest('[data-claim]'); if (b) claimAchv(b.dataset.claim === '*' ? achvDue() : ACHIEVEMENTS.filter(a => a.id === b.dataset.claim)); });
+function updateAchvCount() { const n = achvDue().length; document.getElementById('achv-count').textContent = ACHIEVEMENTS.filter(a => save.achv[a.id]).length + '/' + ACHIEVEMENTS.length; document.getElementById('achv-badge').textContent = n || ''; }
 let toastTimer = 0;
 function showToast(txt) { const t = document.getElementById('toast'); t.textContent = txt; t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 4000); }
 function achvRow(a) {
-  const done = !!save.achv[a.id], g = achvGoal(a), v = done ? g : Math.min(a.val(), g), f = a.time ? fmtTime : fmtN, pct = Math.floor(v / g * 100);
+  const done = !!save.achv[a.id], due = done && !(save.achvPaid || {})[a.id], g = achvGoal(a), v = done ? g : Math.min(a.val(), g), f = a.time ? fmtTime : fmtN, pct = Math.floor(v / g * 100);
   const veiled = a.secret && !done, unknown = !done && achvUnknown(a);   // ce qui n'est pas decouvert reste mysterieux ici aussi
   const name = veiled || unknown ? '???' : a.name, desc = veiled ? `Succès caché : ${pct} %, encore ${g - v} à trouver` : unknown ? achvMystery(a) : a.desc;
-  return `<div class="av-row${done ? ' done' : ''}" id="av-${a.id}"><div class="av-ico">${uiIcon(done ? 'achv' : 'lock')}</div><div><span class="av-n">${done ? 'Débloqué' : v >= g ? 'Atteint' : veiled ? pct + ' %' : f(v) + ' / ' + f(g)}</span><b>${name}</b><p>${desc}</p><span class="av-gold">${done ? 'Reçu : ' : ''}${fmtN(a.gold)} 🪙</span>${done ? '' : `<div class="quest-bar"><div style="width:${v / g * 100}%"></div></div>`}</div>${done ? '' : pinButton('a:' + a.id)}</div>`;
+  return `<div class="av-row${done ? ' done' : ''}" id="av-${a.id}"><div class="av-ico">${uiIcon(done ? 'achv' : 'lock')}</div><div><span class="av-n">${due ? '' : done ? 'Débloqué' : v >= g ? 'Atteint' : veiled ? pct + ' %' : f(v) + ' / ' + f(g)}</span><b>${name}</b><p>${desc}</p>${due ? '' : `<span class="av-gold">${done ? 'Reçu : ' : ''}${fmtN(a.gold)} 🪙</span>`}${done ? '' : `<div class="quest-bar"><div style="width:${v / g * 100}%"></div></div>`}</div>${done ? due ? `<button type="button" class="shop-buy-btn" data-claim="${a.id}" aria-label="Récupérer ${fmtN(a.gold)} pièces : ${name}">${coinHtml(fmtN(a.gold))}</button>` : '' : pinButton('a:' + a.id)}</div>`;
 }
 function renderAchv() { withLive(drawAchv); requestAnimationFrame(checkAchvBottom); }
 function drawAchv() {
   const got = l => l.filter(a => save.achv[a.id]).length;
   document.getElementById('achv-sub').textContent = got(ACHIEVEMENTS) + ' sur ' + ACHIEVEMENTS.length + ' débloqués (' + Math.floor(got(ACHIEVEMENTS) / ACHIEVEMENTS.length * 100) + ' %)';
-  document.getElementById('achv-body').innerHTML = ACHV_SECTIONS.map(x => `<h2 class="cx-h">${x.monster && !codexSeen('kills', x.monster) ? '???' : x.title} <small>${got(x.list)} / ${x.list.length}</small></h2><div class="av-grid">${x.list.map(achvRow).join('')}</div>`).join('');
+  const due = achvDue(), top = due.length ? `<h2 class="cx-h">À récupérer <small>${due.length}</small></h2>${due.length > 1 ? `<button type="button" class="menu-btn av-all" data-claim="*">Tout récupérer · ${fmtN(due.reduce((s, a) => s + a.gold, 0))} 🪙</button>` : ''}<div class="av-grid">${due.map(achvRow).join('')}</div>` : '';
+  document.getElementById('achv-body').innerHTML = top + ACHV_SECTIONS.map(x => `<h2 class="cx-h">${x.monster && !codexSeen('kills', x.monster) ? '???' : x.title} <small>${got(x.list)} / ${x.list.length}</small></h2><div class="av-grid">${x.list.filter(a => !due.includes(a)).map(achvRow).join('')}</div>`).join('');
 }
 // Dernier succes de la liste : complete des qu'il est entierement visible, donc quand on a fait defiler toute la page
 function checkAchvBottom() {
