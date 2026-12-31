@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Arvelis</title>
-<meta name="version" content="2026.12.30-1">
+<meta name="version" content="2026.12.31-1">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#0b0a1f">
@@ -28,12 +28,14 @@
   #xp-bar-fill { height: 100%; background: #f4d35e; width: 0%; transition: width 0.2s; }
 
   #egg-ui {
-    display: none;
-    position: absolute; top: 70px; left: 50%; transform: translateX(-50%);
-    z-index: 15; background: rgba(0,0,0,0.6); color: #fdf6e3;
-    padding: 8px 16px; border-radius: 8px; font-size: 14px; text-align: center;
-    border: 1px solid rgba(253,246,227,0.4);
+    position: absolute; top: 76px; left: 50%; transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: min(92%, 760px); z-index: 5;
+    background: rgba(12,10,34,.88); color: #fff; padding: 12px 24px; border-radius: 16px; border: 2px solid rgba(255,214,10,.6); font: 700 clamp(17px, 1.9vw, 26px)/1.3 Arial, sans-serif; text-align: center; display: none; pointer-events: none;
   }
+  #egg-ui small { display: block; margin-top: 4px; font-size: .68em; font-weight: 400; color: #d9d6f5; }
+  #egg-tier { position: absolute; top: 70%; left: 50%; transform: translate(-50%, -50%); z-index: 6; width: max-content; max-width: 92%; text-align: center; pointer-events: none; opacity: 0; color: #ffd60a; font: 800 clamp(26px, 4.4vw, 56px)/1.15 Arial, sans-serif; text-shadow: 0 0 6px #000, 0 3px 12px #000, 0 0 30px rgba(255,120,60,.6); }
+  #egg-tier small { display: block; margin-top: 6px; font-size: .58em; color: #ff8a7a; }
+  #egg-tier.on { animation: egg-tier 4s ease-out both; }
+  @keyframes egg-tier { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.6); } 8% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); } 14%, 80% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1); } }
   #egg-ui .egg-reward { color: #ffd60a; font-weight: bold; }
 
   #coin-display {
@@ -140,7 +142,7 @@
   body.rotated { position: fixed; top: 0; left: 0; transform-origin: 0 0; }
   body.rotated .overlay, body.rotated .overlay.sd-screen { touch-action: auto; }
   /* Ecran peu haut (telephone a l'horizontale) */
-  body.mobile.short #egg-ui { top: 44px; max-width: 56%; font-size: 13px; }
+  body.mobile.short #egg-ui { top: 44px; max-width: 58%; padding: 7px 16px; font-size: 16px; } body.mobile.short #egg-tier { top: 72%; }
   body.mobile.short .mm-list { display: grid; grid-template-columns: 1fr 1fr; }
   body.mobile.short .mm-left { padding-top: 18px; padding-bottom: 18px; gap: 12px; }
   body.mobile.short .mm-foot { display: none; }
@@ -164,6 +166,7 @@
   .cx-stats { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 12.5px; color: var(--sd-muted); } .cx-stats i { font-style: normal; color: #fff; }
   .cx-card.off { opacity: .62; border-style: dashed; } .cx-card.off .cx-pic { font-size: 34px; font-weight: 700; color: var(--sd-muted); }
   .av-row { display: flex; align-items: center; gap: 14px; padding: 13px 16px; border-radius: 14px; margin-bottom: 9px; text-align: left; background: rgba(14,16,46,.72); border: 1px solid var(--sd-line); }
+  .av-gold { display: inline-block; margin-top: 5px; font-size: 13px; font-weight: 700; color: #ffd48a; } .av-row.done .av-gold { font-weight: 400; color: var(--sd-muted); }
   .av-row .av-ico { flex: 0 0 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; color: var(--sd-muted); border: 1px solid var(--sd-line); } .av-ico svg { width: 23px; height: 23px; }
   .av-row.done { border-color: rgba(255,212,138,.5); background: linear-gradient(100deg, rgba(255,212,138,.14), rgba(14,16,46,.72)); } .av-row.done .av-ico { color: #ffd48a; border-color: rgba(255,212,138,.6); }
   .av-row > div:nth-child(2) { flex: 1; min-width: 0; } .av-row b { font-size: 15px; } .av-row p { margin: 2px 0 0; font-size: 13px; color: var(--sd-muted); } .av-row .av-n { float: right; font-size: 13px; color: var(--sd-muted); margin-left: 10px; }
@@ -200,6 +203,10 @@
   .fz-chips button small { font-size: 11px; } .fz-chips button:disabled { opacity: .5; cursor: default; }
   .fz-chips button.on { border-color: var(--cc); color: #fff; box-shadow: 0 0 16px color-mix(in srgb, var(--cc) 45%, transparent); }
   .fz-line { margin-top: 8px !important; } .fz-line + .fz-line { padding-top: 8px; border-top: 1px solid rgba(255,255,255,.1); } .fz-line b { font-size: 14px !important; } .fz-off { opacity: .55; }
+  #choice-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; } #choice-tools p { width: 100%; margin: 0; text-align: center; color: #ff8fa3; font-size: 15px; }
+  .ct-btn { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); background: rgba(14,16,46,.8); color: #fff; font: inherit; font-size: 14px; cursor: pointer; }
+  .ct-btn em { font-style: normal; font-weight: 700; min-width: 22px; padding: 2px 6px; border-radius: 99px; background: color-mix(in srgb, var(--c) 22%, transparent); color: var(--c); text-align: center; } .ct-btn:disabled { opacity: .4; cursor: default; } .ct-btn.on, .ct-btn:not(:disabled):hover { background: color-mix(in srgb, var(--c) 22%, #0e102e); }
+  #upgrade-choices.banning .choice-card { border-color: #ff8fa3; }
   .choice-card.locked { opacity: 0.4; cursor: not-allowed; }
 
   /* La boutique et le choix de niveau peuvent contenir plus de contenu que
@@ -520,7 +527,8 @@
   .co-pl { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-top: 8px; border-radius: 12px; border: 1px solid var(--sd-line); background: rgba(255,255,255,.04); } .co-pl i { width: 12px; height: 12px; border-radius: 50%; background: var(--c); } .co-pl b { flex: 1; overflow-wrap: anywhere; } .co-pl small { color: var(--sd-muted); } .co-pl.free { opacity: .45; } .co-pl.free i { background: none; border: 1px dashed #fff; }
   #coop .menu-btn:disabled { opacity: .45; cursor: default; transform: none; }
   #one-page { position: absolute; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; background: #0b0a1f; color: #ece9ff; text-align: center; } #one-page[hidden] { display: none; } #one-page > div { max-width: 480px; } #one-page h2 { margin: 0 0 12px; font-size: 26px; } #one-page p { margin: 0 0 20px; line-height: 1.55; color: #b9b3e0; } #one-page .menu-btn { margin: 0; }
-  #coop-wait { position: absolute; left: 50%; top: 76px; transform: translateX(-50%); z-index: 12; max-width: 84%; padding: 10px 18px; border-radius: 12px; background: rgba(10,10,36,.86); border: 1px solid var(--sd-line, #3a3180); color: #ffd48a; font: 600 15px Arial, sans-serif; text-align: center; pointer-events: none; display: none; } #coop-wait.on { display: block; }
+  #coop-wait { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); z-index: 12; width: max-content; max-width: 88%; box-sizing: border-box; padding: 20px 34px; border-radius: 18px; background: rgba(10,10,36,.93); border: 2px solid #ffd48a; box-shadow: 0 10px 50px rgba(0,0,0,.6); color: #fff; font: 700 clamp(22px, 3.6vw, 40px)/1.3 Arial, sans-serif; text-align: center; pointer-events: none; display: none; } #coop-wait.on { display: block; } #coop-wait div + div { margin-top: 8px; }
+  #coop-wait.soft { top: 76px; padding: 12px 22px; font-size: clamp(16px, 2vw, 22px); border-width: 1px; color: #ffd48a; }
   #challenge.sd-screen { padding: 0; justify-content: flex-start; }
   .ch-start, .ch-board { padding: 16px 18px; }
   .ch-start { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
@@ -641,6 +649,7 @@
   .sd-seg { display: inline-flex; border: 1px solid var(--sd-line); border-radius: 999px; overflow: hidden; background: rgba(255,255,255,.04); }
   .sd-seg button { padding: 8px 14px; border: 0; background: transparent; color: var(--sd-muted); font: inherit; font-size: 13px; cursor: pointer; transition: .2s; }
   .sd-seg button.on { background: linear-gradient(180deg, rgba(124,92,255,.6), rgba(124,92,255,.25)); color: #fff; box-shadow: inset 0 0 14px rgba(95,240,226,.2); }
+  .key-btn { min-width: 58px; height: 46px; padding: 0 12px; margin-right: 8px; border-radius: 10px; border: 1px solid var(--sd-line2); border-bottom-width: 3px; background: rgba(255,255,255,.07); color: #fff; font: 700 17px Arial, sans-serif; cursor: pointer; } .key-btn.on { background: rgba(255,212,138,.22); border-color: #ffd48a; }
   .sd-action { padding: 9px 20px; border-radius: 999px; border: 1px solid var(--sd-line2); background: rgba(95,240,226,.1); color: #dffffb; font: inherit; font-size: 13px; cursor: pointer; transition: .2s; }
   .sd-action:hover { box-shadow: 0 0 20px rgba(95,240,226,.35); }
 
@@ -713,6 +722,7 @@
 </div>
 <div id="coin-display"><i class="coin-ico"></i><span id="coin-count">0</span></div>
 <div id="egg-ui"></div>
+<div id="egg-tier"></div>
 <div id="test-hud"><button id="tp-open" type="button">🧪 Test (T)</button><span id="test-stats"></span></div>
 <div id="testpanel" class="overlay">
   <div class="tp-box">
@@ -870,6 +880,7 @@
         <button class="shop-tab-btn" id="shop-tab-global">Global</button>
         <button class="shop-tab-btn" id="shop-tab-manual">Sorts manuels</button>
         <button class="shop-tab-btn" id="shop-tab-fusion">Fusions</button>
+        <button class="shop-tab-btn" id="shop-tab-tools">Montée de niveau</button>
       </div>
     </header>
     <div id="shop-list" class="shp-root"></div>
@@ -1038,6 +1049,7 @@
 <div id="levelup" class="overlay">
   <h1 id="levelup-title">Niveau supérieur !</h1>
   <div id="upgrade-choices" style="display:flex; flex-wrap:wrap; justify-content:center;"></div>
+  <div id="choice-tools"></div>
 </div>
 
 <!-- FIN DE PARTIE -->
@@ -1089,7 +1101,7 @@ async function loadSave() {
   if (save.allMaps === undefined) save.allMaps = ALL_MAPS_DEFAULT;
   ensureSettings(); ensureStats(); applySettings();
   saveLoaded = true;
-  updateCoinDisplay();
+  updateCoinDisplay(); syncSpellKeys();
   refreshQuestPeriods();
 }
 // Une seule page du jeu a la fois dans un meme navigateur : sinon chaque page garde sa copie de la sauvegarde et l'or se cumule.
@@ -1358,7 +1370,7 @@ joystickZone.addEventListener('touchmove', e => { e.preventDefault(); const t = 
 for (const n of ['touchend', 'touchcancel']) joystickZone.addEventListener(n, e => { e.preventDefault(); if (joyTouch(e)) endJoystick(); }, { passive: false });
 
 // =========================================================
-// SORTS MANUELS : 3 sorts lances par le joueur (touches & e " ou boutons tactiles). Pour ajouter un sort : MANUAL et castManual
+// SORTS MANUELS : 3 sorts lances par le joueur (touches & e " par defaut, modifiables dans les parametres, ou boutons tactiles). Pour ajouter un sort : MANUAL et castManual
 // =========================================================
 const MANUAL = [
   { id: 'dash', name: 'Bond lunaire', color: '#7fe3ff', cd: 5, desc: 'Le personnage file droit devant sans prendre de dégâts.', icon: '<path d="M4 16h9M2 11h8M6 21h6"/><path d="M14 6l8 8-8 8"/>' },
@@ -1515,7 +1527,7 @@ function drawManual(camX, camY) {
 }
 // ----- Interface : la meme liste de boutons, disposee par le CSS selon PC ou mobile
 const msBox = document.getElementById('mspells');
-const manualKeys = [...MANUAL_KEYS], msSeen = [null, null, null], manualIcon = m => `<svg viewBox="0 0 28 28">${m.icon}</svg>`;
+const layoutKeys = [...MANUAL_KEYS], manualKeys = [...MANUAL_KEYS], msSeen = [null, null, null], manualIcon = m => `<svg viewBox="0 0 28 28">${m.icon}</svg>`;
 msBox.innerHTML = '<button type="button" class="ms"><span class="ico"></span><span class="veil"></span><span class="n"></span><em></em><kbd></kbd><span class="tip"></span></button>'.repeat(3);
 const msBtns = [...msBox.children];
 msBtns.forEach((b, k) => { b.tabIndex = -1; b.addEventListener('pointerdown', e => { e.preventDefault(); if (e.button > 0) return; castManual(k); }); b.addEventListener('contextmenu', e => e.preventDefault()); });
@@ -1524,7 +1536,19 @@ function buildManualHud() {
   manualSlots().forEach((id, k) => { const m = manualDef(id), b = msBtns[k]; b.style.setProperty('--c', m.color); b.setAttribute('aria-label', m.name); b.querySelector('.ico').innerHTML = manualIcon(m); b.querySelector('kbd').textContent = manualKeys[k]; b.querySelector('.tip').innerHTML = `<b>${m.name}</b>${m.desc}<br><small>Recharge : ${m.cd} s</small>`; msSeen[k] = null; });
 }
 buildManualHud();
-if (navigator.keyboard && navigator.keyboard.getLayoutMap) navigator.keyboard.getLayoutMap().then(l => { for (let k = 0; k < 3; k++) manualKeys[k] = l.get('Digit' + (k + 1)) || manualKeys[k]; buildManualHud(); }).catch(() => {});   // affiche la vraie touche du clavier (& e " en AZERTY, 1 2 3 en QWERTY)
+// Touches choisies dans les parametres : save.settings.spellKeys[k] = { c: touche physique, l: nom affiche }, ou null pour la touche d'origine
+const spellKey = k => (save.settings && save.settings.spellKeys || [])[k] || null;
+const KEY_NAMES = { ' ': 'Espace', Shift: 'Maj', Control: 'Ctrl', Alt: 'Alt', Tab: 'Tab', Enter: 'Entrée', Backspace: 'Retour', Delete: 'Suppr', CapsLock: 'Verr maj' };
+const KEY_TAKEN = ['Escape', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Meta', 'ContextMenu', 'F5', 'F11', 'F12'], KEY_MOVE = ['z', 'q', 's', 'd', 'w', 'a', 'e'];   // deplacement et oeuf
+function syncSpellKeys() { for (let k = 0; k < 3; k++) manualKeys[k] = spellKey(k) ? spellKey(k).l : layoutKeys[k]; buildManualHud(); }
+// Enregistre une touche ; renvoie un message si elle est refusee. Deja prise par un autre emplacement : les deux s'echangent
+function setSpellKey(k, e) {
+  if (KEY_TAKEN.includes(e.key) || KEY_MOVE.includes(e.key.toLowerCase())) return 'Cette touche sert déjà au jeu';
+  const now = [0, 1, 2].map(i => spellKey(i) || { c: 'Digit' + (i + 1), l: layoutKeys[i] }), was = now.findIndex(x => x.c === e.code);
+  const fresh = { c: e.code, l: KEY_NAMES[e.key] || (e.key.length === 1 ? e.key.toUpperCase() : e.key) }; if (was >= 0) now[was] = now[k]; now[k] = fresh;
+  save.settings.spellKeys = now.map((x, i) => x.c === 'Digit' + (i + 1) ? null : x); syncSpellKeys(); return '';
+}
+if (navigator.keyboard && navigator.keyboard.getLayoutMap) navigator.keyboard.getLayoutMap().then(l => { for (let k = 0; k < 3; k++) layoutKeys[k] = l.get('Digit' + (k + 1)) || layoutKeys[k]; syncSpellKeys(); }).catch(() => {});   // affiche la vraie touche du clavier (& e " en AZERTY, 1 2 3 en QWERTY)
 function syncManualHud() {
   const slots = manualSlots();
   msBtns.forEach((b, k) => {
@@ -1557,8 +1581,8 @@ function renderManualPicker(info) {
   });
 }
 window.addEventListener('keydown', e => {
-  if (e.repeat || e.ctrlKey || e.altKey || e.metaKey || !gameRunning) return;
-  let k = ['Digit1', 'Digit2', 'Digit3'].indexOf(e.code); if (k < 0) k = MANUAL_KEYS.indexOf(e.key); if (k < 0) return;
+  if (e.repeat || e.metaKey || !gameRunning) return;
+  let k = [0, 1, 2].findIndex(i => e.code && e.code === (spellKey(i) ? spellKey(i).c : 'Digit' + (i + 1))); if (k < 0) { k = MANUAL_KEYS.indexOf(e.key); if (k >= 0 && spellKey(k)) k = -1; } if (k < 0) return;
   e.preventDefault(); castManual(k);
 });
 
@@ -1705,7 +1729,9 @@ function spawnBoss(waveIndex) {
 // CAISSES EN BOIS : cibles immobiles et inoffensives, placees dans la liste "enemies" pour que toutes les armes puissent les viser.
 // Chaque coup recu compte pour 1, quels que soient ses degats ; apres CRATE_HITS coups, elles lachent un butin (ou rien).
 // =========================================================
-const CRATE_FIRST_SECONDS = 20, CRATE_MIN_SECONDS = 25, CRATE_MAX_SECONDS = 40, CRATE_MAX_ON_MAP = 5, CRATE_HITS = 4;
+// Elles sont posees sur la carte des le debut de la partie, une par case de CRATE_CELL px, et n'en bougent plus. Seules celles proches d'un
+// joueur sont dans la liste "enemies" (les autres dorment dans crateCells) : elles ne comptent pas comme des monstres.
+const CRATE_CELL = 1400, CRATE_HITS = 4, CRATE_START = 7;   // CRATE_START : cases preparees autour du depart (la carte est infinie, la suite se pose bien avant d'arriver a l'ecran)
 // Chances en % (total 100). Si toutes les armes sont au niveau max, la part "weapon" revient a l'or.
 const LOOT = {
   nothing: { chance: 20 },
@@ -1718,8 +1744,8 @@ const LOOT = {
   power:   { chance: 3, color: '#ff6b6b', label: 'Dégâts augmentés' }
 };
 const GOLD_MIN = 10, GOLD_MAX = 300;                    // les petits montants sont plus frequents que les gros
-const BUFFS = { shield: { sec: 5 }, speed: { sec: 10, mul: 1.4 }, cast: { sec: 10, mul: 1.5 }, power: { sec: 10, mul: 1.5 } };
-let pickups = [], chips = [], crateTimer = CRATE_FIRST_SECONDS * 60;
+const BUFFS = { shield: { sec: 5 }, speed: { sec: 30, mul: 1.4 }, cast: { sec: 30, mul: 1.5 }, power: { sec: 30, mul: 1.5 } };
+let pickups = [], chips = [], crateTimer = 0, crateCells = new Map();   // crateCells : 'x,y' -> caisse (opened : deja ouverte)
 let buffs = { shield: 0, speed: 0, cast: 0, power: 0 };   // images restantes
 const buffMul = k => buffs[k] > 0 ? BUFFS[k].mul : 1;
 const weaponsToLevel = () => player.weapons.filter(w => w.level < MAX_WEAPON_LEVEL);
@@ -1729,19 +1755,34 @@ function rollLoot() {
   for (const k in LOOT) { if (r < LOOT[k].chance) return k === 'weapon' && !weaponsToLevel().length ? 'gold' : k; r -= LOOT[k].chance; }
   return 'gold';
 }
-function spawnCrate() {
-  const P = coop ? coop.anchor() : player, ahead = P === player && Math.hypot(P.vx || 0, P.vy || 0) > 0.5;   // en marche : devant lui, au bord de l'ecran, pour qu'il la croise
-  const a = ahead ? Math.atan2(P.vy, P.vx) + (Math.random() - 0.5) * 1.1 : Math.random() * Math.PI * 2, edge = Math.min(canvas.width / 2 / Math.max(0.01, Math.abs(Math.cos(a))), canvas.height / 2 / Math.max(0.01, Math.abs(Math.sin(a)))), d = edge * (ahead ? 0.85 + Math.random() * 0.3 : 0.55 + Math.random() * 0.4);   // edge : distance du bord de l'ecran dans cette direction
-  const c = { x: P.x + Math.cos(a) * d, y: P.y + Math.sin(a) * d };
-  World.pushOut(c, 14, 26);                              // jamais coincee dans un tronc
-  addCrate(c.x, c.y);
+function crateIn(i, j) {   // la caisse de cette case, posee au premier appel
+  const key = i + ',' + j; let c = crateCells.get(key); if (c) return c;
+  let x = (i + 0.1 + Math.random() * 0.8) * CRATE_CELL, y = (j + 0.1 + Math.random() * 0.8) * CRATE_CELL; const d = Math.hypot(x, y) || 1; if (d < 300) { x += x / d * 300; y += y / d * 300; }   // jamais sur le point de depart
+  crateCells.set(key, c = newCrate(x, y)); return c;
 }
-function addCrate(x, y) {
-  enemies.push({ id: enemyIdCounter++, type: 'crate', shape: 'crate', isCrate: true, x, y, size: 36, speed: 0, hp: CRATE_HITS, maxHp: CRATE_HITS, damage: 0, color: '#c8763a', xp: 0, splitLevel: 0, angle: 0, isBoss: false, waveIndex: -1, slowTimer: 0, pullResist: 1, slowResist: 1, shake: 0, urn: currentLevelIndex === 3 ? Math.floor(Math.random() * 10) : -1 });
+function layCrates() { crateCells = new Map(); for (let i = -CRATE_START; i < CRATE_START; i++) for (let j = -CRATE_START; j < CRATE_START; j++) crateIn(i, j); }
+function wakeCrates() {
+  const eyes = [[player, Math.max(canvas.width, canvas.height)], ...(coop ? coop.mates.map(m => [m, m.view || 1200]) : [])], here = new Set(enemies.filter(e => e.isCrate));
+  if (eggState.active) eyes.push([eggState, Math.max(canvas.width, canvas.height)]);
+  for (const [P, view] of eyes) {
+    const R = view / 2 + 250;
+    for (let i = Math.floor((P.x - R) / CRATE_CELL); i <= Math.floor((P.x + R) / CRATE_CELL); i++) for (let j = Math.floor((P.y - R) / CRATE_CELL); j <= Math.floor((P.y + R) / CRATE_CELL); j++) {
+      const c = crateIn(i, j); if (c.opened || here.has(c) || Math.abs(c.x - P.x) > R || Math.abs(c.y - P.y) > R) continue;
+      if (!c.set) { World.pushOut(c, 14, 26); c.set = true; }   // jamais coincee dans un tronc
+      here.add(c); enemies.push(c);
+    }
+  }
+  enemies = enemies.filter(e => !e.isCrate || eyes.some(([P, view]) => Math.abs(e.x - P.x) < view / 2 + 500 && Math.abs(e.y - P.y) < view / 2 + 500));   // laissee derriere : elle se rendort, a sa place
 }
+const monsterCount = () => { let n = 0; for (const e of enemies) if (!e.isCrate) n++; return n; };
+function newCrate(x, y) {
+  return { id: enemyIdCounter++, type: 'crate', shape: 'crate', isCrate: true, x, y, size: 36, speed: 0, hp: CRATE_HITS, maxHp: CRATE_HITS, damage: 0, color: '#c8763a', xp: 0, splitLevel: 0, angle: 0, isBoss: false, waveIndex: -1, slowTimer: 0, pullResist: 1, slowResist: 1, shake: 0, urn: currentLevelIndex === 3 ? Math.floor(Math.random() * 10) : -1 };
+}
+function addCrate(x, y) { enemies.push(newCrate(x, y)); }   // mode test
 function woodChips(c, n) { for (let k = 0; k < n; k++) { const a = k / n * 6.2832 + Math.random(); chips.push({ x: c.x, y: c.y, vx: Math.cos(a) * (1.2 + Math.random() * 1.6), vy: Math.sin(a) * 1.4 - 1.6, a, t: 0 }); } }
 function dropLoot(kind, x, y) { pickups.push({ kind, x, y, t: 0 }); }
 function openCrate(c) {
+  c.opened = true;
   woodChips(c, 9);
   Sound.sfx('click');
   const kind = rollLoot();
@@ -1762,11 +1803,7 @@ function takeLoot(kind) {
 }
 function updateCrates() {
   for (const k in buffs) if (buffs[k] > 0) buffs[k]--;
-  if (!(coop && !coop.host) && !eggState.active && --crateTimer <= 0) {
-    crateTimer = (CRATE_MIN_SECONDS + Math.random() * (CRATE_MAX_SECONDS - CRATE_MIN_SECONDS)) * 60;
-    enemies = enemies.filter(e => { if (!e.isCrate) return true; const P = coop ? coop.nearest(e.x, e.y) : player; return Math.hypot(e.x - P.x, e.y - P.y) < 1400; });   // caisses laissees loin derriere : elles liberent leur place
-    if (enemies.filter(e => e.isCrate).length < CRATE_MAX_ON_MAP) spawnCrate();
-  }
+  if (!(coop && !coop.host) && --crateTimer <= 0) { crateTimer = 15; wakeCrates(); }
   for (let i = player.down ? -1 : pickups.length - 1; i >= 0; i--) {
     const p = pickups[i]; p.t++;
     if (p.t < 40) continue;                              // le temps de voir ce qui sort de la caisse
@@ -1819,12 +1856,12 @@ let eggState = newEgg();
 let eggEventUsed = false; // l'evenement ne peut avoir lieu qu'une fois par partie
 
 function spawnEgg() {
-  const angle = Math.random() * Math.PI * 2;
+  const angle = Math.random() * Math.PI * 2, P = coop ? coop.anchor() : player;
   const dist = 150;
   eggState.spawned = true;
   eggState.active = false;
-  eggState.x = player.x + Math.cos(angle) * dist;
-  eggState.y = player.y + Math.sin(angle) * dist;
+  eggState.x = P.x + Math.cos(angle) * dist;
+  eggState.y = P.y + Math.sin(angle) * dist;
   eggState.maxHp = Math.floor(150 * currentDifficulty());
   eggState.hp = eggState.maxHp;
   eggState.reward = 0;
@@ -1834,9 +1871,9 @@ function spawnEgg() {
 function spawnEggHunter() {
   const diff = currentDifficulty();
   const angle = Math.random() * Math.PI * 2;
-  const dist = Math.max(canvas.width, canvas.height) / 1.6 + 60;
+  const dist = viewMax() / 1.6 + 60;
   // A chaque palier de l'evenement (toutes les 60 s) : +40 % de PV, +30 % de degats et +8 % de vitesse pour les epees suivantes
-  const hp = Math.floor(18 * diff * Math.pow(1.4, eggState.tier)), dmgMul = Math.pow(1.3, eggState.tier), spdMul = Math.pow(1.08, eggState.tier);
+  const hp = Math.floor(18 * diff * Math.pow(1.4, eggState.tier) * (coop ? coop.hpK : 1)), dmgMul = Math.pow(1.3, eggState.tier), spdMul = Math.pow(1.08, eggState.tier);
   enemies.push({
     id: enemyIdCounter++, type: 'eggHunter', shape: 'triangle',
     x: eggState.x + Math.cos(angle) * dist, y: eggState.y + Math.sin(angle) * dist,
@@ -1855,11 +1892,10 @@ function updateEggUI() {
   if (eggState.active) {
     ui.style.display = 'block';
     const nextTier = 60 - Math.floor((eggState.time % 3600) / 60);
-    ui.innerHTML = dist <= EGG_ACTIVATE_RANGE
-      ? `🥚 Protège l'œuf ! <span class="egg-reward">+${goldOf(eggState.reward)} 🪙</span> — palier ${eggState.tier + 1} dans ${nextTier}s (+${goldOf(200 * (eggState.tier + 1))}) — ${isMobile() ? 'touche le bouton' : 'E'} pour récupérer`
-      : `🥚 Protège l'œuf ! <span class="egg-reward">+${goldOf(eggState.reward)} 🪙</span> — palier ${eggState.tier + 1} dans ${nextTier}s (+${goldOf(200 * (eggState.tier + 1))}) — reviens près de lui pour récupérer`;
+    const html = `🥚 Protège l'œuf ! <span class="egg-reward">+${goldOf(eggState.reward)} 🪙</span><small>Palier ${eggState.tier + 1} dans ${nextTier} s : +${goldOf(200 * (eggState.tier + 1))} 🪙</small><small>${dist <= EGG_ACTIVATE_RANGE ? (isMobile() ? 'Touche le bouton' : 'Appuie sur E') + ' pour récupérer' : 'Reviens près de lui pour récupérer'}</small>`;
+    if (ui.dataset.h !== html) { ui.dataset.h = html; ui.innerHTML = html; }
   } else {
-    if (dist <= EGG_ACTIVATE_RANGE) { ui.style.display = 'block'; ui.innerHTML = `${isMobile() ? 'Touche le bouton' : 'Appuie sur E'} pour activer l'événement de l'œuf`; }
+    if (dist <= EGG_ACTIVATE_RANGE) { ui.style.display = 'block'; ui.dataset.h = ''; ui.innerHTML = `${isMobile() ? 'Touche le bouton' : 'Appuie sur E'} pour activer l'événement de l'œuf`; }
     else { ui.style.display = 'none'; }
   }
 }
@@ -1867,20 +1903,23 @@ function updateEggUI() {
 // Touche E : activer l'evenement OU recuperer la recompense, dans les deux cas
 // seulement si le joueur se trouve a proximite immediate de l'oeuf
 window.addEventListener('keydown', e => { if (e.key.toLowerCase() === 'e') eggAction(); });
-function eggInReach() { return eggState.spawned && Math.hypot(eggState.x - player.x, eggState.y - player.y) <= EGG_ACTIVATE_RANGE; }
+function eggInReach() { return eggState.spawned && !player.down && Math.hypot(eggState.x - player.x, eggState.y - player.y) <= EGG_ACTIVATE_RANGE; }
 function eggAction() {
   if (!gameRunning || !eggInReach()) return;
-  if (eggState.active) {
-    addRunCoins(Math.floor(eggState.reward));
-    runQuest.eggs++;
-    floatingTexts.push({ x: player.x, y: player.y - 30, text: '+' + goldOf(eggState.reward) + ' 🪙', life: 60 });
-    eggState.active = false; eggState.spawned = false; eggEventUsed = true;
-    for (let i = enemies.length - 1; i >= 0; i--) if (enemies[i].targetsEgg) enemies.splice(i, 1);
-    updateEggUI();
-  } else {
-    eggState.active = true; eggState.reward = 0; eggState.time = 0; eggState.tier = 0; updateEggUI();
-  }
+  if (coop && !coop.host) coop.egg(); else eggToggle();   // en multijoueur, c'est l'hote qui decide
 }
+function eggToggle() {
+  if (eggState.active) { const gold = Math.floor(eggState.reward); if (coop) coop.eggOver(gold); eggDone(gold); }
+  else { eggState.active = true; eggState.reward = 0; eggState.time = 0; eggState.tier = 0; updateEggUI(); }
+}
+function eggDone(gold) {   // gold : la recompense (chaque joueur la recoit en entier), ou -1 si l'oeuf est perdu
+  if (gold < 0) floatingTexts.push({ x: eggState.x, y: eggState.y, text: 'Œuf perdu !', life: 60 });
+  else { addRunCoins(gold); runQuest.eggs++; floatingTexts.push({ x: player.x, y: player.y - 30, text: '+' + goldOf(gold) + ' 🪙', life: 60 }); }
+  eggState.active = false; eggState.spawned = false; eggState.reward = 0; eggEventUsed = true; document.getElementById('egg-ui').dataset.h = '';
+  for (let i = enemies.length - 1; i >= 0; i--) if (enemies[i].type === 'eggHunter') enemies.splice(i, 1);
+  updateEggUI();
+}
+function eggTierText(bonus) { const d = document.getElementById('egg-tier'); d.innerHTML = `Palier ${eggState.tier} : +${goldOf(bonus)} 🪙<small>⚔ Les épées se renforcent !</small>`; d.classList.remove('on'); void d.offsetWidth; d.classList.add('on'); }
 // Statistiques de la partie en cours, pour le résumé de fin de partie
 // src : la meme chose, detaillee par source ('orbit', 'orbit*' une fois evolue, 'fuse:burst' pour une fusion, 'pack' et 'regen' pour les soins hors sorts)
 let runStats = { damage: {}, healing: {}, healthPackHealing: 0, src: {} };
@@ -1937,6 +1976,20 @@ function healthPackChance() {
 }
 // Trop de chiffres a la fois : illisible et lent. Au-dela du plafond, les degats sont infliges mais pas affiches.
 function maxDamageTexts() { return perfLite ? 30 : isMobile() ? 60 : 400; }
+// Les boss tiennent 20 a 30 s sous le feu, meme face aux fusions : les coups s'accumulent dans une reserve qui s'ecoule a vitesse limitee.
+// Rien n'est retire aux gros coups espaces ; seul le surplus d'un equipement trop puissant est perdu. Au bout de 22 s de combat le boss
+// s'epuise : il subit de plus en plus de degats, pour qu'un petit equipement n'y passe pas des minutes.
+const BOSS_FAST = 20, BOSS_SLOW = 27, BOSS_STORE = 0.25, BOSS_TIRED = 22;   // secondes au minimum, sous un feu moyen, reserve (part de sa vie), debut de l'epuisement
+function bossHit(e, dmg, weaponId) {   // renvoie les degats acceptes
+  const A = e.armor || (e.armor = { due: 0, t: 0, id: null }); A.id = weaponId;
+  const got = Math.min(dmg * (1 + Math.max(0, A.t / 60 - BOSS_TIRED) / 5), Math.max(0, BOSS_STORE * e.maxHp - A.due)); A.due += got; return got;
+}
+function bossDrain(idx) {              // chaque image ; vrai si le boss meurt
+  const e = enemies[idx], A = e.armor; if (!A) return false; A.t++; if (A.due <= 0) return false;
+  const T = BOSS_SLOW - (BOSS_SLOW - BOSS_FAST) * Math.min(1, A.due / (BOSS_STORE * 0.6 * e.maxHp)), n = Math.min(A.due, e.maxHp / (T * 60)); A.due -= n; e.hp -= n;
+  if (e.hp > 0) return false;
+  runQuest.kills++; tally('kills', e.type); if (A.id) credit(sourceKey(A.id), 'kills', 1); killEnemy(idx); return true;
+}
 function damageEnemy(idx, dmg, hitX, hitY, weaponId) {
   const e = enemies[idx];
   if (!e || ghosting) return false;
@@ -1951,6 +2004,11 @@ function damageEnemy(idx, dmg, hitX, hitY, weaponId) {
   if (!sharingDamage) dmg *= spellPower(weaponId, e.isBoss);
   if (e.lift) dmg *= 1.3;                                               // suspendu en l'air : sans defense
   if (e.link && !e.link.web && !sharingDamage) dmg = shareDamage(e, dmg, weaponId);   // ennemi relie par la Synapse evoluee : il n'en prend que sa part
+  if (e.isBoss) {
+    if (coop && !coop.host) { coop.hit(e, dmg); trackDamage(weaponId, Math.min(dmg, e.maxHp * 0.002)); } else trackDamage(weaponId, bossHit(e, dmg, weaponId));   // invite : l'hote tient les comptes et renvoie la vie du boss
+    if (save.settings.damageNumbers && floatingTexts.length < maxDamageTexts()) floatingTexts.push({ x: hitX ?? e.x, y: hitY ?? e.y, text: '-' + Math.round(dmg), life: 30 });
+    return false;
+  }
   e.hp -= dmg;
   trackDamage(weaponId, dmg);
   if (save.settings.damageNumbers && floatingTexts.length < maxDamageTexts()) floatingTexts.push({ x: hitX ?? e.x, y: hitY ?? e.y, text: '-' + Math.round(dmg), life: 30 });
@@ -2179,7 +2237,7 @@ function createWeaponInstance(id) {
 }
 function levelUpWeapon(w) { if (w.level >= MAX_WEAPON_LEVEL) return; w.level++; Object.assign(w, computeWeaponStats(w.id, w.level)); }
 // ---------- Deblocages achetes en boutique : l'evolution de chaque sort, puis le nombre de fusions possibles par partie ----------
-const EVO_PRICE = 10000, FUSION_PRICES = [20000, 100000];
+const EVO_PRICE = 4000, FUSION_PRICES = [20000, 100000];
 const evoUnlocked = id => testMode || !!save.unlocks.evo[id];
 const fusionsDone = () => fusedOut.length / 2;                                  // fusions deja faites dans la partie
 const fusionLocked = () => !testMode && fusionsDone() >= save.unlocks.fusions;  // le mode test n'a pas de limite
@@ -3647,7 +3705,7 @@ function update() {
   const goal = coop ? Math.min(450, Math.round(crowdGoal() * coop.crowdK)) : crowdGoal();
   crowdCap = testMode ? goal : Math.min(goal, crowdCap + 1 / 60);
   if (host) spawnTimer++;
-  if (spawnTimer >= currentSpawnInterval() / spawnMultiplier() / (coop ? coop.rate : 1)) { if (enemies.length < crowdCap) spawnEnemy(); spawnTimer = 0; }
+  if (spawnTimer >= currentSpawnInterval() / spawnMultiplier() / (coop ? coop.rate : 1)) { if (monsterCount() < crowdCap) spawnEnemy(); spawnTimer = 0; }
 
   const elapsedSeconds = Math.floor(gameTime / 60);
   if (host && elapsedSeconds >= bossTime(bossWaveNext)) {
@@ -3655,16 +3713,16 @@ function update() {
     bossWaveNext++;
   }
 
-  if (!eggState.spawned && !eggEventUsed && elapsedSeconds >= EGG_APPEAR_SECONDS) spawnEgg();
+  if (host && !eggState.spawned && !eggEventUsed && elapsedSeconds >= EGG_APPEAR_SECONDS) spawnEgg();
 
-  if (eggState.active) {
+  if (host && eggState.active) {   // invite : l'hote envoie l'etat de l'oeuf
     eggState.reward += 3 / 60; // +3 pieces par seconde de survie
     eggState.time++;
     if (eggState.time % 3600 === 0) {   // palier toutes les 60 s : +200 pieces au 1er, +400 au 2e, +600 au 3e...
       eggState.tier++; const bonus = 200 * eggState.tier; eggState.reward += bonus;
-      floatingTexts.push({ x: eggState.x, y: eggState.y - 50, text: 'Palier ' + eggState.tier + ' : +' + goldOf(bonus) + ' 🪙 (les épées se renforcent)', life: 150 });
+      eggTierText(bonus);
     }
-    eggState.hunterSpawnTimer++;
+    eggState.hunterSpawnTimer += coop ? coop.rate : 1;
     if (eggState.hunterSpawnTimer >= EGG_HUNTER_SPAWN_INTERVAL) { spawnEggHunter(); eggState.hunterSpawnTimer = 0; }
   }
 
@@ -3672,6 +3730,7 @@ function update() {
   else for (let i = enemies.length - 1; i >= 0; i--) {
     const e = enemies[i];
     if (e.isCrate) { if (e.shake > 0) e.shake--; continue; }
+    if (e.isBoss && bossDrain(i)) continue;
 
     // Brulure (posee par la Trainee ardente evoluee) : degats sur la duree
     if (e.burn && e.burn.ticksLeft > 0) {
@@ -3702,9 +3761,8 @@ function update() {
       if (eggDist < e.size && !(e.frozenTimer > 0 || e.stunTimer > 0)) {
         eggState.hp -= e.damage / 60;
         if (eggState.hp <= 0) {
-          eggState.active = false; eggState.spawned = false; eggState.reward = 0; eggEventUsed = true; // tout est perdu
-          floatingTexts.push({ x: eggState.x, y: eggState.y, text: 'Œuf perdu !', life: 60 });
-          for (let k = enemies.length - 1; k >= 0; k--) if (enemies[k].targetsEgg) enemies.splice(k, 1);
+          if (coop) coop.eggOver(-1);
+          eggDone(-1); break;   // tout est perdu
         }
       }
       continue;
@@ -4063,6 +4121,25 @@ function drawPickup(p, camX, camY) {
   drawShadow(x, y + 15, 11, 4); drawItemImg(p.kind, x, y - hop + bob, 30);
 }
 // L'oeuf : au second plan, vu par transparence derriere un arbre ou un champignon (comme le joueur et les monstres)
+// Fleches clignotantes au bord de l'ecran : vers l'oeuf et vers chaque boss quand ils n'y sont plus
+function drawAlerts(camX, camY) {
+  if (eggState.spawned && !eggState.active) edgeArrow(eggState.x - camX, eggState.y - camY, 24, '#ffd23e', 'egg');
+  for (const e of enemies) if (e.isBoss) edgeArrow(e.x - camX, e.y - camY, e.size * 0.45, '#ff4d5e', 'boss');
+}
+function edgeArrow(x, y, r, color, kind) {
+  const W = canvas.width, H = canvas.height; if (x > -r && x < W + r && y > -r && y < H + r) return;
+  const mx = 46, top = 74, bot = 46, cx = W / 2, cy = (top + H - bot) / 2, dx = x - cx, dy = y - cy, k = Math.min((W / 2 - mx) / Math.abs(dx || 1e-6), (H - bot - top) / 2 / Math.abs(dy || 1e-6));   // au-dessus : la place du chronometre
+  const X = cx + dx * k, Y = cy + dy * k, a = Math.atan2(y - Y, x - X), on = 0.5 + 0.5 * Math.sin(gameTime * 0.16);   // un peu plus d'un clignotement par seconde
+  ctx.save(); ctx.translate(X, Y); ctx.globalAlpha = 0.3 + 0.7 * on;
+  ctx.fillStyle = 'rgba(6,5,20,.82)'; ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 21, 0, 6.2832); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = color;
+  if (kind === 'egg') { ctx.beginPath(); ctx.ellipse(0, 1, 8, 11, 0, 0, 6.2832); ctx.fill(); }
+  else {   // tete de mort
+    ctx.beginPath(); ctx.arc(0, -2, 10, 0, 6.2832); ctx.fill(); ctx.fillRect(-6, 5, 12, 6); ctx.fillStyle = '#0a0818'; ctx.beginPath(); ctx.arc(-4, -2, 2.8, 0, 6.2832); ctx.arc(4, -2, 2.8, 0, 6.2832); ctx.fill(); ctx.fillRect(-2.5, 7, 1.6, 4); ctx.fillRect(1, 7, 1.6, 4);
+  }
+  ctx.rotate(a); ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(42, 0); ctx.lineTo(26, -11); ctx.lineTo(26, 11); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
 function drawEgg(camX, camY) {
   const ex = eggState.x - camX, ey = eggState.y - camY;
   if (eggImg.complete && eggImg.naturalWidth > 0) { ctx.drawImage(eggImg, ex - EGG_SKIN.cx, ey - EGG_SKIN.cy, EGG_SKIN.w, EGG_SKIN.h); return; }   // le centre de l'oeuf reste a sa position
@@ -4489,6 +4566,7 @@ function draw() {
   });
   drawHealthBars(camX, camY); // barres de vie au premier plan
   if (coop) coop.drawNames(camX, camY);
+  drawAlerts(camX, camY);
   const fpx = Math.round(12 / Math.max(0.6, camScale));   // lisible meme quand la camera est reculee
   for (const t of floatingTexts) {
     const x = t.x - camX, y = t.y - camY;
@@ -4606,44 +4684,44 @@ document.getElementById('btn-pause-to-menu').onclick = () => {
 const QUEST_COUNT = { daily: 6, weekly: 8, monthly: 10 };
 const QUEST_DEFS = {
   daily: [
-    { id: 'd_login', label: "Connecte-toi aujourd'hui", type: 'login', target: 1, reward: 10 },
-    { id: 'd_kills', label: 'Tuer 300 monstres', type: 'sum', stat: 'kills', target: 300, reward: 15 },
-    { id: 'd_played', label: 'Jouer 3 parties', type: 'sum', stat: 'played', target: 3, reward: 15 },
-    { id: 'd_time', label: 'Survivre 8 minutes en une partie', type: 'max', stat: 'time', target: 480, reward: 20, isTime: true },
-    { id: 'd_damage', label: 'Infliger 5 000 dégâts', type: 'sum', stat: 'damage', target: 5000, reward: 20 },
-    { id: 'd_level', label: 'Atteindre le niveau 10 en une partie', type: 'max', stat: 'level', target: 10, reward: 20 },
-    { id: 'd_wood', label: 'Détruire 4 caisses ou amphores', type: 'sum', stat: 'wood', target: 4, reward: 15 },
-    { id: 'd_casts', label: 'Lancer 300 sorts', type: 'sum', stat: 'casts', target: 300, reward: 15 },
-    { id: 'd_boss', label: 'Vaincre 1 boss', type: 'sum', stat: 'bosses', target: 1, reward: 20 },
-    { id: 'd_all', label: 'Accomplir toutes les quêtes du jour', type: 'all', reward: 50 }
+    { id: 'd_login', label: "Connecte-toi aujourd'hui", type: 'login', target: 1, reward: 100 },
+    { id: 'd_kills', label: 'Tuer 300 monstres', type: 'sum', stat: 'kills', target: 300, reward: 150 },
+    { id: 'd_played', label: 'Jouer 3 parties', type: 'sum', stat: 'played', target: 3, reward: 150 },
+    { id: 'd_time', label: 'Survivre 8 minutes en une partie', type: 'max', stat: 'time', target: 480, reward: 200, isTime: true },
+    { id: 'd_damage', label: 'Infliger 5 000 dégâts', type: 'sum', stat: 'damage', target: 5000, reward: 200 },
+    { id: 'd_level', label: 'Atteindre le niveau 10 en une partie', type: 'max', stat: 'level', target: 10, reward: 200 },
+    { id: 'd_wood', label: 'Détruire 4 caisses ou amphores', type: 'sum', stat: 'wood', target: 4, reward: 150 },
+    { id: 'd_casts', label: 'Lancer 300 sorts', type: 'sum', stat: 'casts', target: 300, reward: 150 },
+    { id: 'd_boss', label: 'Vaincre 1 boss', type: 'sum', stat: 'bosses', target: 1, reward: 200 },
+    { id: 'd_all', label: 'Accomplir toutes les quêtes du jour', type: 'all', reward: 500 }
   ],
   weekly: [
-    { id: 'w_login', label: 'Connecte-toi 4 jours cette semaine', type: 'login', target: 4, reward: 60 },
-    { id: 'w_kills', label: 'Tuer 3 000 monstres', type: 'sum', stat: 'kills', target: 3000, reward: 80 },
-    { id: 'w_bosses', label: 'Vaincre 5 boss', type: 'sum', stat: 'bosses', target: 5, reward: 80 },
-    { id: 'w_played', label: 'Jouer 15 parties', type: 'sum', stat: 'played', target: 15, reward: 70 },
-    { id: 'w_time', label: 'Survivre 20 minutes en une partie', type: 'max', stat: 'time', target: 1200, reward: 100, isTime: true },
-    { id: 'w_gold', label: 'Gagner 300 pièces', type: 'sum', stat: 'gold', target: 300, reward: 80 },
-    { id: 'w_evo', label: 'Faire évoluer 2 armes', type: 'sum', stat: 'evolutions', target: 2, reward: 100 },
-    { id: 'w_egg', label: "Récupérer l'œuf avec succès 2 fois", type: 'sum', stat: 'eggs', target: 2, reward: 90 },
-    { id: 'w_wood', label: 'Détruire 25 caisses ou amphores', type: 'sum', stat: 'wood', target: 25, reward: 80 },
-    { id: 'w_casts', label: 'Lancer 3 000 sorts', type: 'sum', stat: 'casts', target: 3000, reward: 80 },
-    { id: 'w_all', label: 'Accomplir toutes les quêtes de la semaine', type: 'all', reward: 250 }
+    { id: 'w_login', label: 'Connecte-toi 4 jours cette semaine', type: 'login', target: 4, reward: 600 },
+    { id: 'w_kills', label: 'Tuer 3 000 monstres', type: 'sum', stat: 'kills', target: 3000, reward: 800 },
+    { id: 'w_bosses', label: 'Vaincre 5 boss', type: 'sum', stat: 'bosses', target: 5, reward: 800 },
+    { id: 'w_played', label: 'Jouer 15 parties', type: 'sum', stat: 'played', target: 15, reward: 700 },
+    { id: 'w_time', label: 'Survivre 20 minutes en une partie', type: 'max', stat: 'time', target: 1200, reward: 1000, isTime: true },
+    { id: 'w_gold', label: 'Gagner 300 pièces', type: 'sum', stat: 'gold', target: 300, reward: 800 },
+    { id: 'w_evo', label: 'Faire évoluer 2 armes', type: 'sum', stat: 'evolutions', target: 2, reward: 1000 },
+    { id: 'w_egg', label: "Récupérer l'œuf avec succès 2 fois", type: 'sum', stat: 'eggs', target: 2, reward: 900 },
+    { id: 'w_wood', label: 'Détruire 25 caisses ou amphores', type: 'sum', stat: 'wood', target: 25, reward: 800 },
+    { id: 'w_casts', label: 'Lancer 3 000 sorts', type: 'sum', stat: 'casts', target: 3000, reward: 800 },
+    { id: 'w_all', label: 'Accomplir toutes les quêtes de la semaine', type: 'all', reward: 2500 }
   ],
   monthly: [
-    { id: 'm_login', label: 'Connecte-toi 21 jours ce mois-ci', type: 'login', target: 21, reward: 300 },
-    { id: 'm_kills', label: 'Tuer 20 000 monstres', type: 'sum', stat: 'kills', target: 20000, reward: 300 },
-    { id: 'm_bosses', label: 'Vaincre 30 boss', type: 'sum', stat: 'bosses', target: 30, reward: 300 },
-    { id: 'm_played', label: 'Jouer 60 parties', type: 'sum', stat: 'played', target: 60, reward: 250 },
-    { id: 'm_wins', label: 'Terminer une carte 3 fois', type: 'sum', stat: 'wins', target: 3, reward: 400 },
-    { id: 'm_gold', label: 'Gagner 2 000 pièces', type: 'sum', stat: 'gold', target: 2000, reward: 300 },
-    { id: 'm_evo', label: 'Faire évoluer 10 armes', type: 'sum', stat: 'evolutions', target: 10, reward: 350 },
-    { id: 'm_time', label: 'Survivre 30 minutes en une partie', type: 'max', stat: 'time', target: 1800, reward: 400, isTime: true },
-    { id: 'm_damage', label: 'Infliger 500 000 dégâts', type: 'sum', stat: 'damage', target: 500000, reward: 300 },
-    { id: 'm_crates', label: 'Ouvrir 25 coffres de boss', type: 'sum', stat: 'crates', target: 25, reward: 300 },
-    { id: 'm_wood', label: 'Détruire 100 caisses ou amphores', type: 'sum', stat: 'wood', target: 100, reward: 300 },
-    { id: 'm_casts', label: 'Lancer 15 000 sorts', type: 'sum', stat: 'casts', target: 15000, reward: 300 },
-    { id: 'm_all', label: 'Accomplir toutes les quêtes du mois', type: 'all', reward: 1000 }
+    { id: 'm_login', label: 'Connecte-toi 21 jours ce mois-ci', type: 'login', target: 21, reward: 3000 },
+    { id: 'm_kills', label: 'Tuer 20 000 monstres', type: 'sum', stat: 'kills', target: 20000, reward: 3000 },
+    { id: 'm_bosses', label: 'Vaincre 30 boss', type: 'sum', stat: 'bosses', target: 30, reward: 3000 },
+    { id: 'm_played', label: 'Jouer 60 parties', type: 'sum', stat: 'played', target: 60, reward: 2500 },
+    { id: 'm_wins', label: 'Terminer une carte 3 fois', type: 'sum', stat: 'wins', target: 3, reward: 4000 },
+    { id: 'm_gold', label: 'Gagner 2 000 pièces', type: 'sum', stat: 'gold', target: 2000, reward: 3000 },
+    { id: 'm_evo', label: 'Faire évoluer 10 armes', type: 'sum', stat: 'evolutions', target: 10, reward: 3500 },
+    { id: 'm_time', label: 'Survivre 30 minutes en une partie', type: 'max', stat: 'time', target: 1800, reward: 4000, isTime: true },
+    { id: 'm_damage', label: 'Infliger 500 000 dégâts', type: 'sum', stat: 'damage', target: 500000, reward: 3000 },
+    { id: 'm_crates', label: 'Ouvrir 25 coffres de boss', type: 'sum', stat: 'crates', target: 25, reward: 3000 },
+    { id: 'm_wood', label: 'Détruire 100 caisses ou amphores', type: 'sum', stat: 'wood', target: 100, reward: 3000 },
+    { id: 'm_casts', label: 'Lancer 15 000 sorts', type: 'sum', stat: 'casts', target: 15000, reward: 3000 },
+    { id: 'm_all', label: 'Accomplir toutes les quêtes du mois', type: 'all', reward: 10000 }
   ]
 };
 const QUEST_PERIOD_INFO = {
@@ -4901,6 +4979,7 @@ document.getElementById('shop-tab-weapons').onclick = () => { shopTab = 'weapons
 document.getElementById('shop-tab-global').onclick = () => { shopTab = 'global'; showShop(); };
 document.getElementById('shop-tab-manual').onclick = () => { shopTab = 'manual'; showShop(); };
 document.getElementById('shop-tab-fusion').onclick = () => { shopTab = 'fusion'; showShop(); };
+document.getElementById('shop-tab-tools').onclick = () => { shopTab = 'tools'; showShop(); };
 
 // =========================================================
 // CHOIX DE L'ARME DE DEPART
@@ -4943,16 +5022,54 @@ function addChoiceCard(opt, box) {
   const div = document.createElement('div');
   div.className = 'choice-card';
   div.innerHTML = `<div class="name"><span class="dot" style="background:${opt.color}"></span>${opt.label}</div><div class="desc">${opt.desc}</div>`;
-  div.onclick = () => { opt.apply(); levelupDiv.style.display = 'none'; if (fusionAvailable()) { showFusionPanel(); return; } resumeOrNextLevel(); };
+  div.onclick = () => { if (choice && choice.banning) { if (opt.id) banSpell(opt.id); return; } opt.apply(); closeChoices(); };
   (box && box.nodeType ? box : upgradeChoicesDiv).appendChild(div);
 }
-function showChoicePanel(title, options) {
+// Aides de la montee de niveau, achetees en boutique : le nombre d'achats = le nombre d'utilisations par partie
+const RUN_TOOLS = {
+  refresh: { name: 'Rafraîchir', color: '#5ff0e2', prices: [10000, 15000, 25000, 35000, 50000, 75000, 100000], desc: "Remplace les choix proposés par d'autres.", icon: '<path d="M23 14a9 9 0 1 1-2.8-6.5M23 3v5.5h-5.5"/>' },
+  skip: { name: 'Passer', color: '#ffd48a', prices: [10000, 15000, 25000, 35000, 50000, 75000, 100000], desc: "Ferme les choix sans rien prendre : l'amélioration de ce niveau est perdue.", icon: '<path d="M6 6l8 8-8 8M15 6l8 8-8 8"/>' },
+  ban: { name: 'Ignorer', color: '#ff8fa3', prices: [10000, 40000, 100000], desc: "Le sort ignoré n'est plus proposé jusqu'à la fin de la partie.", icon: '<circle cx="14" cy="14" r="9.5"/><path d="M7.5 7.5l13 13"/>' }
+};
+const toolsOwned = k => testMode ? RUN_TOOLS[k].prices.length : Math.min(RUN_TOOLS[k].prices.length, (save.unlocks && save.unlocks.tools || {})[k] || 0);
+const toolIcon = (k, s) => `<svg viewBox="0 0 28 28" width="${s}" height="${s}" fill="none" stroke="${RUN_TOOLS[k].color}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${RUN_TOOLS[k].icon}</svg>`;
+let runTools = { refresh: 0, skip: 0, ban: 0 }, banned = new Set(), choice = null;   // choice : panneau de niveau ouvert { shown, banning }
+function newRunTools() { for (const k in RUN_TOOLS) runTools[k] = 0; banned = new Set(); choice = null; }   // runTools : utilisations deja faites
+const toolLeft = k => toolsOwned(k) - runTools[k];
+const closeChoices = () => { choice = null; levelupDiv.style.display = 'none'; if (fusionAvailable()) { showFusionPanel(); return; } resumeOrNextLevel(); };
+// Tire n choix ; ceux de "avoid" (deja a l'ecran) ne reviennent que s'il n'y a rien d'autre
+function drawChoices(options, n, avoid) { const mix = l => [...l].sort(() => Math.random() - 0.5), old = o => avoid && avoid.has(o.id); return [...mix(options.filter(o => !old(o))), ...mix(options.filter(old))].slice(0, n); }
+function renderChoices() {
+  upgradeChoicesDiv.innerHTML = ''; choice.shown.forEach(o => addChoiceCard(o));
+  const box = document.getElementById('choice-tools'), spells = choice.shown.some(o => o.id); box.innerHTML = '';
+  if (choice.banning) { const p = document.createElement('p'); p.textContent = 'Touche le sort à ignorer'; box.appendChild(p); }
+  for (const k in RUN_TOOLS) {
+    if (!toolsOwned(k)) continue; const T = RUN_TOOLS[k], left = toolLeft(k), b = document.createElement('button'), on = k === 'ban' && choice.banning;
+    b.type = 'button'; b.className = 'ct-btn' + (on ? ' on' : ''); b.style.setProperty('--c', T.color); b.title = T.desc; b.innerHTML = toolIcon(k, 20) + `<span>${on ? 'Annuler' : T.name}</span><em>${left}</em>`;
+    b.disabled = left <= 0 || (k === 'refresh' && buildLevelUpOptions().length <= choice.shown.length) || (k === 'ban' && !spells);
+    b.onclick = () => useTool(k); box.appendChild(b);
+  }
+  upgradeChoicesDiv.classList.toggle('banning', !!choice.banning);
+}
+function useTool(k) {
+  if (!choice || toolLeft(k) <= 0) return; Sound.sfx('click');
+  if (k === 'ban') { choice.banning = !choice.banning; renderChoices(); return; }
+  runTools[k]++; if (k === 'skip') { closeChoices(); return; }
+  choice.banning = false; choice.shown = drawChoices(buildLevelUpOptions(), 3, new Set(choice.shown.map(o => o.id))); renderChoices();
+}
+function banSpell(id) {
+  runTools.ban++; banned.add(id); choice.banning = false; Sound.sfx('click'); const seen = new Set(choice.shown.map(o => o.id)), all = buildLevelUpOptions();
+  if (!all.some(o => o.id)) choice.shown = all;   // plus aucun sort a proposer : soin ou or
+  else { const next = all.filter(o => !seen.has(o.id)); choice.shown = choice.shown.map(o => o.id === id ? drawChoices(next, 1)[0] : o).filter(Boolean); }
+  renderChoices();
+}
+function showChoicePanel(title, options, levelUp) {
   if (options.length === 0) { if (fusionAvailable()) { showFusionPanel(); return; } gameRunning = true; loop(); return; }
   gameRunning = false;
   document.getElementById('levelup-title').textContent = title;
-  upgradeChoicesDiv.innerHTML = '';
-  const shuffled = [...options].sort(() => Math.random() - 0.5).slice(0, 3);
-  shuffled.forEach(addChoiceCard);
+  upgradeChoicesDiv.innerHTML = ''; document.getElementById('choice-tools').innerHTML = ''; upgradeChoicesDiv.classList.remove('banning');
+  const shown = options.some(o => o.fixed) ? options : drawChoices(options, 3);   // soin a gauche, or a droite : toujours dans le meme ordre
+  choice = levelUp ? { shown, banning: false } : null; if (choice) renderChoices(); else shown.forEach(o => addChoiceCard(o));
   levelupDiv.style.display = 'flex';
 }
 // ---------- Fusion de sorts : les deux sorts d'une recette (FUSIONS), tous deux au niveau maximum ET evolues ----------
@@ -5012,7 +5129,7 @@ function applyFusion(kind) {
 function showFusionPanel() {
   gameRunning = false; Sound.sfx('levelup');
   document.getElementById('levelup-title').textContent = 'Fusion de sorts disponible !';
-  upgradeChoicesDiv.innerHTML = '';
+  choice = null; upgradeChoicesDiv.innerHTML = ''; document.getElementById('choice-tools').innerHTML = ''; upgradeChoicesDiv.classList.remove('banning');
   const pairs = {}; for (const k of fusionKinds()) (pairs[FUSIONS[k].from.slice().sort().join()] ??= []).push(k);
   for (const p in pairs) {
     const ids = p.split(','), box = document.createElement('div'); box.className = 'fz-pair';
@@ -5142,29 +5259,29 @@ window.addEventListener('keydown', e => {
 function buildLevelUpOptions() {
   const options = [];
   player.weapons.forEach(w => {
-    if (w.level < MAX_WEAPON_LEVEL) {
+    if (w.level < MAX_WEAPON_LEVEL && !banned.has(w.id)) {
       const cfg = weaponConfig[w.id];
-      options.push({ color: cfg.color, label: 'Améliorer ' + cfg.name + ' (Niv. ' + w.level + ' → ' + (w.level + 1) + ')', desc: cfg.desc, apply: () => levelUpWeapon(w) });
+      options.push({ id: w.id, color: cfg.color, label: 'Améliorer ' + cfg.name + ' (Niv. ' + w.level + ' → ' + (w.level + 1) + ')', desc: cfg.desc, apply: () => levelUpWeapon(w) });
     }
   });
   if (player.weapons.length < MAX_WEAPONS) {
     const owned = player.weapons.map(w => w.id);
-    Object.keys(weaponConfig).filter(id => !owned.includes(id) && !fusedOut.includes(id)).forEach(id => {
+    Object.keys(weaponConfig).filter(id => !owned.includes(id) && !fusedOut.includes(id) && !banned.has(id)).forEach(id => {
       const cfg = weaponConfig[id];
-      options.push({ color: cfg.color, label: 'Nouvelle arme : ' + cfg.name, desc: cfg.desc, apply: () => player.weapons.push(createWeaponInstance(id)) });
+      options.push({ id, color: cfg.color, label: 'Nouvelle arme : ' + cfg.name, desc: cfg.desc, apply: () => player.weapons.push(createWeaponInstance(id)) });
     });
   }
   // Plus rien a ameliorer : on choisit entre une trousse de soin et 150 pieces d'or
   if (options.length === 0) {
-    options.push({ color: '#2ecc71', label: 'Trousse de soin', desc: 'Restaure 25 PV', apply: () => {
+    options.push({ fixed: true, color: '#2ecc71', label: 'Trousse de soin', desc: 'Restaure 25 PV', apply: () => {
       runStats.healthPackHealing += healPlayer(25, 'pack');
       floatingTexts.push({ x: player.x, y: player.y - 20, text: '+25', life: 40 });
     } });
-    options.push({ color: '#ffd60a', label: goldOf(150) + " pièces d'or", desc: 'Ajoute ' + goldOf(150) + ' pièces à ta réserve de la partie', apply: () => addRunCoins(150) });
+    options.push({ fixed: true, color: '#ffd60a', label: goldOf(150) + " pièces d'or", desc: 'Ajoute ' + goldOf(150) + ' pièces à ta réserve de la partie', apply: () => addRunCoins(150) });
   }
   return options;
 }
-function openLevelUp() { Sound.sfx('levelup'); showChoicePanel('Niveau supérieur !', buildLevelUpOptions()); }
+function openLevelUp() { Sound.sfx('levelup'); showChoicePanel('Niveau supérieur !', buildLevelUpOptions(), true); }
 function openCrateReward() {
   const maxed = player.weapons.filter(w => w.level >= MAX_WEAPON_LEVEL && !w.evolved), maxedUnevolved = maxed.filter(w => evoUnlocked(w.id)), locked = maxed.filter(w => !evoUnlocked(w.id));
   if (maxedUnevolved.length > 0) {
@@ -5230,14 +5347,15 @@ function resetRunState() {
   floatingTexts = []; xpOrbs = []; healthPacks = []; bossCrates = []; goldStars = []; iceSpikes = []; levelUpsPending = 0; fusedOut = [];
   runCodex = newRunCodex();
   sharedHits = []; linkGroups = []; stormZones = []; booms = []; manual = newManual();
-  pickups = []; chips = []; crateTimer = CRATE_FIRST_SECONDS * 60; buffs = { shield: 0, speed: 0, cast: 0, power: 0 }; updateBuffHud();
+  pickups = []; chips = []; crateTimer = 0; buffs = { shield: 0, speed: 0, cast: 0, power: 0 }; updateBuffHud();
   crowdCap = CROWD_STEPS[0]; spawnTimer = 0; gameTime = 0; starAt = nextStarTime(); bossWaveNext = 0; bossesDefeated = 0; regenTimer = 0;
   runCoins = 0; goldRest = 0; runKillCount = 0; pendingVictory = false;
   runStats = { damage: {}, healing: {}, healthPackHealing: 0, src: {} };
   runQuest = { kills: 0, bosses: 0, evolutions: 0, eggs: 0, crates: 0 };
   eggState = newEgg();
   eggEventUsed = false;
-  document.getElementById('egg-ui').style.display = 'none';
+  layCrates(); newRunTools();
+  document.getElementById('egg-ui').style.display = 'none'; document.getElementById('egg-tier').classList.remove('on');
   updateCoinDisplay();
   World.setBiome(currentLevelIndex);
   World.prewarm(0, 0, canvas.width, canvas.height);
@@ -6918,13 +7036,13 @@ const Coop = (() => {
   }
   function launch() { if (!room || !room.host || room.list.length < 2) return; room.playing = true; roster(); tellAll({ t: 'go' }); begin(); }
   function begin() {
-    if (document.activeElement) document.activeElement.blur(); coop = null; currentLevelIndex = room.map; challenge = false; hideAllOverlays(); resetRunState(); eggEventUsed = true; player.down = false;
+    if (document.activeElement) document.activeElement.blur(); coop = null; currentLevelIndex = room.map; challenge = false; hideAllOverlays(); resetRunState(); player.down = false;
     coop = session(); player.x = coop.me * 60 - (room.list.length - 1) * 30; player.px = player.x; showWeaponSelect(); coop.poll();
   }
   setInterval(() => { if (!room) return; const all = room.host ? [...room.links.values()] : room.link ? [room.link] : []; for (const L of all) if (L.open) { L.send({ t: 'ping' }); if (Date.now() - L.seen > 20000) L.close(); } }, 2500);
   setInterval(() => { if (coop) coop.poll(); }, 100);
   addEventListener('pagehide', () => { if (room) leave(); });
-  let waitText = ''; function wait(t) { if (t === waitText) return; waitText = t; $('coop-wait').textContent = t; $('coop-wait').classList.toggle('on', !!t); }
+  let waitText = ''; function wait(t, soft) { if (t === waitText) return; waitText = t; $('coop-wait').innerHTML = t; $('coop-wait').classList.toggle('on', !!t); $('coop-wait').classList.toggle('soft', !!soft); }   // t : HTML, les pseudos passent par safeText
 
   // ===== Partie =====
   function session() {
@@ -6941,7 +7059,7 @@ const Coop = (() => {
       if (S.over) return; const now = gameRunning ? null : $('weapon-select').style.display === 'flex' ? 'arme' : levelupDiv.style.display === 'flex' ? 'choix' : 'pause';
       if (now !== mine) { mine = now; since = Date.now(); if (S.host) setBusy(0, now); else say({ t: 'b', k: now }); }
       if ((mine === 'choix' && Date.now() - since > 30000) || (mine === 'arme' && Date.now() - since > 90000)) { since = Date.now(); const c = document.querySelector(mine === 'choix' ? '#upgrade-choices .choice-card' : '#weapon-select-list .wsel-card'); if (c) c.click(); }   // trop long : le premier choix est pris, pour ne pas bloquer les autres
-      const w = gameRunning && others().map(([s, k]) => (mate(s) || {}).name + ' ' + KINDS[k]).join(' · '); wait(w ? w + '…' : player.down && gameRunning ? 'Tu es à terre : un allié doit rester 3 secondes à côté de toi' : '');
+      const w = gameRunning && others().filter(([s]) => mate(s)).map(([s, k]) => `<div><span style="color:${COOP_COLORS[s]}">${safeText(mate(s).name)}</span> ${KINDS[k]}…</div>`).join(''); if (w) wait(w); else wait(player.down && gameRunning ? 'Tu es à terre : un allié doit rester 3 secondes à côté de toi' : '', true);
     };
     const setBusy = (s, k) => { if (k) busy.set(s, k); else busy.delete(s); hold = [...busy]; say({ t: 'h', l: hold }); };
     // Avant chaque image : vrai si la partie doit attendre
@@ -6976,7 +7094,7 @@ const Coop = (() => {
       if (xp > 0) { const v = r1(xp / S.rate * mult()); xp = 0; say({ t: 'xp', v }); gainXp(v); }   // la meme somme pour tous : tout le monde a le meme niveau
       const P = [state(S.me, player), ...S.mates.map(m => state(m.slot, m))], ox = Math.round(player.x), oy = Math.round(player.y), n = enemies.length, buf = new ArrayBuffer(20 + n * 8), H = new Float32Array(buf, 0, 5), A = new Int16Array(buf, 20); seq++;
       H[0] = seq; H[1] = gameTime; H[2] = ox; H[3] = oy; H[4] = n; enemies.forEach((e, i) => { A[i * 4] = e.nid; A[i * 4 + 1] = num(e.x - ox, -32000, 32000); A[i * 4 + 2] = num(e.y - oy, -32000, 32000); A[i * 4 + 3] = num(e.hp / e.maxHp, 0, 1) * 32000; });
-      const js = JSON.stringify({ t: 'P', b: bossesDefeated, l: P }); for (const L of r.links.values()) { L.fast(js); L.fast(buf); }
+      const g = eggState, js = JSON.stringify({ t: 'P', b: bossesDefeated, l: P, e: g.spawned ? [g.active ? 1 : 0, r1(g.x), r1(g.y), r1(g.hp), g.maxHp, r1(g.reward), g.time, g.tier] : 0 }); for (const L of r.links.values()) { L.fast(js); L.fast(buf); }
     }
     const mults = new Map(), mult = () => { const l = [xpMultiplier(), ...S.mates.map(m => mults.get(m.slot) || 1)]; return l.reduce((a, b) => a + b, 0) / l.length; };   // bonus d'XP de la boutique : la moyenne de l'equipe
     const state = (s, p) => [s, Math.round(p.x), Math.round(p.y), p.facing, p.moving ? 1 : 0, Math.round(p.hp), Math.round(p.maxHp), p.down ? 1 : 0];
@@ -6987,6 +7105,7 @@ const Coop = (() => {
       if (o.t === 'p') { readState(m, o.a || []); m.view = num(o.v, 0, 4000); } else if (o.t === 'b') setBusy(s, Object.hasOwn(KINDS, o.k) ? o.k : null);
       else if (o.t === 'x') mults.set(s, num(o.v, 1, 4)); else if (o.t === 'sorts' || o.t === 'lance') { readSpells(m, o); for (const [k, L] of r.links) if (k !== s) L.send({ ...o, s }); }
       else if (o.t === 'coup' && Array.isArray(o.l)) hits(o.l);
+      else if (o.t === 'oeuf') { if (gameRunning && !m.down && eggState.spawned && !!o.a === eggState.active && Math.hypot(m.tx - eggState.x, m.ty - eggState.y) < EGG_ACTIVATE_RANGE + 60) eggToggle(); }
       else if (o.t === 'prend' && Object.hasOwn(LISTS, o.k)) { const l = LISTS[o.k][0](), i = l.findIndex(q => q.nid === o.id); if (i < 0) return; const [q] = l.splice(i, 1); if (o.k === 'o') xp += q.value; if (o.k === 'c') { chest++; say({ t: 'coffre' }); } }
     };
     function hits(list) {
@@ -6996,6 +7115,7 @@ const Coop = (() => {
         if (e.isCrate) { for (let k = Math.min(9, dmg); k > 0 && enemies.includes(e); k--) damageEnemy(enemies.indexOf(e), 1); continue; }
         e.x += num(a[2], -500, 500); e.y += num(a[3], -500, 500);
         if (a[4]) { const st = a[4]; e.slowTimer = Math.max(e.slowTimer || 0, num(st[0], 0, 600)); e.stunTimer = Math.max(e.stunTimer || 0, num(st[1], 0, 300)); e.frozenTimer = Math.max(e.frozenTimer || 0, num(st[2], 0, 300)); e.shock = Math.max(e.shock || 0, num(st[3], 0, 600)); if (st[4]) { e.iceStacks = Math.max(e.iceStacks || 0, num(st[4], 0, 4)); e.iceTimer = 180; } }
+        if (e.isBoss) { if (dmg > 0) bossHit(e, dmg, null); continue; }
         e.hp -= dmg; if (dmg > 0 && e.hp <= 0) killEnemy(enemies.indexOf(e), null, true);
       }
     }
@@ -7004,7 +7124,8 @@ const Coop = (() => {
     const foe = new Map(), dead = new Map(), pend = new Map(), WATCH = ['slowTimer', 'stunTimer', 'frozenTimer', 'shock', 'iceStacks'];
     S.fromHost = o => {
       if (S.over && o.t !== 'fin') return;
-      if (o.t === 'P' && Array.isArray(o.l)) { for (const a of o.l) if (a[0] !== S.me) readState(mate(a[0]), a); bossesDefeated = num(o.b, 0, 99); }
+      if (o.t === 'P' && Array.isArray(o.l)) { for (const a of o.l) if (a[0] !== S.me) readState(mate(a[0]), a); bossesDefeated = num(o.b, 0, 99); if (Array.isArray(o.e) && !eggEventUsed) { const a = o.e.map(v => num(v, -1e8, 1e8)), was = eggState.tier; eggState = { ...eggState, spawned: true, active: !!a[0], x: a[1], y: a[2], hp: a[3], maxHp: a[4], reward: a[5], time: a[6], tier: a[7] }; if (eggState.active && eggState.tier > was) eggTierText(200 * eggState.tier); } }
+      else if (o.t === 'oeuf') { if (!eggEventUsed) { for (const [k, e] of foe) if (e.type === 'eggHunter') { foe.delete(k); dead.delete(k); pend.delete(k); } eggDone(num(o.v, -1, 1e7)); } }
       else if (o.t === 'ne') for (const a of o.l) born(a); else if (o.t === 'mort') o.l.forEach(k => k < 0 ? die(-k - 1, true) : die(k));
       else if (o.t === 'sol') { for (const k in LISTS) { const l = LISTS[k][0](), del = o.d[k] && new Set(o.d[k]); if (del) for (let i = l.length - 1; i >= 0; i--) if (del.has(l[i].nid)) l.splice(i, 1); for (const a of o.a[k] || []) l.push({ nid: a[0], ...LISTS[k][2](a.slice(1)) }); } }
       else if (o.t === 'tir') for (const a of o.l) enemyProjectiles.push({ x: a[0], y: a[1], vx: a[2], vy: a[3], damage: a[4], life: 150 });
@@ -7013,8 +7134,8 @@ const Coop = (() => {
       else if (o.t === 'fin') { if (!S.over) { S.over = true; wait(''); endGame(!!o.w); } }
     };
     function born(a) {
-      const [id, type, x, y, size, maxHp, damage, splitLevel, wave, urn, speed] = a, c = enemyTypeConfig[type] || {}, crate = type === 'crate', boss = type === 'boss'; if (!crate && !boss && !c.shape) return;
-      const e = { id, nid: id, type, shape: crate ? 'crate' : boss ? 'golem' : c.shape, x, y, nx: x, ny: y, nvx: 0, nvy: 0, size, speed, hp: maxHp, maxHp, damage, color: crate ? '#c8763a' : boss ? '#ffd60a' : c.color, xp: 0, splitLevel, angle: 0, isBoss: boss, waveIndex: wave, slowTimer: 0, pullResist: crate ? 1 : c.pullResist || 0, slowResist: crate ? 1 : c.slowResist || 0, shake: 0 }; if (crate) { e.isCrate = true; e.urn = urn; }
+      const [id, type, x, y, size, maxHp, damage, splitLevel, wave, urn, speed] = a, c = enemyTypeConfig[type] || {}, crate = type === 'crate', boss = type === 'boss', hunter = type === 'eggHunter'; if (!crate && !boss && !hunter && !c.shape || hunter && eggEventUsed) return;
+      const e = { id, nid: id, type, shape: crate ? 'crate' : boss ? 'golem' : hunter ? 'triangle' : c.shape, x, y, nx: x, ny: y, nvx: 0, nvy: 0, size, speed, hp: maxHp, maxHp, damage, color: crate ? '#c8763a' : boss ? '#ffd60a' : hunter ? '#9a1238' : c.color, xp: 0, splitLevel, angle: 0, isBoss: boss, waveIndex: wave, slowTimer: 0, pullResist: crate ? 1 : c.pullResist || 0, slowResist: crate ? 1 : c.slowResist || 0, shake: 0 }; if (crate) { e.isCrate = true; e.urn = urn; }
       foe.set(id, e); dead.delete(id); enemies.push(e);
     }
     function die(id, crate) {   // mort confirmee par l'hote : or et compteurs, les memes pour tous
@@ -7035,6 +7156,7 @@ const Coop = (() => {
     const entry = e => { let p = pend.get(e.nid); if (!p) pend.set(e.nid, p = [0, 0, 0, null]); return p; };
     S.mark = () => { if (S.host) return; for (const e of enemies) { e.mx = e.x; e.my = e.y; for (const k of WATCH) e['_' + k] = e[k] || 0; } };
     S.diff = () => { if (S.host) return; for (const e of enemies) { if (e.isCrate || e.mx === undefined) continue; const dx = e.x - e.mx, dy = e.y - e.my; let p = null; if (dx || dy) { p = entry(e); p[1] += dx; p[2] += dy; e.nx += dx; e.ny += dy; } WATCH.forEach((k, i) => { if ((e[k] || 0) > e['_' + k]) { p = entry(e); p[3] ??= [0, 0, 0, 0, 0]; p[3][i] = Math.max(p[3][i], k === 'stunTimer' ? Math.max(8, e[k]) : e[k]); } }); } };
+    S.egg = () => say({ t: 'oeuf', a: eggState.active ? 1 : 0 }); S.eggOver = v => say({ t: 'oeuf', v });
     S.hit = (e, d) => { entry(e)[0] += d; e.hitAt = performance.now(); };
     S.deadHere = e => { dead.set(e.nid, performance.now()); };
     S.moveFoes = () => {
@@ -7154,7 +7276,8 @@ const Tuto = (() => {
     ['weapons', card(0), 'L\'<b>évolution</b> rend un sort bien plus fort. Une fois débloquée ici, monte ce sort au niveau 8 en partie, puis ramasse un coffre de boss.'],
     ['global', card(2), 'Les bonus de cet onglet servent <b>avec tous les sorts</b>. Pour débuter, la <b>vie maximum</b> est un bon achat.'],
     ['manual', card(0), 'Débloque ici d\'autres <b>sorts manuels</b>, et des <b>emplacements</b> pour en emporter plusieurs.'],
-    ['fusion', card(0), 'Plus tard, tu pourras <b>fusionner</b> deux sorts évolués de niveau 8 en un seul sort ultime.']
+    ['fusion', card(0), 'Plus tard, tu pourras <b>fusionner</b> deux sorts évolués de niveau 8 en un seul sort ultime.'],
+    ['tools', card(0), 'Ici, achète de quoi <b>rafraîchir</b>, <b>passer</b> ou <b>ignorer</b> les sorts proposés quand tu montes de niveau.']
   ];
   const levelOpen = () => levelupDiv.style.display === 'flex';
   const unmark = () => document.querySelectorAll('.tuto-hi').forEach(e => e.classList.remove('tuto-hi'));
@@ -7218,7 +7341,7 @@ document.getElementById('btn-reset-progress').onclick = () => {
   if (Date.now() >= resetArmedUntil) { resetArmedUntil = Date.now() + 4000; refreshShopTools(); setTimeout(refreshShopTools, 4100); return; }   // 1er clic : on arme, 2e clic : on confirme
   resetArmedUntil = 0;
   save = { coins: 0, unlockedLevel: 0, permaUpgrades: {}, globalUpgrades: {}, quests: {}, pseudo: save.pseudo, settings: save.settings, stats: null, unlimitedCoins: save.unlimitedCoins, allMaps: save.allMaps };
-  ensureSettings(); ensureStats(); applySettings(); refreshQuestPeriods(); writeSave(); updateCoinDisplay(); renderShop();
+  ensureSettings(); ensureStats(); applySettings(); syncSpellKeys(); refreshQuestPeriods(); writeSave(); updateCoinDisplay(); renderShop();
 };
 function denyPurchase(btn) {
   Sound.sfx('error');
@@ -7269,6 +7392,7 @@ function renderShop() {
   document.getElementById('shop-tab-global').className = 'shop-tab-btn' + (shopTab === 'global' ? ' active' : '');
   document.getElementById('shop-tab-manual').className = 'shop-tab-btn' + (shopTab === 'manual' ? ' active' : '');
   document.getElementById('shop-tab-fusion').className = 'shop-tab-btn' + (shopTab === 'fusion' ? ' active' : '');
+  document.getElementById('shop-tab-tools').className = 'shop-tab-btn' + (shopTab === 'tools' ? ' active' : '');
   refreshShopTools();
   const root = document.getElementById('shop-list');
   root.innerHTML = '';
@@ -7309,6 +7433,11 @@ function renderShop() {
     part('Sorts manuels', 'Des sorts que tu lances toi-même, au bon moment. Tu choisis ceux à emporter avant chaque partie.', MANUAL.map(m => buildUpgradeCard({
       unlock: true, global: true, color: m.color, icon: `<svg viewBox="0 0 28 28" width="26" height="26" fill="none" stroke="${m.color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${m.icon}</svg>`, label: m.name, desc: `${m.desc} Recharge : ${m.cd} s.`,
       count: m.id === FREE_SPELL || U.man[m.id] ? 1 : 0, max: 1, cost: SPELL_PRICE, apply: () => { U.man[m.id] = 1; buildManualHud(); }, rerender })));
+  } else if (shopTab === 'tools') {
+    const panel = document.createElement('section'), U = save.unlocks.tools || (save.unlocks.tools = {}), per = n => n + ' par partie'; panel.className = 'shp-weapon sd-panel';
+    panel.innerHTML = '<div class="shp-wh"><div class="shp-wtxt"><h3>Montée de niveau</h3><p>De quoi mieux choisir tes sorts à chaque niveau gagné. Chaque achat ajoute une utilisation par partie, pour toutes tes parties.</p></div></div><div class="shp-grid"></div>';
+    for (const k in RUN_TOOLS) { const T = RUN_TOOLS[k], n = U[k] || 0; panel.querySelector('.shp-grid').appendChild(buildUpgradeCard({ global: true, color: T.color, icon: toolIcon(k, 26), label: T.name, desc: T.desc, cur: per(n), next: per(n + 1), count: n, max: T.prices.length, cost: T.prices[n] || 0, apply: () => { U[k] = n + 1; }, rerender })); }
+    root.appendChild(panel);
   } else if (shopTab === 'fusion') {
     const panel = document.createElement('section'), n = save.unlocks.fusions;
     panel.className = 'shp-weapon sd-panel';
@@ -7418,6 +7547,7 @@ const SETTINGS_SCHEMA = {
   gameplay: [
     { key: 'autoPause', type: 'switch', label: 'Pause automatique', desc: 'Met la partie en pause quand la fenêtre perd le focus' },
     { key: 'controls', type: 'seg', label: 'Commandes', desc: 'Automatique : détecte si tu joues sur téléphone, tablette ou PC', options: [['auto', 'Auto'], ['mobile', 'Mobile'], ['pc', 'PC']] },
+    { type: 'keys', pc: true, label: 'Touches des sorts manuels', desc: 'Clique sur une case, puis appuie sur la touche de ton choix' },
     { key: 'joySide', type: 'seg', mobile: true, label: 'Côté du joystick', desc: 'Place le joystick sous ta main préférée, les sorts passent de l\'autre côté', options: [['left', 'Gauche'], ['right', 'Droite']] },
     { key: 'screenMode', type: 'seg', mobile: true, label: 'Orientation du jeu', desc: 'Horizontal : même si ton navigateur reste à la verticale', options: [['landscape', 'Horizontal'], ['phone', 'Selon le téléphone']] },
     { key: 'camera', type: 'seg', mobile: true, label: 'Distance de la caméra', desc: 'Plus elle est éloignée, plus tu vois venir les ennemis', options: [['near', 'Proche'], ['normal', 'Normale'], ['far', 'Éloignée']] },
@@ -7454,12 +7584,24 @@ function saveCodeUI(row, ctl) {
     };
   };
 }
+let keyWait = null;   // case qui attend une touche : { k, stop }
+function spellKeysUI(row, ctl) {
+  const custom = [0, 1, 2].some(spellKey), note = row.querySelector('small');
+  ctl.innerHTML = [0, 1, 2].map(k => `<button type="button" class="key-btn" data-k="${k}" aria-label="Sort manuel ${k + 1} : ${safeText(manualKeys[k])}">${safeText(manualKeys[k])}</button>`).join('') + (custom ? '<button type="button" class="sd-action" data-a="def">Par défaut</button>' : '');
+  ctl.querySelectorAll('.key-btn').forEach(b => { b.onclick = () => {
+    if (keyWait) keyWait.stop(); const k = +b.dataset.k; b.textContent = '…'; b.classList.add('on'); note.textContent = 'Appuie sur une touche (Échap pour annuler)';
+    const onKey = e => { e.preventDefault(); e.stopImmediatePropagation(); if (e.key === 'Escape') { stop(); return renderSettings(); } const no = setSpellKey(k, e); if (no) { note.textContent = no + ', choisis-en une autre'; return; } stop(); writeSave(); Sound.sfx('click'); renderSettings(); };
+    const stop = () => { window.removeEventListener('keydown', onKey, true); keyWait = null; }; keyWait = { stop }; window.addEventListener('keydown', onKey, true);
+  }; });
+  const d = ctl.querySelector('[data-a=def]'); if (d) d.onclick = () => { save.settings.spellKeys = null; syncSpellKeys(); writeSave(); renderSettings(); };
+}
 function renderSettings() {
+  if (keyWait) keyWait.stop();
   ['audio', 'graphics', 'gameplay'].forEach(t => { document.getElementById('set-tab-' + t).className = 'shop-tab-btn' + (settingsTab === t ? ' active' : ''); });
   const body = document.getElementById('settings-body');
   body.innerHTML = '';
   SETTINGS_SCHEMA[settingsTab].forEach(def => {
-    if (def.mobile && !isMobile()) return;
+    if (def.mobile && !isMobile() || def.pc && isMobile()) return;
     const row = document.createElement('div');
     row.className = 'set-row';
     row.innerHTML = `<div class="set-lbl"><b>${def.label}</b><small>${def.desc}</small></div><div class="set-ctl"></div>`;
@@ -7498,6 +7640,7 @@ function renderSettings() {
       if (on) row.querySelector('small').textContent = 'Il s\'affichera à ta prochaine partie et à ta prochaine visite de la boutique';
       ctl.querySelector('button').onclick = () => { save.tuto = {}; writeSave(); renderSettings(); };
     } else if (def.type === 'savecode') { saveCodeUI(row, ctl);
+    } else if (def.type === 'keys') { spellKeysUI(row, ctl);
     } else if (def.type === 'fullscreen') {
       ctl.innerHTML = `<button class="sd-action">${document.fullscreenElement ? 'Quitter le plein écran' : 'Activer'}</button>`;
       ctl.querySelector('button').onclick = () => {
@@ -7519,7 +7662,7 @@ function showSettings() {
 ['audio', 'graphics', 'gameplay'].forEach(t => { document.getElementById('set-tab-' + t).onclick = () => { settingsTab = t; renderSettings(); }; });
 document.getElementById('btn-reset-settings').onclick = () => {
   save.settings = Object.assign({}, DEFAULT_SETTINGS);
-  applySettings(); writeSave(); MenuBg.refresh(); renderSettings();
+  applySettings(); syncSpellKeys(); writeSave(); MenuBg.refresh(); renderSettings();
 };
 
 // ---------- Ecran : credits ----------
@@ -8340,9 +8483,9 @@ const CODEX_ITEMS = [
   { id: 'gold', name: "Sac d'or", desc: "Contient entre 10 et 300 pièces, plus le bonus de Gain d'or." },
   { id: 'weapon', name: "Niveau d'arme", desc: 'Donne un niveau à un des sorts du personnage, au hasard.' },
   { id: 'shield', name: "Bouclier d'invulnérabilité", desc: 'Aucun dégât pendant 5 secondes.' },
-  { id: 'speed', name: 'Chaussure ailée', desc: 'Déplacement 40 % plus rapide pendant 10 secondes.' },
-  { id: 'cast', name: 'Livre de sorts', desc: 'Sorts 50 % plus rapides pendant 10 secondes.' },
-  { id: 'power', name: 'Poing de force', desc: 'Dégâts augmentés de 50 % pendant 10 secondes.' }
+  { id: 'speed', name: 'Chaussure ailée', desc: 'Déplacement 40 % plus rapide pendant 30 secondes.' },
+  { id: 'cast', name: 'Livre de sorts', desc: 'Sorts 50 % plus rapides pendant 30 secondes.' },
+  { id: 'power', name: 'Poing de force', desc: 'Dégâts augmentés de 50 % pendant 30 secondes.' }
 ];
 const speedWord = v => v === 0 ? 'immobile' : v < 0.3 ? 'très lente' : v < 0.9 ? 'lente' : v < 1.6 ? 'moyenne' : 'rapide';
 const fmtN = n => Math.round(n).toLocaleString('fr-FR');
@@ -8411,7 +8554,7 @@ for (const t in CODEX_TABS) document.getElementById('codex-tab-' + t).onclick = 
 document.getElementById('btn-goto-codex').onclick = () => openPage('codex', renderCodex);
 
 // =========================================================
-// SUCCES : definitifs, sans recompense pour l'instant (pour en ajouter une plus tard : champ "reward" et versement dans checkAchievements)
+// SUCCES : definitifs. Chacun rapporte de l'or une seule fois, de 400 a 50 000 pieces selon sa difficulte (voir ACHV_GRADES)
 // =========================================================
 const countOf = o => Object.keys(o).length;
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
@@ -8507,14 +8650,39 @@ const ACHIEVEMENTS = ACHV_SECTIONS.flatMap(x => x.list);
     for (const m of list) if (m.target.style.display === 'flex' && !save.codex.menus[m.target.id]) { save.codex.menus[m.target.id] = 1; fresh = true; }
     if (fresh && saveLoaded) { checkAchievements(); writeSave(); if (document.getElementById('achv').style.display === 'flex') renderAchv(); } });
   ACHV_MENUS.forEach(id => seen.observe(document.getElementById(id), { attributes: true, attributeFilter: ['style'] })); }
+// Or des succes : un niveau de difficulte de 0 a 7 par palier. Une famille = un chiffre par palier, dans l'ordre.
+const ACHV_GOLD = [400, 800, 1500, 3000, 6000, 12000, 25000, 50000];
+const ACHV_GRADES = {
+  kill100: 0, kill5000: 2, kill50000: 5, boss: '023567', dmg: '001357', healed: '0135', kill_slime: '00001246', kill_triangle: '00001246', kill_golem: '00001246', kill_diamond: '00001246', kill_eggHunter: '00012367',
+  water: '135', evo: '1233567', spells: 3, evoAll: 6, casts: '0135', fusion1: 3, fusd: '45677', fusionAll: 7, fusn: '5677', fused: '6', fusPair: 5, fusEach: 7,
+  manAll: 4, waveHit: '024', eclHit: '024', blocked: '024', portals: '024', crate: '00124577', items: 3, item_chest: '02457', item_xp: '025', item_heal: '135', item_star: '035', item_gold: '136',
+  gold: '0001134567', rich: '112346', egg: '1334567', walk: '0001134567', qday: '012467', qweek: '134567', qmonth: '245677', games: '00123467', level30: 1, level56: 4, wins: '34567', win5: 7, menus: 1, constel: 5, bottom: 0
+};
+{ // reporte ces niveaux sur chaque succes ; les cartes sont payees selon leur difficulte
+  const rank = {};
+  for (const a of ACHIEVEMENTS) {
+    const map = /^map(\d)_(t|win)/.exec(a.id), fam = a.id.replace(/_\d+$/, '');
+    let g = ACHV_GRADES[a.id];
+    if (map) g = map[2] === 'win' ? 3 + +map[1] : ({ 5: 0, 10: 1, 15: 1, 20: 2, 25: 2 })[a.id.split('_t')[1]] + Math.floor(map[1] * 0.75);
+    else if (g === undefined) { const t = ACHV_GRADES[fam] || (fam.startsWith('man_') ? '025' : fam.startsWith('fus_') ? '7' : '035'), n = rank[fam] = (rank[fam] ?? -1) + 1; g = +(t[n] ?? t[t.length - 1]); }
+    a.gold = ACHV_GOLD[Math.min(7, g)];
+  }
+}
 const achvGoal = a => typeof a.goal === 'function' ? a.goal() : a.goal;
 // Debloque ce qui est atteint. Un succes obtenu le reste, meme si de nouveaux sorts sont ajoutes au jeu ensuite.
 function checkAchievements(silent) {
-  const got = ACHIEVEMENTS.filter(a => !save.achv[a.id] && a.val() >= achvGoal(a));
-  got.forEach(a => { save.achv[a.id] = Date.now(); });
-  if (got.length && !silent) showToast('🏆 Succès : ' + (got.length > 2 ? got.length + ' débloqués' : got.map(a => a.name).join(', ')));
+  if (!save.achvPaid) save.achvPaid = {};
+  let got = [], gold = 0, late = 0;
+  for (let turn = 0; turn < 8; turn++) {   // l'or verse peut debloquer un succes "Or possede" : on refait un tour
+    const fresh = ACHIEVEMENTS.filter(a => !save.achv[a.id] && a.val() >= achvGoal(a)); fresh.forEach(a => { save.achv[a.id] = Date.now(); }); got = got.concat(fresh);
+    const due = ACHIEVEMENTS.filter(a => save.achv[a.id] && !save.achvPaid[a.id]); if (!due.length) break;   // y compris les succes obtenus avant l'ajout des recompenses
+    for (const a of due) { save.achvPaid[a.id] = 1; save.coins += a.gold; gold += a.gold; if (!fresh.includes(a)) late++; }
+  }
+  if (gold) updateCoinDisplay();
+  if (late) showToast('🏆 Récompenses de tes succès : +' + fmtN(gold) + ' 🪙');
+  else if (got.length && !silent) showToast('🏆 Succès : ' + (got.length > 2 ? got.length + ' débloqués' : got.map(a => a.name).join(', ')) + ' · +' + fmtN(gold) + ' 🪙');
   updateAchvCount();
-  return got.length;
+  return got.length + late;
 }
 function updateAchvCount() { document.getElementById('achv-count').textContent = ACHIEVEMENTS.filter(a => save.achv[a.id]).length + '/' + ACHIEVEMENTS.length; }
 let toastTimer = 0;
@@ -8523,7 +8691,7 @@ function achvRow(a) {
   const done = !!save.achv[a.id], g = achvGoal(a), v = done ? g : Math.min(a.val(), g), f = a.time ? fmtTime : fmtN, pct = Math.floor(v / g * 100);
   const veiled = a.secret && !done, unknown = !done && achvUnknown(a);   // ce qui n'est pas decouvert reste mysterieux ici aussi
   const name = veiled || unknown ? '???' : a.name, desc = veiled ? `Succès caché : ${pct} %, encore ${g - v} à trouver` : unknown ? achvMystery(a) : a.desc;
-  return `<div class="av-row${done ? ' done' : ''}" id="av-${a.id}"><div class="av-ico">${uiIcon(done ? 'achv' : 'lock')}</div><div><span class="av-n">${done ? 'Débloqué' : v >= g ? 'Atteint' : veiled ? pct + ' %' : f(v) + ' / ' + f(g)}</span><b>${name}</b><p>${desc}</p>${done ? '' : `<div class="quest-bar"><div style="width:${v / g * 100}%"></div></div>`}</div>${done ? '' : pinButton('a:' + a.id)}</div>`;
+  return `<div class="av-row${done ? ' done' : ''}" id="av-${a.id}"><div class="av-ico">${uiIcon(done ? 'achv' : 'lock')}</div><div><span class="av-n">${done ? 'Débloqué' : v >= g ? 'Atteint' : veiled ? pct + ' %' : f(v) + ' / ' + f(g)}</span><b>${name}</b><p>${desc}</p><span class="av-gold">${done ? 'Reçu : ' : ''}${fmtN(a.gold)} 🪙</span>${done ? '' : `<div class="quest-bar"><div style="width:${v / g * 100}%"></div></div>`}</div>${done ? '' : pinButton('a:' + a.id)}</div>`;
 }
 function renderAchv() { withLive(drawAchv); requestAnimationFrame(checkAchvBottom); }
 function drawAchv() {
