@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Arvelis</title>
-<meta name="version" content="2026.12.31-6">
+<meta name="version" content="2026.12.31-7">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#0b0a1f">
@@ -1336,11 +1336,13 @@ const MAX_WEAPONS = 4;
 const MAX_WEAPON_LEVEL = 8;
 const MAX_PERMA_UPGRADE = 100;
 
-// Courbe d'XP : +35 % par niveau jusqu'au niveau 15, puis +12,5 % par niveau. Reglee pour atteindre le niveau 56 vers 26 min 30
+// Courbe d'XP : +35 % par niveau jusqu'au niveau 15, puis +12,5 % par niveau. Reglee pour atteindre le niveau 56 vers 23 min
 // (7 armes au maximum) en jouant bien, avec un rythme regulier d'environ 30 s par niveau.
-function xpNeededForLevel(level) { return level <= 15 ? Math.floor(10 * Math.pow(1.35, level - 1)) : Math.floor(10 * Math.pow(1.35, 14) * Math.pow(1.125, level - 15)); }
-// L'XP d'un monstre augmente avec le temps de jeu (ses PV augmentent aussi) : +50 % par minute
-function xpTimeScale() { return 1 + 0.5 * gameTime / 3600; }
+// Les 13 premiers niveaux coutent plus cher (x 1,2 au tout premier, x 1,9 au suivant, puis de moins en moins) pour ne pas s'enchainer des la premiere minute
+function xpNeededForLevel(level) { return level <= 15 ? Math.floor(10 * Math.pow(1.35, level - 1) * (level === 1 ? 1.2 : 1 + Math.max(0, 14 - level) / 13)) : Math.floor(10 * Math.pow(1.35, 14) * Math.pow(1.125, level - 15)); }
+// L'XP d'un monstre augmente avec le temps de jeu (ses PV augmentent aussi) : +50 % par minute.
+// S'y ajoute un rythme : 30 % de cette XP au depart, 100 % a 12 min, 165 % a partir de 28 min (montee lente au debut, plus genereuse a la fin)
+function xpTimeScale() { const m = gameTime / 3600; return (1 + 0.5 * m) * (m < 12 ? 0.3 + 0.7 * Math.pow(m / 12, 1.2) : Math.min(1.65, 1 + 0.04 * (m - 12))); }
 
 // =========================================================
 // DEPLACEMENT : clavier + joystick tactile
@@ -1693,7 +1695,7 @@ function spawnEnemyOfType(type, x, y, splitLevel = 0) {
   const diff = currentDifficulty();
   const hpBonus = Math.floor(gameTime / 600) * 4;
   const dmgBonus = Math.floor(gameTime / 1800);
-  let hp = Math.floor((cfg.baseHp + hpBonus) * diff * chaos(CHAOS_HP) * (coop ? coop.hpK : 1)), size = cfg.size, xp = Math.max(1, Math.round(cfg.xp * xpTimeScale() * (bossesDefeated >= 3 ? CROWD_XP : 1))), damage = Math.ceil((cfg.damage + dmgBonus) * diff * chaos(CHAOS_DMG));
+  let hp = Math.floor((cfg.baseHp + hpBonus) * diff * chaos(CHAOS_HP) * (coop ? coop.hpK : 1)), size = cfg.size, xp = Math.round(cfg.xp * xpTimeScale() * (bossesDefeated >= 3 ? CROWD_XP : 1) * 100) / 100, damage = Math.ceil((cfg.damage + dmgBonus) * diff * chaos(CHAOS_DMG));
   if (splitLevel > 0) {
     hp = Math.max(4, Math.floor(hp * Math.pow(0.5, splitLevel)));
     size = size * Math.pow(0.7, splitLevel);
@@ -5406,7 +5408,7 @@ function resetRunState() {
   gReset(); player.down = false;
   const bonusMaxHp = (save.globalUpgrades.maxHp || 0) * 10;
   player.x = 0; player.y = 0; player.maxHp = 100 + bonusMaxHp; player.hp = player.maxHp;
-  player.level = 1; player.xp = 0; player.xpToNext = 10;
+  player.level = 1; player.xp = 0; player.xpToNext = xpNeededForLevel(1);
   player.weapons = []; player.speed = player.baseSpeed;
   enemies = []; enemyProjectiles = []; projectiles = [];
   floatingTexts = []; xpOrbs = []; healthPacks = []; bossCrates = []; goldStars = []; iceSpikes = []; levelUpsPending = 0; fusedOut = [];
