@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Arvelis</title>
-<meta name="version" content="2026.12.31-1">
+<meta name="version" content="2026.12.31-2">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#0b0a1f">
@@ -650,6 +650,10 @@
   .sd-seg button { padding: 8px 14px; border: 0; background: transparent; color: var(--sd-muted); font: inherit; font-size: 13px; cursor: pointer; transition: .2s; }
   .sd-seg button.on { background: linear-gradient(180deg, rgba(124,92,255,.6), rgba(124,92,255,.25)); color: #fff; box-shadow: inset 0 0 14px rgba(95,240,226,.2); }
   .key-btn { min-width: 58px; height: 46px; padding: 0 12px; margin-right: 8px; border-radius: 10px; border: 1px solid var(--sd-line2); border-bottom-width: 3px; background: rgba(255,255,255,.07); color: #fff; font: 700 17px Arial, sans-serif; cursor: pointer; } .key-btn.on { background: rgba(255,212,138,.22); border-color: #ffd48a; }
+  #account-body { max-width: 620px; margin: 0 auto; padding: 24px; text-align: center; } #account-body h2 { margin: 0 0 10px; font-size: 21px; } #account-body p { margin: 0 0 16px; color: var(--sd-muted); font-size: 15px; line-height: 1.5; } #account-body p b { color: #fff; } #account-body .ac-state { color: #5ff0e2; } #account-body .menu-btn { display: block; width: 100%; max-width: 360px; margin: 0 auto 10px; } #account-body p.ac-small { margin: 8px 0 0; font-size: 13px; }
+  .ac-duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 16px; } .ac-pick { padding: 16px; border-radius: 14px; border: 1px solid var(--sd-line2); display: grid; gap: 8px; } .ac-pick b { font-size: 20px; color: #ffd48a; } .ac-pick small, .ac-pick span { color: var(--sd-muted); font-size: 13px; }
+  .mm-quest[hidden] { display: none; } #btn-goto-account { position: absolute; top: 56px; right: 10px; margin: 0; z-index: 4; } #account-body .ac-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; } #account-body .ac-btns .menu-btn { width: auto; flex: 1 1 210px; margin: 0; } body.mobile.short #account .sd-head { display: none; } body.mobile.short #account-body { margin-top: 6px; padding: 14px 18px; max-width: 560px; } body.mobile.short #account-body p { margin-bottom: 10px; font-size: 13.5px; line-height: 1.4; } body.mobile.short #account-body p.ac-small { font-size: 12px; }
+  #account-name { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sd-action { padding: 9px 20px; border-radius: 999px; border: 1px solid var(--sd-line2); background: rgba(95,240,226,.1); color: #dffffb; font: inherit; font-size: 13px; cursor: pointer; transition: .2s; }
   .sd-action:hover { box-shadow: 0 0 20px rgba(95,240,226,.35); }
 
@@ -802,6 +806,7 @@
       </div>
     </div>
   </div>
+  <button class="mm-quest" id="btn-goto-account" hidden><span data-icon="character"></span><span id="account-name">Compte</span></button>
   <div class="mm-foot"><span class="kbd-hint">↑ ↓ naviguer · Entrée valider · Échap retour</span><span>v0.1</span></div>
 </div>
 
@@ -1004,6 +1009,19 @@
   </div>
 </div>
 
+<!-- COMPTE (facultatif) -->
+<div id="account" class="overlay sd-screen">
+  <button class="sd-back page-back" id="btn-close-account">← Retour</button>
+  <div class="sd-wrap">
+    <header class="sd-head">
+      <h1 class="sd-title">Compte</h1>
+      <div class="sd-sub">Ta progression, sur tous tes appareils</div>
+      <div class="sd-rule"><i></i></div>
+    </header>
+    <section class="sd-panel" id="account-body"></section>
+  </div>
+</div>
+
 <!-- QUITTER -->
 <div id="quit-confirm" class="overlay">
   <div class="qc-box sd-panel" id="qc-box"></div>
@@ -1131,6 +1149,7 @@ const OnePage = (() => {
 })();
 async function writeSave() {
   if (!OnePage.mine) return;   // une autre page a pris la main : on ne touche plus a la sauvegarde
+  Cloud.touched();
   try { await storeSet('survivor-save', JSON.stringify(save)); }
   catch (e) { /* si l'écriture échoue, la partie continue quand même */ }
 }
@@ -4652,6 +4671,7 @@ function openPause() {
 // Quetes et succes consultes depuis la pause : "Retour" ramene a la pause, la partie n'est pas quittee
 let fromPause = false;
 function closePage() {
+  if (document.getElementById('account').style.display === 'flex') { Cloud.close(); return; }
   if (!fromPause) { showMainMenu(); return; }
   fromPause = false; hideAllOverlays(); openPause();
 }
@@ -4940,7 +4960,7 @@ document.getElementById('btn-close-quests').onclick = closePage;
 // =========================================================
 function hideAllOverlays() {
   if (document.getElementById('shop').style.display === 'flex') setTimeout(() => { if (document.getElementById('shop').style.display !== 'flex') Tuto.leave(); }, 0);
-  ['main-menu', 'level-select', 'coop', 'challenge', 'shop', 'codex', 'achv', 'quests', 'character', 'settings', 'credits', 'quit-confirm', 'weapon-select', 'levelup', 'gameover', 'pause-menu', 'testpanel']
+  ['main-menu', 'level-select', 'coop', 'challenge', 'shop', 'codex', 'achv', 'quests', 'character', 'settings', 'credits', 'account', 'quit-confirm', 'weapon-select', 'levelup', 'gameover', 'pause-menu', 'testpanel']
     .forEach(id => document.getElementById(id).style.display = 'none');
   document.getElementById('coin-display').style.top = '46px';
   stopMenuBg(); heroAnim.stop(); charAnim.stop();
@@ -6834,6 +6854,111 @@ function sendScores() {
     sending = null;
   })();
 }
+// ---------- Compte facultatif : la progression suit le joueur d'un appareil a l'autre (Google, via Supabase) ----------
+// Sans compte, rien ne change : tout reste sur l'appareil. Le bouton n'apparait que si la connexion Google est activee cote Supabase.
+// La progression n'est jamais additionnee : soit l'appareil suit le compte, soit le joueur choisit laquelle garder.
+const Cloud = (() => {
+  const KEY = 'arvelis-cloud', GO = 'arvelis-login', $ = id => document.getElementById(id), vis = id => $(id).style.display === 'flex';
+  const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, put = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } };
+  let me = null, open = false, sig = null, ready = false, busy = null, again = false, timer = 0, state = '', fight = null, armed = 0, looked = 0, snooze = false;   // me : { uid, name, access, exp, refresh, rev, dirty } ; fight : version du compte en attente d'un choix
+  const keep = () => put(KEY, me), root = () => ONLINE.url.replace(/\/+$/, '');
+  const b64 = a => btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  function call(path, opt = {}, token) {
+    const stop = new AbortController(), t = setTimeout(() => stop.abort(), 10000);
+    return fetch(root() + path, { ...opt, signal: stop.signal, headers: { apikey: ONLINE.key, 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) } }).finally(() => clearTimeout(t));
+  }
+  // Ce qui voyage : tout sauf les reglages, propres a chaque appareil
+  const payload = () => { const o = { ...save }; delete o.settings; delete o.unlimitedCoins; delete o.allMaps; return o; }, sign = () => JSON.stringify(payload());
+  const idle = () => !runLive && !coop && (vis('main-menu') || vis('settings') || vis('account'));   // jamais de changement de sauvegarde pendant une partie ou un achat
+  const setState = t => { state = t; if (vis('account')) render(); };
+
+  // --- Connexion ---
+  async function signIn() {
+    const v = b64(crypto.getRandomValues(new Uint8Array(48))), h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v))); put(GO, { v, t: Date.now() }); await writeSave();
+    const q = new URLSearchParams({ provider: 'google', redirect_to: location.origin + location.pathname, code_challenge: b64(h), code_challenge_method: 's256' }); location.href = root() + '/auth/v1/authorize?' + q;
+  }
+  function session(o) { me = { ...me, access: o.access_token, refresh: o.refresh_token, exp: Date.now() + (o.expires_in || 3600) * 1000 }; }
+  async function comeBack() {   // retour de la page Google
+    const q = new URLSearchParams(location.search), go = read(GO); if (!q.has('code') && !q.has('error')) return; history.replaceState(null, '', location.pathname); put(GO, null);
+    if (!q.has('code') || !go || Date.now() - go.t > 900000) { showToast('Connexion annulée. Tu peux jouer sans compte.'); return; }
+    try {
+      const r = await call('/auth/v1/token?grant_type=pkce', { method: 'POST', body: JSON.stringify({ auth_code: q.get('code'), code_verifier: go.v }) }); if (!r.ok) throw 0; const o = await r.json(), u = o.user, d = u.user_metadata || {};
+      me = { uid: u.id, name: cleanName(d.given_name || d.name || d.full_name) || 'Joueur', mail: String(u.email || '').slice(0, 120), rev: 0, dirty: 1 }; session(o); keep(); ready = false; showToast('Connecté : ' + me.name);
+    } catch (e) { showToast('La connexion n\'a pas abouti. Réessaie plus tard.'); }
+  }
+  async function token() {   // null : pas de reseau ; '' : session finie
+    if (me.exp - Date.now() > 60000) return me.access;
+    let r; try { r = await call('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: me.refresh }) }); } catch (e) { return null; }
+    if (r.ok) { session(await r.json()); keep(); return me.access; } if (r.status !== 400 && r.status !== 401 && r.status !== 403) return null;
+    forget(); showToast('Ta session a expiré : reconnecte-toi. Ta progression est toujours sur cet appareil.'); return '';
+  }
+  function forget() { me = null; fight = null; snooze = false; ready = false; clearTimeout(timer); keep(); chip(); if (vis('account')) render(); }
+
+  // --- Synchronisation ---
+  function sync() { if (!me || snooze || !OnePage.mine || !saveLoaded) return Promise.resolve(); if (busy) { again = true; return busy; } return busy = work().catch(() => setState('Hors ligne : envoi dès que possible')).finally(() => { busy = null; if (again) { again = false; sync(); } }); }
+  async function work() {
+    clearTimeout(timer); const T = await token(); if (T === null) throw 0; if (!T || !me) return;
+    if (!ready) {
+      setState('Synchronisation…'); const r = await call('/rest/v1/saves?select=rev,data,updated_at', {}, T); if (!r.ok) throw 0; const row = (await r.json())[0]; looked = Date.now(); if (!me) return;
+      if (row && row.rev !== me.rev && row.data && Number.isFinite(row.data.coins)) {   // le compte a avance ailleurs
+        const fresh = !me.rev && !save.stats.games; if (!idle()) { setState('En attente du menu principal'); return; }   // repris par menu()
+        if (fresh || (me.rev && !me.dirty)) await take(row); else { fight = row; show(); return; }
+      } else if (!row) { me.rev = 0; me.dirty = 1; }
+      ready = true;
+    }
+    if (me.dirty) {
+      const now = sign(), r = await call('/rest/v1/rpc/put_save', { method: 'POST', body: '{"p_rev":' + me.rev + ',"p_data":' + now + '}' }, T); if (!r.ok) throw 0; const rev = await r.json(); if (!me) return;
+      if (rev === null) { ready = false; again = true; return; }   // un autre appareil est passe avant : on regarde sa version
+      me.rev = rev; sig = now; me.dirty = sign() === now ? 0 : 1; keep(); if (me.dirty) later();
+    }
+    setState('Progression à jour sur ton compte');
+  }
+  const later = () => { clearTimeout(timer); timer = setTimeout(sync, 4000); };
+  async function take(row) {   // la version du compte remplace celle de l'appareil (gardee de cote dans survivor-save-avant)
+    await storeSet('survivor-save-avant', JSON.stringify(save)); await storeSet('survivor-save', JSON.stringify({ ...row.data, settings: save.settings }));
+    await loadSave(); me.rev = row.rev; me.dirty = 0; keep(); showMainMenu(); sig = sign(); showToast('Progression de ton compte chargée');
+  }
+  function touched() {   // appele a chaque enregistrement
+    if (!me || sig === null) return; if (!me.dirty) { if (sign() === sig) return; me.dirty = 1; keep(); } if (!fight) later();
+  }
+
+  // --- Ecran ---
+  const chip = () => { $('btn-goto-account').hidden = !open && !me; $('account-name').textContent = me ? me.name : 'Compte'; };
+  const info = (o, d) => { const n = o.stats || {}; return `<b>${fmtN(Math.floor(o.coins || 0))} 🪙</b><span>${fmtN(Object.keys(o.achv || {}).length)} succès · ${fmtN(n.games || 0)} parties${d ? '<br>Enregistrée le ' + new Date(d).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }) : ''}</span>`; };
+  function render() {
+    const box = $('account-body'), btn = (a, t, c) => `<button type="button" class="menu-btn ${c || ''}" data-a="${a}">${t}</button>`;
+    if (fight) box.innerHTML = `<h2>Quelle progression garder ?</h2><p>Ton compte et cet appareil ont deux progressions différentes. Elles ne peuvent pas être additionnées : celle que tu ne choisis pas sera remplacée.</p><div class="ac-duo"><div class="ac-pick"><small>Cet appareil</small>${info(save)}${btn('mine', 'Garder celle-ci')}</div><div class="ac-pick"><small>Ton compte</small>${info(fight.data, fight.updated_at)}${btn('theirs', 'Garder celle-ci')}</div></div>${btn('later', 'Décider plus tard', 'secondary')}`;
+    else if (me) box.innerHTML = `<h2>${safeText(me.name)}</h2><p>${safeText(me.mail)}<br><b class="ac-state">${safeText(state || 'Connecté')}</b></p><p>Ton or, tes achats, tes quêtes et tes succès te suivent sur tous les appareils où tu te connectes. Une partie en cours, elle, reste sur l'appareil.</p><div class="ac-btns">${btn('sync', 'Synchroniser maintenant')}${btn('out', 'Se déconnecter', 'secondary')}${btn('del', Date.now() < armed ? 'Confirmer la suppression ?' : 'Supprimer mon compte', 'secondary')}</div>`;
+    else box.innerHTML = `<h2>Joue sur ordi et sur téléphone</h2><p>Avec un compte, tu retrouves ton or, tes achats et tes succès sur tous tes appareils. C'est gratuit et <b>pas obligatoire</b> : sans compte, le jeu est le même et ta progression reste sur cet appareil.</p><div class="ac-btns">${btn('in', 'Continuer avec Google')}${btn('no', 'Jouer sans compte', 'secondary')}</div><p class="ac-small">Google transmet ton nom, ton adresse e-mail et ta photo. Ils ne servent qu'à ton compte, et tu peux tout supprimer quand tu veux.</p>`;
+    box.querySelectorAll('[data-a]').forEach(b => { b.onclick = () => act(b.dataset.a, b); });
+  }
+  async function act(a, b) {
+    if (a === 'in') { b.disabled = true; b.textContent = 'Ouverture de Google…'; try { await signIn(); } catch (e) { render(); showToast('Connexion impossible dans ce navigateur.'); } }
+    else if (a === 'no') showMainMenu();
+    else if (a === 'later') { fight = null; snooze = true; state = 'Choix à faire : touche « Synchroniser maintenant »'; showMainMenu(); }   // la question reviendra au prochain lancement, rien n'est envoye d'ici la
+    else if (a === 'mine') { me.rev = fight.rev; me.dirty = 1; fight = null; ready = true; keep(); render(); sync(); }
+    else if (a === 'theirs') { const row = fight; fight = null; await take(row); ready = true; setState('Progression à jour sur ton compte'); }
+    else if (a === 'sync') { ready = snooze = false; sync(); }
+    else if (a === 'out') { b.disabled = true; if (ready) await sync(); if (!me) return; const T = me.access; forget(); call('/auth/v1/logout?scope=local', { method: 'POST' }, T).catch(() => {}); showToast('Déconnecté. Ta progression reste sur cet appareil.'); }
+    else if (a === 'del') {
+      if (Date.now() > armed) { armed = Date.now() + 6000; render(); return; } armed = 0; b.disabled = true;
+      try { const T = await token(); if (!T) throw 0; const r = await call('/rest/v1/rpc/delete_account', { method: 'POST', body: '{}' }, T); if (!r.ok) throw 0; forget(); showToast('Compte supprimé. Ta progression reste sur cet appareil.'); } catch (e) { render(); showToast('Suppression impossible pour l\'instant. Réessaie plus tard.'); }
+    }
+  }
+  const show = () => { openPage('account', render); };
+  const close = () => fight ? act('later') : showMainMenu();   // quitter la question = decider plus tard
+
+  // --- Demarrage : ne retarde jamais le jeu ---
+  async function start() {
+    sig = sign(); if (!ONLINE.url || window.storage) return; me = read(KEY); if (me && !me.refresh) me = null; chip(); await comeBack(); chip(); sync();
+    try { const r = await call('/auth/v1/settings'); open = r.ok && !!(await r.json()).external.google; } catch (e) { return; } chip();
+    if (open && !me && !read(KEY + '-vu') && vis('main-menu')) { put(KEY + '-vu', 1); show(); }   // propose une seule fois, au menu
+  }
+  document.addEventListener('visibilitychange', () => { if (!me || fight) return; if (document.hidden) { if (me.dirty && ready) sync(); } else if (Date.now() - looked > 30000 && idle()) { ready = false; sync(); } });
+  addEventListener('online', () => sync());
+  $('btn-goto-account').onclick = show;
+  return { start, close, touched, menu: () => { if (me && !ready && !fight && sig !== null && !busy) sync(); }, get me() { return me; } };
+})();
 function spellTag(k) {
   k = String(k);
   if (k.startsWith('f:')) { const f = Object.hasOwn(FUSIONS, k.slice(2)) && FUSIONS[k.slice(2)]; return f ? `<span class="fuse" style="--c:${f.color}">${f.from.map(i => gameIcon(i, weaponConfig[i].color, 17)).join('')}${f.name}</span>` : ''; }
@@ -7714,7 +7839,7 @@ function showMainMenu() {
   updateCoinDisplay();
   document.getElementById('coin-display').style.top = '10px';
   document.getElementById('main-menu').style.display = 'flex';
-  heroAnim.start();
+  heroAnim.start(); Cloud.menu();
 }
 
 // ---------- Cablage des boutons, clavier, pause automatique ----------
@@ -7722,6 +7847,7 @@ document.getElementById('btn-goto-character').onclick = showCharacter;
 document.getElementById('btn-goto-settings').onclick = showSettings;
 document.getElementById('btn-goto-credits').onclick = showCredits;
 document.getElementById('btn-goto-quit').onclick = showQuit;
+document.getElementById('btn-close-account').onclick = closePage;
 ['levels', 'character', 'settings', 'credits'].forEach(n => {
   document.getElementById('btn-close-' + n).onclick = showMainMenu;
 });
@@ -7731,7 +7857,7 @@ document.addEventListener('keydown', e => {
   const vis = id => document.getElementById(id).style.display === 'flex';
   if (e.key === 'Escape') {
     if (vis('quit-confirm')) { closeQuit(); return; }
-    if (['level-select', 'shop', 'codex', 'achv', 'quests', 'character', 'settings', 'credits'].some(vis)) { e.stopPropagation(); Sound.sfx('back'); closePage(); return; }   // stopPropagation : sinon Echap fermerait aussi la pause
+    if (['level-select', 'shop', 'codex', 'achv', 'quests', 'character', 'settings', 'credits', 'account'].some(vis)) { e.stopPropagation(); Sound.sfx('back'); closePage(); return; }   // stopPropagation : sinon Echap fermerait aussi la pause
     if (vis('challenge')) { e.stopPropagation(); Sound.sfx('back'); leaveChallenge(); return; }
     if (vis('weapon-select')) { document.getElementById('btn-back-from-weapons').onclick(); return; }
   }
@@ -8764,7 +8890,7 @@ window.addEventListener('blur', maybeAutoPause);
 // =========================================================
 document.getElementById('one-here').onclick = () => OnePage.take();
 window.addEventListener('keydown', e => { if (!OnePage.mine && !(e.target && e.target.id === 'one-here')) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
-OnePage.open(() => { Promise.all([loadSave(), loadScores()]).then(() => { draw(); showMainMenu(); }); });
+OnePage.open(() => { Promise.all([loadSave(), loadScores()]).then(() => { draw(); showMainMenu(); Cloud.start(); }); });
 </script>
 <script>
 // Version en ligne : mise a jour automatique
