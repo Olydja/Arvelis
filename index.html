@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Arvelis</title>
-<meta name="version" content="2026.12.31-5">
+<meta name="version" content="2026.12.31-6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#0b0a1f">
@@ -1677,6 +1677,7 @@ function pickRandomType() {
 }
 
 let enemies = [], enemyProjectiles = [], enemyIdCounter = 0;
+const SHOT_SPEED = 2.4, SHOT_LIFE = 250;   // tirs du losange : px par image, et duree (portee : 600 px)
 let spawnTimer = 0, gameTime = 0;
 // L'intervalle entre 2 apparitions diminue avec le temps ecoule sur la carte
 // (donc plus de monstres a mesure que la partie avance), avec un plancher.
@@ -3802,7 +3803,7 @@ function update() {
     if (e.shooter && !(e.frozenTimer > 0 || e.stunTimer > 0)) {
       e.shootCooldown--;
       if (e.shootCooldown <= 0 && dist <= e.shootRange) {
-        enemyProjectiles.push({ x: e.x, y: e.y, vx: Math.cos(angleToPlayer) * 4, vy: Math.sin(angleToPlayer) * 4, damage: e.damage, life: 150 });
+        enemyProjectiles.push({ x: e.x, y: e.y, vx: Math.cos(angleToPlayer) * SHOT_SPEED, vy: Math.sin(angleToPlayer) * SHOT_SPEED, damage: e.damage, life: SHOT_LIFE });
         if (coop) coop.shots.push(enemyProjectiles[enemyProjectiles.length - 1]);
         e.shootCooldown = e.fireInterval;
       }
@@ -4223,7 +4224,7 @@ function withLayer(name, active, camX, camY, fn, after) {
 // Un pic de glace cache aussi, en transparence, ce qui passe derriere lui (appele sur un calque)
 function fadeUnderSpikes(list, camX, camY) {
   ctx.globalCompositeOperation = 'destination-out'; ctx.globalAlpha = 1 - BEHIND_ALPHA;
-  list.forEach(sp => drawSpike(sp, camX, camY));
+  list.forEach(sp => faded(iceSpikes.includes(sp) ? 'fadeMine' : 'fadeAllies', () => drawSpike(sp, camX, camY)));
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
 }
 // Ombre au sol : une image reutilisee, bien plus rapide qu'une ellipse calculee par monstre
@@ -4418,6 +4419,25 @@ const fireball = pix(42, 22, 8, (x, y, f) => {
   if (v < 0.05) return null;
   return FIRE[Math.max(0, Math.min(6, Math.floor(v * 7.4 + 0.6 - t * 1.6)))];
 }, '#2a0a14');
+// Tir du losange : eclat de cristal rouge vif, seule couleur reservee au danger, avec un contour sombre et clair pour ressortir sur tous les sols
+const enemyShot = (() => {
+  const n = 4, w = 26, h = 16, cv = document.createElement('canvas'); cv.width = w * n; cv.height = h; const g = cv.getContext('2d'), P = (x, y, c) => { g.fillStyle = c; g.fillRect(x, y, 1, 1); };
+  for (let f = 0; f < n; f++) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const dx = x - 15, dy = Math.abs(y - 7.5), len = dx > 0 ? 9 : 13, half = 6 * (1 - Math.abs(dx) / len), d = half - dy; if (d <= -1.6 || Math.abs(dx) > len + 1) continue;   // pointe courte devant, longue derriere
+    const shine = (x + y + f * 4) % 16 < 3;
+    P(f * w + x, y, d <= -0.6 ? '#16030c' : d <= 0.6 ? '#ffe3d6' : d > 3.4 || shine ? '#ffffff' : y < 7.5 ? '#ff6a5c' : '#e8123f');
+  }
+  return { cv, n, w, h };
+})();
+function drawEnemyShots(camX, camY) {
+  if (!enemyProjectiles.length) return; const halo = enemyHalo('#ff2a4d');
+  for (const p of enemyProjectiles) {
+    const x = p.x - camX, y = p.y - camY, a = Math.atan2(p.vy, p.vx), c = Math.cos(a), s = Math.sin(a), R = 46 + Math.sin(gameTime * 0.25 + p.x * 0.01) * 6;
+    ctx.globalAlpha = 1; ctx.drawImage(halo, x - R / 2, y - R / 2, R, R);
+    for (let j = 3; j >= 1; j--) { ctx.globalAlpha = 0.42 - j * 0.1; px(enemyShot, 0, x - c * j * 9, y - s * j * 9, 30 - j * 5, 19 - j * 3, a); }
+    ctx.globalAlpha = 1; px(enemyShot, gameTime / 5, x, y, 34, 21, a);
+  }
+}
 function drawShots(camX, camY) {
   for (const p of projectiles) {
     const x = p.x - camX, y = p.y - camY, a = Math.atan2(p.vy, p.vx), c = Math.cos(a), s = Math.sin(a);
@@ -4518,6 +4538,15 @@ function drawBossRing(e, ex, ey) {
   ctx.beginPath(); ctx.ellipse(ex, ey, e.size * 0.78, e.size * 0.28, 0, 0, Math.PI * 2); ctx.stroke(); ctx.lineWidth = 1;
 }
 
+// Transparence des sorts (Parametres > Graphismes) : pendant faded(), chaque opacite demandee sur le calque en cours est multipliee.
+// L'acces a globalAlpha n'est redefini que sur les calques qui en ont besoin : a 0 % de transparence, rien ne change.
+let fadeK = 1;
+const ALPHA = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'globalAlpha');
+function faded(key, fn) {
+  const k = Math.max(0.0005, 1 - (save.settings[key] || 0)); if (k === 1) return fn();
+  const c = ctx; if (!c.fades) { c.fades = true; Object.defineProperty(c, 'globalAlpha', { get() { return ALPHA.get.call(this) / fadeK; }, set(v) { ALPHA.set.call(this, v * fadeK); } }); }
+  const a = c.globalAlpha; fadeK = k; c.globalAlpha = a; try { fn(); } finally { fadeK = 1; c.globalAlpha = a; }
+}
 function draw() {
   syncTestHud();
   // Camera bloquee sur l'oeuf pendant l'evenement (elle ne suit plus le joueur)
@@ -4531,6 +4560,7 @@ function draw() {
   // Sorts au sol (sous les personnages)
   const has = id => player.weapons.some(w => w.id === id);
   // Tri par profondeur : "derriere un decor" (transparent) ou "devant" (opaque). Rien n'est dessine deux fois.
+  const mySpikes = new Set(iceSpikes), spikeOf = sp => faded(mySpikes.has(sp) ? 'fadeMine' : 'fadeAllies', () => drawSpike(sp, camX, camY));
   const behindList = [], frontList = [], spikesBehind = [], frontSpikes = [];
   for (const sp of coop ? iceSpikes.concat(coop.spikes()) : iceSpikes) (World.isBehind(sp.x, sp.y, 32, sp.y - 92) ? spikesBehind : frontSpikes).push(sp);
   const hidden = (x, fy, hw, top) => World.isBehind(x, fy, hw, top) || frontSpikes.some(sp => sp.y > fy + 3 && x + hw > sp.x - 32 && x - hw < sp.x + 32 && fy > sp.y - 92 && top < sp.y + 10);
@@ -4548,10 +4578,10 @@ function draw() {
   }
   if (coop) for (const m of coop.mates) place(m.x, m.y + 24, 14, m.y - 30, () => { drawShadow(m.x - camX, m.y - camY + 25, 15, 6); ctx.globalAlpha *= m.down ? 0.45 : 1; drawPlayerBody(m.x - camX, m.y - camY, m); ctx.globalAlpha = 1; });
   const walls = coop ? manual.walls.concat(coop.walls()) : manual.walls;
-  for (const w of walls) for (const b of wallBlocks(w)) place(b.x, b.y + 6, 13, b.y - 42, () => drawWallBlock(w, b, camX, camY));
+  for (const w of walls) for (const b of wallBlocks(w)) place(b.x, b.y + 6, 13, b.y - 42, () => faded(manual.walls.includes(w) ? 'fadeMine' : 'fadeAllies', () => drawWallBlock(w, b, camX, camY)));
   if (walls.length || coop) for (const l of [behindList, frontList]) l.sort((a, b) => a.fy - b.fy);   // le mur passe devant ou derriere les monstres selon leur position
   const playerHidden = hidden(player.x, player.y + 24, 14, player.y - 30);
-  frontSpikes.forEach(sp => drawSpike(sp, camX, camY));
+  frontSpikes.forEach(spikeOf);
   const allies = !!coop && coop.mates.length > 0;
   withLayer('ground', allies || manualActive() || has('tempest') || stormZones.length || behindList.length || spikesBehind.length || has('meteor') || player.weapons.some(w => w.patches) || has('aura') || has('quake') || has('stalagmite') || gAny('zone', 'fire', 'wave', 'mine', 'fall') || gHasFx('ground') || player.weapons.some(w => w.strikes || w.quakes), camX, camY, () => {
   const ground = () => {
@@ -4567,7 +4597,7 @@ function draw() {
   drawSpikeMarks(camX, camY);
   gDrawGround(camX, camY);
   };
-  spikesBehind.forEach(sp => drawSpike(sp, camX, camY)); if (coop) coop.ghosts(ground); ground();
+  spikesBehind.forEach(spikeOf); if (coop) faded('fadeAllies', () => coop.ghosts(ground)); faded('fadeMine', ground);
   // Objets, oeuf, pics et monstres situes derriere un decor : sur ce meme calque, donc attenues avec les sorts
   behindList.forEach(d => d());
   }, () => fadeUnderSpikes(frontSpikes, camX, camY));
@@ -4581,22 +4611,22 @@ function draw() {
       ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); ctx.stroke(); ctx.lineWidth = 1;
     } };
   withLayer('shots', allies || has('telekinesis') || player.weapons.some(w => w.arcs) || linkGroups.length || chips.length || playerHidden || xpOrbs.length || projectiles.length || enemyProjectiles.length || has('sniper') || has('orbit') || gAny('shot', 'spin', 'net', 'beam', 'bolt') || gHasFx('mid'), camX, camY, () => {
-  drawShots(camX, camY);
-  enemyProjectiles.forEach(p => { ctx.fillStyle = 'rgba(2,4,20,0.9)'; ctx.beginPath(); ctx.arc(p.x - camX, p.y - camY, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#2ec4b6'; ctx.beginPath(); ctx.arc(p.x - camX, p.y - camY, 5, 0, Math.PI * 2); ctx.fill(); });
+  faded('fadeMine', () => drawShots(camX, camY));
+  drawEnemyShots(camX, camY);
 
   const mid = () => { drawBeam(camX, camY); drawSynapse(camX, camY); drawTelekinesis(camX, camY); drawOrbit(camX, camY); gDrawMid(camX, camY); };
-  if (coop) coop.ghosts(() => { drawShots(camX, camY); mid(); }); mid();
+  if (coop) faded('fadeAllies', () => coop.ghosts(() => { drawShots(camX, camY); mid(); })); faded('fadeMine', mid);
   for (const c of chips) { ctx.save(); ctx.translate(c.x - camX, c.y - camY); ctx.rotate(c.a + c.t * 0.3); ctx.globalAlpha = 1 - c.t / 30; ctx.fillStyle = '#1a0d08'; ctx.fillRect(-6, -3, 12, 6); ctx.fillStyle = '#b8622f'; ctx.fillRect(-5, -2, 10, 4); ctx.restore(); }
   drawXpOrbs(camX, camY);
   if (playerHidden) drawPlayer();
   }, () => { if (playerHidden) fadeUnderSpikes(frontSpikes.filter(sp => sp.y > player.y + 27), camX, camY); });
   if (!playerHidden) drawPlayer();
-  for (const w of manual.walls) for (const b of wallBlocks(w)) if (b.y + 6 > player.y + 25 && b.y < player.y + 72 && Math.abs(b.x - player.x) < 30) { ctx.globalAlpha = 0.55; drawWallBlock(w, b, camX, camY); ctx.globalAlpha = 1; }   // joueur derriere le mur : visible en transparence
+  for (const w of manual.walls) for (const b of wallBlocks(w)) if (b.y + 6 > player.y + 25 && b.y < player.y + 72 && Math.abs(b.x - player.x) < 30) faded('fadeMine', () => { ctx.globalAlpha = 0.55; drawWallBlock(w, b, camX, camY); ctx.globalAlpha = 1; });   // joueur derriere le mur : visible en transparence
 
   // Sorts en hauteur (au-dessus des personnages)
   withLayer('air', allies || booms.length || gAny('twist', 'fall', 'cloud', 'pillar') || gHasFx('air') || player.weapons.some(w => (w.clouds && (w.clouds.length || w.blasts.length)) || (w.strikes && (w.strikes.length || w.fx.length)) || (w.twisters && w.twisters.length) || (w.blasts && w.blasts.length)), camX, camY, () => {
     const air = () => { drawBooms(camX, camY); drawMeteorSky(camX, camY); drawTornado(camX, camY); drawTempestSky(camX, camY); gDrawAir(camX, camY); };
-    if (coop) coop.ghosts(air); air();
+    if (coop) faded('fadeAllies', () => coop.ghosts(air)); faded('fadeMine', air);
   });
   drawHealthBars(camX, camY); // barres de vie au premier plan
   if (coop) coop.drawNames(camX, camY);
@@ -6218,7 +6248,7 @@ const CREDITS = [
 // ---------- Reglages et statistiques persistantes ----------
 const DEFAULT_SETTINGS = {
   masterVol: 0.8, musicVol: 0.6, sfxVol: 0.8, menuFx: 'high',
-  worldFx: 'high', damageNumbers: true, enemyBars: true, showHud: true, autoPause: true, controls: 'auto', joySide: 'right', screenMode: 'landscape', camera: 'normal', tracker: true
+  worldFx: 'high', damageNumbers: true, enemyBars: true, showHud: true, autoPause: true, controls: 'auto', joySide: 'right', screenMode: 'landscape', camera: 'normal', tracker: true, fadeMine: 0, fadeAllies: 0
 };
 function ensureSettings() { save.settings = Object.assign({}, DEFAULT_SETTINGS, save.settings || {}); }
 function ensureStats() {
@@ -7272,7 +7302,7 @@ const Coop = (() => {
       else if (o.t === 'oeuf') { if (!eggEventUsed) { for (const [k, e] of foe) if (e.type === 'eggHunter') { foe.delete(k); dead.delete(k); pend.delete(k); } eggDone(num(o.v, -1, 1e7)); } }
       else if (o.t === 'ne') for (const a of o.l) born(a); else if (o.t === 'mort') o.l.forEach(k => k < 0 ? die(-k - 1, true) : die(k));
       else if (o.t === 'sol') { for (const k in LISTS) { const l = LISTS[k][0](), del = o.d[k] && new Set(o.d[k]); if (del) for (let i = l.length - 1; i >= 0; i--) if (del.has(l[i].nid)) l.splice(i, 1); for (const a of o.a[k] || []) l.push({ nid: a[0], ...LISTS[k][2](a.slice(1)) }); } }
-      else if (o.t === 'tir') for (const a of o.l) enemyProjectiles.push({ x: a[0], y: a[1], vx: a[2], vy: a[3], damage: a[4], life: 150 });
+      else if (o.t === 'tir') for (const a of o.l) enemyProjectiles.push({ x: a[0], y: a[1], vx: a[2], vy: a[3], damage: a[4], life: SHOT_LIFE });
       else if (o.t === 'xp') gainXp(num(o.v, 0, 1e9)); else if (o.t === 'coffre') chest++; else if (o.t === 'h' && Array.isArray(o.l)) { hold = o.l; S.poll(); }
       else if ((o.t === 'sorts' || o.t === 'lance') && mate(o.s)) readSpells(mate(o.s), o);
       else if (o.t === 'fin') { if (!S.over) { S.over = true; wait(''); endGame(!!o.w); } }
@@ -7686,6 +7716,8 @@ const SETTINGS_SCHEMA = {
     { key: 'worldFx', type: 'seg', label: 'Décor de la carte', desc: 'Densité du décor et effets d\'ambiance (réduis-la si le jeu ralentit)', options: [['low', 'Épuré'], ['medium', 'Moyen'], ['high', 'Riche']] },
     { key: 'damageNumbers', type: 'switch', label: 'Nombres de dégâts', desc: 'Affiche les dégâts infligés au-dessus des ennemis' },
     { key: 'enemyBars', type: 'switch', label: 'Barres de vie des ennemis', desc: 'Les boss gardent toujours leur barre de vie' },
+    { key: 'fadeMine', type: 'range', step: 5, label: 'Transparence de mes sorts', desc: '0 % : normal, 100 % : invisible' },
+    { key: 'fadeAllies', type: 'range', step: 5, label: 'Transparence des sorts alliés', desc: 'En multijoueur, pour mieux voir les tiens' },
     { type: 'fullscreen', label: 'Plein écran', desc: 'Affiche le jeu sur tout l\'écran' }
   ],
   gameplay: [
@@ -7752,7 +7784,7 @@ function renderSettings() {
     const ctl = row.querySelector('.set-ctl');
     if (def.type === 'range') {
       const v = Math.round(save.settings[def.key] * 100);
-      ctl.innerHTML = `<input type="range" class="sd-range" min="0" max="100" value="${v}" style="--p:${v}%"><span class="val">${v}%</span>`;
+      ctl.innerHTML = `<input type="range" class="sd-range" min="0" max="100" step="${def.step || 1}" aria-label="${def.label}" value="${v}" style="--p:${v}%"><span class="val">${v}%</span>`;
       const input = ctl.querySelector('input'), val = ctl.querySelector('.val');
       input.oninput = () => {
         save.settings[def.key] = input.value / 100;
