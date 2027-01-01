@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Arvelis</title>
-<meta name="version" content="2027.01.01-3">
+<meta name="version" content="2027.01.01-4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#0b0a1f">
@@ -2211,6 +2211,22 @@ function healthPackChance() {
   return 0.0025 * (1 + Math.min(gameTime, 108000) / 108000) / rate;
 }
 // Trop de chiffres a la fois : illisible et lent. Au-dela du plafond, les degats sont infliges mais pas affiches.
+// Nombres de degats. Les coups d'un meme sort qui s'enchainent sur un monstre (flammes, aura, tornade...) s'additionnent dans un seul nombre,
+// qui reste au-dessus de lui et grossit tant que ca continue ; les coups espaces gardent chacun le leur.
+const TICK_GAP = { aura: 60, trail: 30 }, tickGap = id => TICK_GAP[id] || 20;   // images au plus entre deux coups cumules
+function showDamage(e, dmg, x, y, id) {
+  if (!save.settings.damageNumbers) return; const t = e.cumul && e.cumul[id], gap = tickGap(id);
+  if (t && t.life > 0 && gameTime >= t.last && gameTime - t.last <= gap) {
+    if (!t.on) { t.on = e; const used = Object.values(e.cumul).filter(q => q !== t && q.on && q.life > 0).map(q => q.row); t.row = 0; while (used.includes(t.row)) t.row++; }   // un etage par sort
+    t.sum += dmg; t.last = gameTime; t.life = gap + 14; t.text = '-' + Math.round(t.sum); return;
+  }
+  if (floatingTexts.length >= maxDamageTexts()) return;
+  const n = { x: x ?? e.x, y: y ?? e.y, text: '-' + Math.round(dmg), life: Math.max(30, id ? gap : 0), sum: dmg, last: gameTime, gap }; floatingTexts.push(n); if (id) (e.cumul ??= {})[id] = n;
+}
+function moveTexts() {
+  for (const t of floatingTexts) { t.life--; if (t.on && t.on.hp > 0 && gameTime - t.last <= t.gap) { const e = t.on; t.x = e.x - t.text.length * 3.2; t.y = e.y - (ENEMY_BODY[e.shape] ? ENEMY_BODY[e.shape][2] : 0.5) * e.size - 12 - liftH(e) - t.row * 13; } else t.y -= 0.5; }   // cumul : juste au-dessus de la barre de vie
+  floatingTexts = floatingTexts.filter(t => t.life > 0);
+}
 function maxDamageTexts() { return perfLite ? 30 : isMobile() ? 60 : 400; }
 // Les boss tiennent 20 a 30 s sous le feu, meme face aux fusions : les coups s'accumulent dans une reserve qui s'ecoule a vitesse limitee.
 // Rien n'est retire aux gros coups espaces ; seul le surplus d'un equipement trop puissant est perdu. Au bout de 22 s de combat le boss
@@ -2242,12 +2258,12 @@ function damageEnemy(idx, dmg, hitX, hitY, weaponId) {
   if (e.link && !e.link.web && !sharingDamage) dmg = shareDamage(e, dmg, weaponId);   // ennemi relie par la Synapse evoluee : il n'en prend que sa part
   if (e.isBoss) {
     if (coop && !coop.host) { coop.hit(e, dmg); trackDamage(weaponId, Math.min(dmg, e.maxHp * 0.002, Math.max(0, e.hp))); } else trackDamage(weaponId, bossHit(e, dmg, weaponId));   // invite : l'hote tient les comptes et renvoie la vie du boss
-    if (save.settings.damageNumbers && floatingTexts.length < maxDamageTexts()) floatingTexts.push({ x: hitX ?? e.x, y: hitY ?? e.y, text: '-' + Math.round(dmg), life: 30 });
+    showDamage(e, dmg, hitX, hitY, weaponId);
     return false;
   }
   trackDamage(weaponId, Math.min(dmg, Math.max(0, e.hp)));   // les degats au-dela de la vie restante ne comptent pas dans les recapitulatifs
   e.hp -= dmg;
-  if (save.settings.damageNumbers && floatingTexts.length < maxDamageTexts()) floatingTexts.push({ x: hitX ?? e.x, y: hitY ?? e.y, text: '-' + Math.round(dmg), life: 30 });
+  showDamage(e, dmg, hitX, hitY, weaponId);
   if (coop && !coop.host) coop.hit(e, dmg);
   if (e.hp > 0) return false;
   runQuest.kills++; tally('kills', e.type); if (weaponId) credit(sourceKey(weaponId), 'kills', 1);
@@ -4101,8 +4117,7 @@ function update() {
     if (Math.hypot(c.x - player.x, c.y - player.y) < 32) { bossCrates.splice(i, 1); if (!c.silver) runQuest.crates++; tally('items', c.silver ? 'silver' : 'chest'); if (coop) { coop.take('c', c); continue; } if (c.silver) openSilver(); else openCrateReward(); return; }
   }
 
-  floatingTexts.forEach(t => { t.y -= 0.5; t.life--; });
-  floatingTexts = floatingTexts.filter(t => t.life > 0);
+  moveTexts();
 
   if (testInvincible) player.hp = player.maxHp;
   if (player.hp <= 0 && !(coop && coop.fall())) { endGame(false); return; }

@@ -1,4 +1,4 @@
-// Arvelis 2027.01.01-3 : prend toujours la derniere version en ligne ; sans internet, ressort la derniere copie gardee
+// Arvelis 2027.01.01-4 : prend toujours la derniere version en ligne ; sans internet, ressort la derniere copie gardee
 const CACHE = 'arvelis';
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'multi.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'])).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
