@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Arvelis</title>
-<meta name="version" content="2027.01.01-5">
+<meta name="version" content="2027.01.01-6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#0b0a1f">
@@ -2339,9 +2339,9 @@ const weaponConfig = {
   },
   trail: {
     shop: 0.52, power: 0.77, name: 'Traînée ardente', color: '#ff7b00', desc: "Laisse un tapis de flammes derrière le personnage",
-    base: { radius: 30, tickDamage: 3, tickInterval: 15, duration: 120, dropInterval: 12 },
-    perLevel: { radius: 3, tickDamage: 1, tickInterval: -0.5, duration: 10, dropInterval: -0.5 },
-    mins: { tickInterval: 6, dropInterval: 4 },
+    base: { radius: 30, tickDamage: 9, tickInterval: 15, duration: 120 },
+    perLevel: { radius: 3, tickDamage: 4.6, tickInterval: -0.5, duration: 10 },
+    mins: { tickInterval: 6 },
     evolvedName: 'Traînée infernale', evolvedDesc: "Les ennemis continuent de brûler après leur passage",
     evolvedBonus: { burnDamage: 4, burnTicks: 4, burnInterval: 20 }
   },
@@ -2419,7 +2419,7 @@ const statLabels = {
   radius: 'Rayon', tickDamage: 'Dégâts/tic', tickInterval: 'Fréquence',
   damage: 'Dégâts', cooldown: 'Cadence de tir', range: 'Portée', speed: 'Vitesse projectile',
   splashRadius: 'Rayon d\'explosion', size: 'Taille', hitCooldown: 'Délai entre impacts',
-  duration: 'Durée des flammes', dropInterval: 'Fréquence de dépôt',
+  duration: 'Durée des flammes',
   lifetime: 'Durée', spikeTime: 'Durée du pic', jump: 'Distance de rebond'
 };
 
@@ -2478,7 +2478,7 @@ function createWeaponInstance(id) {
   if (id === 'orbit') { w.angleOffset = 0; w.hitMap = {}; }
   if (id === 'aura') { w.tickTimer = 0; }
   if (id === 'sniper') { w.beamAngle = null; w.beamTimer = 0; }
-  if (id === 'trail') { w.patches = []; w.dropTimer = 0; }
+  if (id === 'trail') { w.patches = []; w.dropTimer = 0; w.tickTimer = 0; }
   if (id === 'meteor') { w.strikes = []; w.marks = []; w.fx = []; }
   if (id === 'tornado') { w.twisters = []; }
   if (id === 'stalagmite') { w.pending = []; }
@@ -3210,23 +3210,19 @@ function drawBlasts(w, camX, camY) {
   }
 }
 
-// Tapis de flammes. T : caracteristiques des flammes ; une flaque peut avoir son propre rayon (r) et ses degats (dmg)
+// Tapis de flammes : toutes les flaques d'un sort forment une seule zone. Un monstre y prend un seul coup par tic, quel que soit le nombre de flaques
+// sous ses pieds. T : caracteristiques des flammes ; une flaque peut avoir son propre rayon (r) et ses degats (dmg, la plus forte compte).
+const TRAIL_DROP = 10;   // images entre deux flaques deposees en marchant : fixe, c'est seulement la finesse du tapis
 function updatePatches(w, T) {
   const gone = [], licked = gOf(w) && new Set();
-  for (let p = w.patches.length - 1; p >= 0; p--) {
-    const patch = w.patches[p];
-    patch.life--;
-    if (patch.life <= 0) { gone.push(patch); w.patches.splice(p, 1); continue; }
-    patch.tickTimer--;
-    if (patch.tickTimer <= 0) {
-      patch.tickTimer = T.tickInterval;
-      for (let i = enemies.length - 1; i >= 0; i--) {
-        const e = enemies[i];
-        if (Math.hypot(e.x - patch.x, e.y - patch.y) <= (patch.r || T.radius) + e.size / 2) {
-          if (T.burnTicks) e.burn = { ticksLeft: T.burnTicks, dmgPerTick: T.burnDamage, interval: T.burnInterval, timer: T.burnInterval };
-          damageEnemy(i, patch.dmg || T.tickDamage, e.x, e.y, 'trail'); if (licked) licked.add(e);
-        }
-      }
+  for (let p = w.patches.length - 1; p >= 0; p--) if (--w.patches[p].life <= 0) gone.push(...w.patches.splice(p, 1));
+  w.tickTimer = (w.tickTimer || 0) - castRate();
+  if (w.tickTimer <= 0 && w.patches.length) {
+    w.tickTimer = T.tickInterval;
+    for (let i = enemies.length - 1; i >= 0; i--) {
+      const e = enemies[i]; let dmg = 0; for (const p of w.patches) { const d = p.dmg || T.tickDamage; if (d > dmg && Math.hypot(e.x - p.x, e.y - p.y) <= (p.r || T.radius) + e.size / 2) { dmg = d; if (!p.dmg) break; } }
+      if (!dmg) continue; if (T.burnTicks) e.burn = { ticksLeft: T.burnTicks, dmgPerTick: T.burnDamage, interval: T.burnInterval, timer: T.burnInterval };
+      damageEnemy(i, dmg, e.x, e.y, 'trail'); if (licked) licked.add(e);
     }
   }
   if (!licked) return;
@@ -3242,7 +3238,7 @@ function blazeDrop(w, x, y, big, splash) {
   const T = w.fuse.T, r = big ? splash * 0.62 : T.radius * 0.62, max = Math.round(T.duration * (big ? 0.8 : 0.6)), near = big ? 46 : 26;
   const old = w.patches.find(p => p.big === big && Math.hypot(p.x - x, p.y - y) < near);
   if (old) { old.life = Math.max(old.life, old.max - 10); return; }
-  w.patches.push({ x, y, r, big, max, life: max, tickTimer: 0, dmg: T.tickDamage * (big ? 1 : 0.7) });
+  w.patches.push({ x, y, r, big, max, life: max, dmg: T.tickDamage * (big ? 1 : 0.7) });
   if (w.patches.length > BLAZE_MAX) w.patches.shift();
 }
 // Boss le plus proche visible a l'ecran
@@ -3449,7 +3445,7 @@ const oldFuse = w => w.fuse && !w.fuse.G ? w.fuse : null;        // premieres fu
 const gOn = (w, ev, ...a) => { const C = gOf(w); if (C && C.G[ev]) gRun(C, C.G[ev], ...a); };
 // Force du sort greffe : ses achats en boutique comptent donc aussi
 const AURA_BEAT = 13 / 27, AURA_HIT = 18 / 40.4;   // fusions de l'aura : reglees pour des coups deux fois plus frequents et plus faibles, elles gardent ce rythme
-const G_REF = { aura: w => w.tickDamage * AURA_HIT * 2.4, orbit: w => w.damage * 1.2, sniper: w => w.damage * 0.4, rocket: w => w.damage * 0.75, trail: w => w.tickDamage * 4.5, meteor: w => w.damage * 0.45, tornado: w => w.damage * 4,
+const G_REF = { aura: w => w.tickDamage * AURA_HIT * 2.4, orbit: w => w.damage * 1.2, sniper: w => w.damage * 0.4, rocket: w => w.damage * 0.75, trail: w => w.tickDamage * 1.09, meteor: w => w.damage * 0.45, tornado: w => w.damage * 4,
   stalagmite: w => w.damage * 0.55, quake: w => w.damage * 0.5, telekinesis: w => w.damage * 0.9, synapse: w => w.damage * 0.75, lightning: w => w.damage * 0.45, tempest: w => w.damage * 1.5 };
 function graftFuse(kind, a, b) {
   const R = FUSIONS[kind];
@@ -3768,10 +3764,10 @@ function updateWeapons() {
     } else if (w.id === 'trail') {
       // Depose une nouvelle flaque de feu a intervalle regulier, tant que le joueur bouge
       if (player.moving) {
-        w.dropTimer -= cast;
+        w.dropTimer--;
         if (w.dropTimer <= 0) {
-          w.patches.push({ x: player.x, y: player.y, life: w.duration, tickTimer: 0 }); gOn(w, 'drop', player.x, player.y);
-          w.dropTimer = w.dropInterval;
+          w.patches.push({ x: player.x, y: player.y, life: w.duration }); gOn(w, 'drop', player.x, player.y);
+          w.dropTimer = TRAIL_DROP;
         }
       }
       updatePatches(w, w);
@@ -6511,11 +6507,11 @@ function ensureStats() {
     if (save.permaUpgrades) delete save.permaUpgrades[id];
     if (save.codex) for (const t of ['spells', 'evos']) if (save.codex[t]) delete save.codex[t][id];
   }
-  // La tornade et l'orage n'ont plus de delai : l'or depense sur leur cadence est rembourse
-  for (const id of ['tornado', 'tempest']) {
-    const u = (save.permaUpgrades || {})[id]; if (!u || !u.cooldown) continue;
-    for (let n = 0; n < u.cooldown; n++) save.coins += Math.ceil(12 * Math.pow(1.13, n));
-    delete u.cooldown;
+  // Ameliorations retirees de la boutique (delai de la tornade et de l'orage, frequence de depot des flammes) : l'or depense est rembourse
+  for (const [id, key] of [['tornado', 'cooldown'], ['tempest', 'cooldown'], ['trail', 'dropInterval']]) {
+    const u = (save.permaUpgrades || {})[id]; if (!u || !u[key]) continue;
+    for (let n = 0; n < u[key]; n++) save.coins += Math.ceil(12 * Math.pow(1.13, n));
+    delete u[key];
   }
   if (!save.achv) save.achv = {};
   if (!Array.isArray(save.track)) save.track = [];
@@ -7739,7 +7735,7 @@ const STAT_DESC = {
   speed: "Vitesse de déplacement des projectiles",
   splashRadius: "Zone d'effet de l'explosion", radius: "Rayon de la zone d'effet",
   tickDamage: "Dégâts infligés à chaque impulsion", tickInterval: "Délai entre deux impulsions (plus bas = mieux)", size: "Taille des orbes",
-  hitCooldown: "Délai entre deux touches sur un même ennemi", duration: "Durée de vie des flammes", dropInterval: "Fréquence de dépôt (plus bas = plus dense)",
+  hitCooldown: "Délai entre deux touches sur un même ennemi", duration: "Durée de vie des flammes",
   jump: "Distance maximale entre deux ennemis pour rebondir", lifetime: "Durée pendant laquelle le sort reste actif", spikeTime: "Temps pendant lequel le pic de glace reste sur le terrain"
 };
 const GLOBAL_COLORS = { goldGain: '#ffd48a', xpGain: '#b9a4ff', maxHp: '#ff7ad9', regen: '#5ff0e2' };
