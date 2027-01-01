@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Arvelis</title>
-<meta name="version" content="2027.01.01-1">
+<meta name="version" content="2027.01.01-2">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#0b0a1f">
@@ -609,6 +609,9 @@
   .ch-stage .hero-halo { top: 0; width: 100%; opacity: .45; }
   .ch-stage .hero-wrap { bottom: 20%; }
   .ch-stage .hero-wrap canvas { height: clamp(210px, calc(34 * var(--vh)), 300px); }
+  .sk-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; z-index: 4; } .sk { width: 36px; height: 36px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); background: var(--c); cursor: pointer; padding: 0; transition: .15s; } .sk:hover { transform: scale(1.1); } .sk.on { border-color: #fff; box-shadow: 0 0 0 3px #0d0f2c, 0 0 0 5px #5ff0e2; }
+  #char-skins { max-width: 200px; } body.mobile #char-skins { max-width: none; }
+  .co-pl canvas { width: 40px; height: 44px; image-rendering: pixelated; } #co-skins small { display: block; width: 100%; text-align: center; color: var(--sd-muted); }
   .ch-ctrl { display: flex; gap: 8px; z-index: 4; }
   .ch-ctrl button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--sd-line); background: rgba(14,16,46,.8); color: var(--sd-text); cursor: pointer; font-size: 16px; transition: .2s; }
   .ch-ctrl button.wide { width: auto; padding: 0 16px; border-radius: 999px; font: inherit; font-size: 13px; letter-spacing: .06em; }
@@ -874,7 +877,7 @@
     </div>
     <div id="co-room" hidden>
       <div class="sd-panel co-box"><p>Code de la partie</p><div class="co-row"><span id="co-code"></span><button class="menu-btn secondary" id="co-copy">Copier le code</button></div></div>
-      <div class="sd-panel co-box"><div class="shop-tabs" id="co-modes"><button type="button" class="shop-tab-btn" data-c="">Partie normale</button><button type="button" class="shop-tab-btn" data-c="1">Challenge</button></div><p id="co-mode"></p><div class="shop-tabs" id="co-maps"></div><div id="co-players"></div></div>
+      <div class="sd-panel co-box"><div class="shop-tabs" id="co-modes"><button type="button" class="shop-tab-btn" data-c="">Partie normale</button><button type="button" class="shop-tab-btn" data-c="1">Challenge</button></div><p id="co-mode"></p><div class="shop-tabs" id="co-maps"></div><div id="co-players"></div><div class="sk-row" id="co-skins" role="group" aria-label="Couleur de ta tenue"></div></div>
       <div class="co-box co-row" style="justify-content:center"><button class="menu-btn" id="co-go">Lancer la partie</button><button class="menu-btn secondary" id="co-leave">Quitter le salon</button></div>
     </div>
   </div>
@@ -971,6 +974,7 @@
           <button class="wide" id="char-walk">Marche</button>
           <button id="char-next" aria-label="Tourner à droite">▶</button>
         </div>
+        <div class="sk-row" id="char-skins" role="group" aria-label="Couleur de la tenue"></div>
       </section>
       <div class="ch-col">
         <section class="ch-box sd-panel"><h3>Statistiques</h3><div class="ch-stats" id="ch-stats"></div></section>
@@ -1274,6 +1278,38 @@ for (const dir in playerSpriteData) {
     return img;
   });
 }
+
+// ---------- Couleur de la tenue : le chapeau et les vetements (les seules parties violettes) sont reteints a la volee ----------
+// Cinq nuances par couleur, de l'ombre a la lumiere. Les images reteintes sont gardees en memoire. Choix : ecran Personnage et salon multijoueur
+const SKINS = {
+  violet: { name: 'Violet', dot: '#7d48a6' },
+  rouge: { name: 'Rouge', dot: '#cf2f3f', ramp: ['#25050a', '#5a0c17', '#94182a', '#cf2f3f', '#ff7a70'] },
+  vert: { name: 'Vert', dot: '#27a155', ramp: ['#041a0d', '#0b4023', '#146b38', '#27a155', '#7fe08c'] },
+  blanc: { name: 'Blanc', dot: '#eef1fa', ramp: ['#3c4058', '#8087a6', '#b6bdd6', '#e2e7f4', '#ffffff'] },
+  noir: { name: 'Noir', dot: '#23232e', ramp: ['#050509', '#111118', '#20202b', '#353544', '#666680'] },
+  bleu: { name: 'Bleu', dot: '#3473ea', ramp: ['#060d30', '#0e2070', '#1b3fb5', '#3473ea', '#84bbff'] },
+  jaune: { name: 'Jaune', dot: '#efb722', ramp: ['#361d04', '#7d4a08', '#bd7f10', '#efb722', '#fff08a'] },
+  rose: { name: 'Rose', dot: '#f87bb6', ramp: ['#3d0d2a', '#8d245e', '#d1478f', '#f87bb6', '#ffc4e0'] }
+};
+const skinOk = s => typeof s === 'string' && Object.hasOwn(SKINS, s) ? s : 'violet', skinCache = new WeakMap();
+function skinImg(img, skin) {
+  const S = SKINS[skin]; if (!S || !S.ramp || !img || !img.complete || !img.naturalWidth) return img;
+  let all = skinCache.get(img); if (!all) skinCache.set(img, all = {}); if (all[skin]) return all[skin];
+  const w = img.naturalWidth, h = img.naturalHeight, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'); g.drawImage(img, 0, 0);
+  const d = g.getImageData(0, 0, w, h), p = d.data, at = [0.10, 0.24, 0.34, 0.45, 0.58], C = S.ramp.map(c => [1, 3, 5].map(k => parseInt(c.slice(k, k + 2), 16)));
+  for (let i = 0; i < p.length; i += 4) {
+    if (p[i + 3] < 20) continue; const r = p[i] / 255, v = p[i + 1] / 255, b = p[i + 2] / 255, M = Math.max(r, v, b), D = M - Math.min(r, v, b); if (M <= 0.1 || M >= 0.68 || D / M <= 0.3) continue;
+    const H = 60 * (M === r ? ((v - b) / D + 6) % 6 : M === v ? (b - r) / D + 2 : (r - v) / D + 4); if (H < 246 || H > 324) continue;   // ni violet, ni pourpre : peau, cheveux, oreilles, galon dore
+    const m = Math.min(at[4], Math.max(at[0], M)); let k = 0; while (k < 3 && m > at[k + 1]) k++; const f = (m - at[k]) / (at[k + 1] - at[k]); for (let j = 0; j < 3; j++) p[i + j] = Math.round(C[k][j] + (C[k + 1][j] - C[k][j]) * f);
+  }
+  g.putImageData(d, 0, 0); cv.complete = true; cv.naturalWidth = w; cv.naturalHeight = h; return all[skin] = cv;
+}
+// Pastilles de choix, communes a l'ecran Personnage et au salon
+function skinPicker(box, now, pick) {
+  box.innerHTML = Object.keys(SKINS).map(k => `<button type="button" class="sk${k === now ? ' on' : ''}" data-k="${k}" style="--c:${SKINS[k].dot}" title="${SKINS[k].name}" aria-label="Tenue : ${SKINS[k].name}" aria-pressed="${k === now}"></button>`).join('');
+  box.querySelectorAll('.sk').forEach(b => { b.onclick = () => { Sound.sfx('click'); pick(b.dataset.k); }; });
+}
+function setSkin(k) { save.skin = skinOk(k); player.skin = save.skin; writeSave(); }
 
 // Convertit un vecteur de deplacement (dx,dy) en une des 8 directions de sprite.
 // L'ecran a Y qui augmente vers le bas, donc dy>0 = "bas".
@@ -4358,9 +4394,9 @@ function drawEgg(camX, camY) {
   ctx.strokeStyle = '#8d5524'; ctx.lineWidth = 2; ctx.strokeRect(ex - 15, ey - 20, 30, 40); ctx.lineWidth = 1;
 }
 function drawPlayerBody(px, py, player = me) {
-  const sprite = player.moving
+  const sprite = skinImg(player.moving
     ? playerSprites[player.facing][Math.min(player.animFrame, playerSprites[player.facing].length - 1)]
-    : playerIdleSprites[player.facing];
+    : playerIdleSprites[player.facing], player.skin);
   if (sprite && sprite.complete && sprite.naturalWidth > 0) {
     ctx.imageSmoothingEnabled = false;
     const dispH = 56;
@@ -5598,7 +5634,7 @@ function resetRunState() {
   runStats = { damage: {}, healing: {}, healthPackHealing: 0, src: {} };
   runQuest = { kills: 0, bosses: 0, evolutions: 0, eggs: 0, crates: 0 };
   eggState = newEgg();
-  eggEventUsed = false; resetEvents();
+  player.skin = skinOk(save.skin); eggEventUsed = false; resetEvents();
   layCrates(); newRunTools();
   document.getElementById('egg-ui').style.display = 'none'; document.getElementById('egg-tier').classList.remove('on');
   updateCoinDisplay();
@@ -6824,6 +6860,7 @@ function makeSpriteAnimator(canvas, getState, scale) {
     let img;
     if (st.walking) { acc += dt; if (acc > 110) { acc = 0; frame++; } const arr = playerSprites[st.dir]; img = arr[frame % arr.length]; }
     else img = playerIdleSprites[st.dir];
+    img = skinImg(img, save.skin);
     if (img && img.complete && img.naturalWidth) {
       const sw = img.naturalWidth * scale, sh = img.naturalHeight * scale;
       g.drawImage(img, (canvas.width - sw) / 2, canvas.height - sh, sw, sh);
@@ -7335,22 +7372,25 @@ const Coop = (() => {
     $('co-mode').innerHTML = room.ch ? '<b>Mode challenge</b> : la carte ne finit jamais, tenez le plus longtemps possible. Un seul score pour toute l\'équipe.' : room.host ? '' : 'Partie normale';
     $('co-code').textContent = room.code; $('co-maps').hidden = !room.host; $('co-go').hidden = !room.host;
     $('co-maps').innerHTML = ''; if (room.host) LEVELS.forEach((l, i) => { if (!mapOpen(i)) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'shop-tab-btn' + (i === room.map ? ' active' : ''); b.textContent = LEVEL_ENVS[i].name; b.onclick = () => { room.map = i; roster(); render(); }; $('co-maps').append(b); });
-    $('co-players').innerHTML = Array.from({ length: COOP_MAX }, (_, i) => { const p = room.list[i]; return p ? `<div class="co-pl" style="--c:${COOP_COLORS[p.slot]}"><i></i><b>${safeText(p.name)}</b><small>${p.slot === 0 ? 'Hôte' : 'Prêt'}${p.slot === room.me ? ' (toi)' : ''}</small></div>` : '<div class="co-pl free"><i></i><b>Place libre</b></div>'; }).join('');
+    $('co-players').innerHTML = Array.from({ length: COOP_MAX }, (_, i) => { const p = room.list[i]; return p ? `<div class="co-pl" style="--c:${COOP_COLORS[p.slot]}"><canvas width="51" height="56" data-s="${p.skin}"></canvas><i></i><b>${safeText(p.name)}</b><small>${p.slot === 0 ? 'Hôte' : 'Prêt'}${p.slot === room.me ? ' (toi)' : ''}</small></div>` : '<div class="co-pl free"><i></i><b>Place libre</b></div>'; }).join('');
+    $('co-players').querySelectorAll('canvas').forEach(c => { const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(skinImg(playerIdleSprites.bas, c.dataset.s), 0, 0); });
+    const own = room.list.find(p => p.slot === room.me); $('co-skins').hidden = !own; if (own) { skinPicker($('co-skins'), own.skin, k => { own.skin = k; setSkin(k); if (room.host) roster(); else if (room.link) room.link.send({ t: 'tenue', c: k }); render(); }); $('co-skins').insertAdjacentHTML('afterbegin', '<small>Couleur de ta tenue</small>'); }
     $('co-go').disabled = room.list.length < 2;
     if (room.host) say(room.list.length < 2 ? 'Donne ce code à tes amis. Ils le tapent dans « Multijoueur », puis « Rejoindre ».' : 'Tout le monde est là ? Lance la partie.'); else if (room.link && room.link.open) say('En attente : l\'hôte va lancer la partie.');
   }
-  const linkEvents = r => ({ open: L => { if (room !== r) return; if (r.host) { if (r.playing) return L.close(); r.list.push({ slot: L.slot, name: L.name }); r.list.sort((a, b) => a.slot - b.slot); roster(); render(); Sound.sfx('click'); } else { clearTimeout(r.timer); r.link = L; render(); } },
+  const linkEvents = r => ({ open: L => { if (room !== r) return; if (r.host) { if (r.playing) return L.close(); r.list.push({ slot: L.slot, name: L.name, skin: L.skin || Object.keys(SKINS).find(k => !r.list.some(p => p.skin === k)) }); r.list.sort((a, b) => a.slot - b.slot); roster(); render(); Sound.sfx('click'); } else { clearTimeout(r.timer); r.link = L; render(); } },
     msg: (L, o) => { if (room === r) message(L, o); }, bin: (L, d) => { if (room === r && !r.host && coop) coop.snapshot(d); },
     close: L => { if (room !== r) return; if (r.host) lost(L); else hostGone(); } });
   function create() {
-    if (!needName() || room) return; const code = coopNewCode(), c = cfg(), r = room = { host: true, code, me: 0, map: selectedMap, ch: wantCh && challengeOpen(selectedMap), list: [{ slot: 0, name: save.pseudo }], links: new Map(), playing: false }, id = coopNewCode() + coopNewCode(), by = new Map(); r.id = id;
+    if (!needName() || room) return; const code = coopNewCode(), c = cfg(), r = room = { host: true, code, me: 0, map: selectedMap, ch: wantCh && challengeOpen(selectedMap), list: [{ slot: 0, name: save.pseudo, skin: skinOk(save.skin) }], links: new Map(), playing: false }, id = coopNewCode() + coopNewCode(), by = new Map(); r.id = id;
     r.sig = coopSignal(c, code, m => {
       if (room !== r || !m || typeof m !== 'object') return;
       if (m.k === 'join' && typeof m.from === 'string' && !by.has(m.from)) {
         const no = t => r.sig.send({ k: 'non', to: m.from, from: id, why: t });
         if (m.v !== VERSION) return no('Vous n\'avez pas la même version du jeu. Rechargez tous les deux la page.'); if (r.playing) return no('La partie a déjà commencé.');
         let slot = 1; while (slot < COOP_MAX && r.links.has(slot)) slot++; if (slot >= COOP_MAX) return no('La partie est complète (4 joueurs).');
-        const L = coopLink(c, r.sig, id, m.from, true, linkEvents(r)); L.slot = slot; L.name = cleanName(m.name) || 'Joueur ' + (slot + 1); r.links.set(slot, L); by.set(m.from, L);
+        const L = coopLink(c, r.sig, id, m.from, true, linkEvents(r)); L.slot = slot; L.name = cleanName(m.name) || 'Joueur ' + (slot + 1); L.skin = m.skin ? skinOk(m.skin) : '';   // jamais choisi : une couleur libre
+        r.links.set(slot, L); by.set(m.from, L);
         r.sig.send({ k: 'oui', to: m.from, from: id });
       } else if (m.to === id && by.has(m.from)) by.get(m.from).signal(m);
     }, s => { if (room === r && s !== 'ok' && !r.playing) say('Connexion au service de mise en relation…'); else if (room === r) render(); });
@@ -7366,13 +7406,13 @@ const Coop = (() => {
       if (m.k === 'non') fail(String(m.why || 'Impossible de rejoindre cette partie.').slice(0, 160));
       else if (m.k === 'oui' && !L) { clearTimeout(r.timer); r.timer = setTimeout(() => fail('La partie est trouvée, mais la connexion n\'aboutit pas. Réessayez.'), 25000); say('Partie trouvée, connexion…'); L = coopLink(c, r.sig, id, m.from, false, linkEvents(r)); r.link = L; }
       else if (L && m.from === L.to) L.signal(m);
-    }, s => { if (room !== r) return; if (s === 'ok') { if (!asked) { asked = true; r.sig.send({ k: 'join', from: id, name: save.pseudo, v: VERSION }); } } else if (!L) say('Connexion au service de mise en relation…'); });
+    }, s => { if (room !== r) return; if (s === 'ok') { if (!asked) { asked = true; r.sig.send({ k: 'join', from: id, name: save.pseudo, skin: save.skin || '', v: VERSION }); } } else if (!L) say('Connexion au service de mise en relation…'); });
   }
   function leave() {   // quitter le salon (et la partie)
     const r = room; if (!r) return; room = null; coop = null; clearTimeout(r.timer); wait(''); for (const L of r.host ? [...r.links.values()] : r.link ? [r.link] : []) { L.send({ t: 'bye' }); setTimeout(() => L.close(), 60); } setTimeout(() => r.sig.close(), 500);
   }
   const tellAll = o => { for (const L of room.links.values()) L.send(o); };
-  function roster() { tellAll({ t: 'salon', map: room.map, c: room.ch ? 1 : 0, l: room.list.map(p => [p.slot, p.name]) }); for (const [s, L] of room.links) L.send({ t: 'toi', s }); }
+  function roster() { tellAll({ t: 'salon', map: room.map, c: room.ch ? 1 : 0, l: room.list.map(p => [p.slot, p.name, p.skin]) }); for (const [s, L] of room.links) L.send({ t: 'toi', s }); }
   function lost(L) {
     if (room.links.get(L.slot) !== L) return; room.links.delete(L.slot); const p = room.list.find(p => p.slot === L.slot); room.list = room.list.filter(q => q !== p); if (!p) return;
     if (coop) { coop.gone(L.slot); showToast(p.name + ' a quitté la partie'); } roster(); if ($('coop').style.display === 'flex') render();
@@ -7383,15 +7423,15 @@ const Coop = (() => {
   }
   function message(L, o) {
     if (o.t === 'bye') return L.close(); if (o.t === 'ping') return;
-    if (room.host) { if (coop) coop.fromGuest(L.slot, o); return; }
-    if (o.t === 'salon' && Array.isArray(o.l)) { room.map = num(o.map, 0, LEVELS.length - 1) | 0; room.ch = !!o.c; room.list = o.l.slice(0, COOP_MAX).map(p => ({ slot: num(p[0], 0, 3) | 0, name: cleanName(p[1]) || 'Joueur' })); if (coop) coop.roster(room.list); if ($('coop').style.display === 'flex') render(); }
+    if (room.host) { if (o.t === 'tenue') { const p = room.list.find(p => p.slot === L.slot); if (p && !room.playing) { p.skin = skinOk(o.c); roster(); if ($('coop').style.display === 'flex') render(); } } else if (coop) coop.fromGuest(L.slot, o); return; }
+    if (o.t === 'salon' && Array.isArray(o.l)) { room.map = num(o.map, 0, LEVELS.length - 1) | 0; room.ch = !!o.c; room.list = o.l.slice(0, COOP_MAX).map(p => ({ slot: num(p[0], 0, 3) | 0, name: cleanName(p[1]) || 'Joueur', skin: skinOk(p[2]) })); if (coop) coop.roster(room.list); if ($('coop').style.display === 'flex') render(); }
     else if (o.t === 'toi') { room.me = num(o.s, 1, 3) | 0; if ($('coop').style.display === 'flex') render(); }
     else if (o.t === 'go') begin(); else if (coop) coop.fromHost(o);
   }
   function launch() { if (!room || !room.host || room.list.length < 2) return; room.playing = true; roster(); tellAll({ t: 'go' }); begin(); }
   function begin() {
     if (document.activeElement) document.activeElement.blur(); coop = null; currentLevelIndex = room.map; challenge = !!room.ch; hideAllOverlays(); resetRunState(); player.down = false;
-    coop = session(); player.x = coop.me * 60 - (room.list.length - 1) * 30; player.px = player.x; showWeaponSelect(); coop.poll();
+    coop = session(); player.skin = (room.list.find(p => p.slot === room.me) || {}).skin; player.x = coop.me * 60 - (room.list.length - 1) * 30; player.px = player.x; showWeaponSelect(); coop.poll();
   }
   setInterval(() => { if (!room) return; const all = room.host ? [...room.links.values()] : room.link ? [room.link] : []; for (const L of all) if (L.open) { L.send({ t: 'ping' }); if (Date.now() - L.seen > 20000) L.close(); } }, 2500);
   setInterval(() => { if (coop) coop.poll(); }, 100);
@@ -7404,7 +7444,7 @@ const Coop = (() => {
     const r = room, busy = new Map(room.list.map(p => [p.slot, 'arme'])); let hold = [...busy], mine = 'arme', since = Date.now(), frame = 0, chest = 0, silver = 0, xp = 0, seq = 0, nid = 0, revive = 0, sig = '', dirty = true;
     const say = o => { if (S.host) { for (const L of r.links.values()) L.send(o); } else if (r.link) r.link.send(o); };
     S.roster = list => { S.mates = list.filter(p => p.slot !== S.me).map(p => S.mates.find(m => m.slot === p.slot) || newMate(p)); };
-    const newMate = p => ({ slot: p.slot, name: p.name, x: p.slot * 60 - (n0 - 1) * 30, y: 0, tx: p.slot * 60 - (n0 - 1) * 30, ty: 0, facing: 'bas', moving: false, animFrame: 0, animTimer: 0, hp: 100, maxHp: 100, down: false, view: 0, bag: newBag(), fx: {}, weapons: [], wrap: new Map(), size: player.size });
+    const newMate = p => ({ slot: p.slot, name: p.name, skin: p.skin, x: p.slot * 60 - (n0 - 1) * 30, y: 0, tx: p.slot * 60 - (n0 - 1) * 30, ty: 0, facing: 'bas', moving: false, animFrame: 0, animTimer: 0, hp: 100, maxHp: 100, down: false, view: 0, bag: newBag(), fx: {}, weapons: [], wrap: new Map(), size: player.size });
     const mate = s => S.mates.find(m => m.slot === s), up = () => S.mates.filter(m => !m.down);
 
     // --- Pause commune : la partie attend que chacun ait fini de choisir ---
@@ -7571,7 +7611,7 @@ const Coop = (() => {
     const mute = () => {};
     function ghost(m, fn) {   // execute fn comme si le personnage etait celui de m, puis remet tout en place
       if (m.broken || ghosting) return; const mineP = { ...player }, mineB = pack(), fx = { ...gFx }, world = [enemies, enemyProjectiles, xpOrbs, healthPacks, bossCrates, goldStars, pickups, chips, floatingTexts], sfx = Sound.sfx, x = m.x, y = m.y;
-      ghosting = true; Sound.sfx = mute; unpack(m.bag); for (const k in gFx) gFx[k] = m.fx[k] || []; Object.assign(player, { x: m.x, y: m.y, px: m.x, py: m.y, facing: m.facing, moving: m.moving, hp: m.maxHp, maxHp: m.maxHp, weapons: m.weapons, down: false, animFrame: m.animFrame, vx: 0, vy: 0 });
+      ghosting = true; Sound.sfx = mute; unpack(m.bag); for (const k in gFx) gFx[k] = m.fx[k] || []; Object.assign(player, { x: m.x, y: m.y, px: m.x, py: m.y, facing: m.facing, moving: m.moving, hp: m.maxHp, maxHp: m.maxHp, weapons: m.weapons, down: false, animFrame: m.animFrame, skin: m.skin, vx: 0, vy: 0 });
       enemies = m.foes || []; enemyProjectiles = []; xpOrbs = []; healthPacks = []; bossCrates = []; goldStars = []; pickups = []; chips = []; floatingTexts = [];
       try { fn(); m.weapons = player.weapons; } catch (e) { m.broken = true; console.warn('sorts de ' + m.name, e); } finally {
         m.bag = pack(); for (const k in gFx) { m.fx[k] = gFx[k]; gFx[k] = fx[k]; } unpack(mineB); [enemies, enemyProjectiles, xpOrbs, healthPacks, bossCrates, goldStars, pickups, chips, floatingTexts] = world; Object.assign(player, mineP); Sound.sfx = sfx; ghosting = false; m.x = x; m.y = y; }
@@ -7823,6 +7863,7 @@ function showShop() {
 
 // ---------- Ecran : personnage ----------
 function renderCharacter() {
+  const skins = () => skinPicker(document.getElementById('char-skins'), skinOk(save.skin), k => { setSkin(k); skins(); }); skins();
   const g = k => globalCount(k), st = save.stats;
   const statTile = (label, value, acc) => `<div class="ch-stat"><small>${label}</small><b class="${acc ? 'acc' : ''}">${value}</b></div>`;
   document.getElementById('ch-stats').innerHTML =
