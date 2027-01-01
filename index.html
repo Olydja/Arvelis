@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Arvelis</title>
-<meta name="version" content="2027.01.01-2">
+<meta name="version" content="2027.01.01-3">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#0b0a1f">
@@ -1285,22 +1285,37 @@ const SKINS = {
   violet: { name: 'Violet', dot: '#7d48a6' },
   rouge: { name: 'Rouge', dot: '#cf2f3f', ramp: ['#25050a', '#5a0c17', '#94182a', '#cf2f3f', '#ff7a70'] },
   vert: { name: 'Vert', dot: '#27a155', ramp: ['#041a0d', '#0b4023', '#146b38', '#27a155', '#7fe08c'] },
-  blanc: { name: 'Blanc', dot: '#eef1fa', ramp: ['#3c4058', '#8087a6', '#b6bdd6', '#e2e7f4', '#ffffff'] },
+  blanc: { eyes: true, name: 'Blanc', dot: '#eef1fa', ramp: ['#3c4058', '#8087a6', '#b6bdd6', '#e2e7f4', '#ffffff'] },
   noir: { name: 'Noir', dot: '#23232e', ramp: ['#050509', '#111118', '#20202b', '#353544', '#666680'] },
   bleu: { name: 'Bleu', dot: '#3473ea', ramp: ['#060d30', '#0e2070', '#1b3fb5', '#3473ea', '#84bbff'] },
   jaune: { name: 'Jaune', dot: '#efb722', ramp: ['#361d04', '#7d4a08', '#bd7f10', '#efb722', '#fff08a'] },
   rose: { name: 'Rose', dot: '#f87bb6', ramp: ['#3d0d2a', '#8d245e', '#d1478f', '#f87bb6', '#ffc4e0'] }
 };
 const skinOk = s => typeof s === 'string' && Object.hasOwn(SKINS, s) ? s : 'violet', skinCache = new WeakMap();
+// Pupilles : petits groupes de pixels violets a la hauteur des yeux (images de 51 x 75). La tenue blanche les garde violettes, sinon le regard disparait
+function eyePixels(set, w) {
+  const out = new Set(), seen = new Set();
+  for (const s of set) {
+    if (seen.has(s)) continue; seen.add(s); const g = [s]; let top = 99, low = 0;
+    for (let n = 0; n < g.length; n++) { const y = Math.floor(g[n] / w); top = Math.min(top, y); low = Math.max(low, y); for (const d of [-w - 1, -w, -w + 1, -1, 1, w - 1, w, w + 1]) if (set.has(g[n] + d) && !seen.has(g[n] + d)) { seen.add(g[n] + d); g.push(g[n] + d); } }
+    if (g.length <= 10 && top >= 28 && low >= 31 && low <= 37) g.forEach(k => out.add(k));
+  }
+  return out;
+}
 function skinImg(img, skin) {
   const S = SKINS[skin]; if (!S || !S.ramp || !img || !img.complete || !img.naturalWidth) return img;
   let all = skinCache.get(img); if (!all) skinCache.set(img, all = {}); if (all[skin]) return all[skin];
   const w = img.naturalWidth, h = img.naturalHeight, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'); g.drawImage(img, 0, 0);
   const d = g.getImageData(0, 0, w, h), p = d.data, at = [0.10, 0.24, 0.34, 0.45, 0.58], C = S.ramp.map(c => [1, 3, 5].map(k => parseInt(c.slice(k, k + 2), 16)));
+  const todo = [];   // pixels a reteindre : [position, clarte]
   for (let i = 0; i < p.length; i += 4) {
     if (p[i + 3] < 20) continue; const r = p[i] / 255, v = p[i + 1] / 255, b = p[i + 2] / 255, M = Math.max(r, v, b), D = M - Math.min(r, v, b); if (M <= 0.1 || M >= 0.68 || D / M <= 0.3) continue;
     const H = 60 * (M === r ? ((v - b) / D + 6) % 6 : M === v ? (b - r) / D + 2 : (r - v) / D + 4); if (H < 246 || H > 324) continue;   // ni violet, ni pourpre : peau, cheveux, oreilles, galon dore
-    const m = Math.min(at[4], Math.max(at[0], M)); let k = 0; while (k < 3 && m > at[k + 1]) k++; const f = (m - at[k]) / (at[k + 1] - at[k]); for (let j = 0; j < 3; j++) p[i + j] = Math.round(C[k][j] + (C[k + 1][j] - C[k][j]) * f);
+    todo.push([i, M]);
+  }
+  const eyes = S.eyes ? eyePixels(new Set(todo.map(t => t[0] / 4)), w) : null;
+  for (const [i, M] of todo) {
+    if (eyes && eyes.has(i / 4)) continue; const m = Math.min(at[4], Math.max(at[0], M)); let k = 0; while (k < 3 && m > at[k + 1]) k++; const f = (m - at[k]) / (at[k + 1] - at[k]); for (let j = 0; j < 3; j++) p[i + j] = Math.round(C[k][j] + (C[k + 1][j] - C[k][j]) * f);
   }
   g.putImageData(d, 0, 0); cv.complete = true; cv.naturalWidth = w; cv.naturalHeight = h; return all[skin] = cv;
 }
