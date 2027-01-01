@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Arvelis</title>
-<meta name="version" content="2027.01.01-6">
+<meta name="version" content="2027.01.01-7">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#0b0a1f">
@@ -2160,16 +2160,24 @@ function eggTierText(bonus) { const d = document.getElementById('egg-tier'); d.i
 // src : la meme chose, detaillee par source ('orbit', 'orbit*' une fois evolue, 'fuse:burst' pour une fusion, 'pack' et 'regen' pour les soins hors sorts)
 let runStats = { damage: {}, healing: {}, healthPackHealing: 0, src: {} };
 // A quelle source crediter un sort en ce moment : sa fusion, son evolution, ou le sort de base
-function sourceKey(id) {
-  const ws = player.weapons;
-  const f = ws.find(w => w.fuse && FUSIONS[w.fuse.kind].from.includes(id)); if (f) return 'fuse:' + f.fuse.kind;
-  const w = ws.find(w => w.id === id); return w && w.evolved ? id + '*' : id;
+// Un meme sort peut etre present deux fois (une fois dans une fusion, une fois seul) : "acting" est l'arme en train d'agir. Ce qui frappe plus tard
+// (projectile, brulure, explosion, lien) garde son arme dans "by".
+let acting = null;
+const byWeapon = (w, f, ...a) => { const old = acting; acting = w || null; try { return f(...a); } finally { acting = old; } };
+const madeOf = (w, id) => w.id === id || !!w.fuse && FUSIONS[w.fuse.kind].from.includes(id);
+function weaponFor(id) {
+  let a = acting; while (a && a.heir) a = a.heir;   // sort absorbe par une fusion : elle prend le relais
+  if (a && madeOf(a, id)) return a;
+  return player.weapons.find(w => w.fuse && madeOf(w, id)) || player.weapons.find(w => w.id === id);
 }
+const weaponKey = w => w.fuse ? 'fuse:' + w.fuse.kind : w.evolved ? w.id + '*' : w.id;
+function sourceKey(id) { const w = id && weaponFor(id); return w ? weaponKey(w) : id; }
 // Reglage de puissance : multiplie tous les degats d'un sort (et .boss en plus contre un boss).
 // Fusion : FUSIONS[...]. Sort seul : weaponConfig[...].power, atteint peu a peu entre le niveau 1 (x 1) et le niveau 8 (valeur entiere, gardee une fois evolue)
 function spellPower(id, boss) {
-  for (const w of player.weapons) if (w.fuse && FUSIONS[w.fuse.kind].from.includes(id)) { const f = FUSIONS[w.fuse.kind], s = f.solo ? 1 + (f.solo - 1) * Math.max(0, Math.min(1, (70 - enemies.length) / 50)) : 1; return (f.power || 1) * (boss ? (f.boss || 1) * Math.sqrt(s) : s); }
-  const c = weaponConfig[id], w = c && (c.power || c.boss) && player.weapons.find(x => x.id === id); if (!w) return 1;
+  const w = id && weaponFor(id); if (!w) return 1;
+  if (w.fuse) { const f = FUSIONS[w.fuse.kind], s = f.solo ? 1 + (f.solo - 1) * Math.max(0, Math.min(1, (70 - enemies.length) / 50)) : 1; return (f.power || 1) * (boss ? (f.boss || 1) * Math.sqrt(s) : s); }
+  const c = weaponConfig[id]; if (!c || !(c.power || c.boss)) return 1;
   return Math.pow((c.power || 1) * (boss && c.boss || 1), (w.level - 1) / (MAX_WEAPON_LEVEL - 1));
 }
 function credit(key, kind, amount) { const r = runStats.src[key] || (runStats.src[key] = { dmg: 0, heal: 0, kills: 0 }); r[kind] += amount; }
@@ -2215,13 +2223,13 @@ function healthPackChance() {
 // qui reste au-dessus de lui et grossit tant que ca continue ; les coups espaces gardent chacun le leur.
 const TICK_GAP = { aura: 60, trail: 30 }, tickGap = id => TICK_GAP[id] || 20;   // images au plus entre deux coups cumules
 function showDamage(e, dmg, x, y, id) {
-  if (!save.settings.damageNumbers) return; const t = e.cumul && e.cumul[id], gap = tickGap(id);
+  if (!save.settings.damageNumbers) return; const own = id && weaponFor(id), key = own ? id + own.uid : id, t = e.cumul && e.cumul[key], gap = tickGap(id);
   if (t && t.life > 0 && gameTime >= t.last && gameTime - t.last <= gap) {
     if (!t.on) { t.on = e; const used = Object.values(e.cumul).filter(q => q !== t && q.on && q.life > 0).map(q => q.row); t.row = 0; while (used.includes(t.row)) t.row++; }   // un etage par sort
     t.sum += dmg; t.last = gameTime; t.life = gap + 14; t.text = '-' + Math.round(t.sum); return;
   }
   if (floatingTexts.length >= maxDamageTexts()) return;
-  const n = { x: x ?? e.x, y: y ?? e.y, text: '-' + Math.round(dmg), life: Math.max(30, id ? gap : 0), sum: dmg, last: gameTime, gap }; floatingTexts.push(n); if (id) (e.cumul ??= {})[id] = n;
+  const n = { x: x ?? e.x, y: y ?? e.y, text: '-' + Math.round(dmg), life: Math.max(30, id ? gap : 0), sum: dmg, last: gameTime, gap }; floatingTexts.push(n); if (id) (e.cumul ??= {})[key] = n;
 }
 function moveTexts() {
   for (const t of floatingTexts) { t.life--; if (t.on && t.on.hp > 0 && gameTime - t.last <= t.gap) { const e = t.on; t.x = e.x - t.text.length * 3.2; t.y = e.y - (ENEMY_BODY[e.shape] ? ENEMY_BODY[e.shape][2] : 0.5) * e.size - 12 - liftH(e) - t.row * 13; } else t.y -= 0.5; }   // cumul : juste au-dessus de la barre de vie
@@ -2233,14 +2241,14 @@ function maxDamageTexts() { return perfLite ? 30 : isMobile() ? 60 : 400; }
 // s'epuise : il subit de plus en plus de degats, pour qu'un petit equipement n'y passe pas des minutes.
 const BOSS_FAST = 20, BOSS_SLOW = 27, BOSS_STORE = 0.25, BOSS_TIRED = 22;   // secondes au minimum, sous un feu moyen, reserve (part de sa vie), debut de l'epuisement
 function bossHit(e, dmg, weaponId) {   // renvoie les degats a compter : pas plus que la vie qui lui reste, reserve deduite
-  const A = e.armor || (e.armor = { due: 0, t: 0, id: null }); A.id = weaponId;
+  const A = e.armor || (e.armor = { due: 0, t: 0, id: null }); A.id = weaponId; A.by = acting;
   const got = Math.min(dmg * (1 + Math.max(0, A.t / 60 - BOSS_TIRED) / 5), Math.max(0, BOSS_STORE * e.maxHp - A.due)), left = Math.max(0, e.hp - A.due); A.due += got; return Math.min(got, left);
 }
 function bossDrain(idx) {              // chaque image ; vrai si le boss meurt
   const e = enemies[idx], A = e.armor; if (!A) return false; A.t++; if (A.due <= 0) return false;
   const T = BOSS_SLOW - (BOSS_SLOW - BOSS_FAST) * Math.min(1, A.due / (BOSS_STORE * 0.6 * e.maxHp)), n = Math.min(A.due, e.maxHp / (T * 60)); A.due -= n; e.hp -= n;
   if (e.hp > 0) return false;
-  runQuest.kills++; tally('kills', e.type); if (A.id) credit(sourceKey(A.id), 'kills', 1); killEnemy(idx); return true;
+  runQuest.kills++; tally('kills', e.type); if (A.id) byWeapon(A.by, () => credit(sourceKey(A.id), 'kills', 1)); killEnemy(idx); return true;
 }
 function damageEnemy(idx, dmg, hitX, hitY, weaponId) {
   const e = enemies[idx];
@@ -2251,7 +2259,7 @@ function damageEnemy(idx, dmg, hitX, hitY, weaponId) {
     if (e.hp > 0) return false;
     enemies.splice(idx, 1); runCodex.crates++; openCrate(e); return true;
   }
-  for (const w of player.weapons) if (w.id === weaponId && bare(w)) return false;
+  const from = weaponId && weaponFor(weaponId); if (from && from.id === weaponId && bare(from)) return false;
   dmg *= buffMul('power') * (1 + 0.05 * runFx.dmg);
   if (!sharingDamage) dmg *= spellPower(weaponId, e.isBoss);
   if (e.lift) dmg *= 1.3;                                               // suspendu en l'air : sans defense
@@ -2471,8 +2479,9 @@ function computeWeaponStats(id, level) {
   return stats;
 }
 
+let weaponCount = 0;
 function createWeaponInstance(id) {
-  const w = { id, level: 1, evolved: false };
+  const w = { id, uid: '#' + ++weaponCount, level: 1, evolved: false };
   Object.assign(w, computeWeaponStats(id, 1));
   w.cooldownTimer = 0;
   if (id === 'orbit') { w.angleOffset = 0; w.hitMap = {}; }
@@ -2492,7 +2501,7 @@ function levelUpWeapon(w) { if (w.level >= MAX_WEAPON_LEVEL) return; w.level++; 
 // ---------- Deblocages achetes en boutique : l'evolution de chaque sort, puis le nombre de fusions possibles par partie ----------
 const EVO_PRICE = 10000, FUSION_PRICES = [50000, 500000];
 const evoUnlocked = id => testMode || !!save.unlocks.evo[id];
-const fusionsDone = () => fusedOut.length / 2;                                  // fusions deja faites dans la partie
+const fusionsDone = () => fusedOut.length;                                  // fusions deja faites dans la partie
 const fusionLocked = () => !testMode && fusionsDone() >= save.unlocks.fusions + runFx.fus;  // le mode test n'a pas de limite
 function evolveWeapon(w) {
   if (w.evolved) return; runQuest.evolutions++; w.evolved = true; Object.assign(w, weaponConfig[w.id].evolvedBonus);
@@ -2777,7 +2786,7 @@ function updateIceSpikes() {
     if (s.frost && --s.pulse <= 0) {
       s.pulse = 30; const near = [];
       for (const e of enemies) if (Math.hypot(e.x - s.x, e.y - s.y) <= s.r + 30 + e.size / 2) { addIceStack(e); if (!e.isCrate) near.push(e); }
-      near.forEach(e => damageEnemyRef(e, s.dmg * FROST_DMG, 'stalagmite'));
+      near.forEach(e => byWeapon(s.by, damageEnemyRef, e, s.dmg * FROST_DMG, 'stalagmite'));
       if (s.w) gOn(s.w, 'cold', s, near);
     }
   }
@@ -2902,8 +2911,8 @@ const tkOrb = document.createElement('canvas'); tkOrb.width = tkOrb.height = 64;
   h.addColorStop(0, 'rgba(255,122,217,.9)'); h.addColorStop(0.5, 'rgba(200,90,255,.45)'); h.addColorStop(1, 'rgba(150,60,255,0)'); g.fillStyle = h; g.fillRect(0, 0, 64, 64);
   g.fillStyle = '#5a1470'; g.beginPath(); g.arc(32, 32, 15, 0, 6.2832); g.fill(); g.fillStyle = '#ff7ad9'; g.beginPath(); g.arc(32, 32, 13, 0, 6.2832); g.fill();
   g.fillStyle = '#ffd9f6'; g.beginPath(); g.arc(28, 27, 5.5, 0, 6.2832); g.fill(); }
-function drawTelekinesis(camX, camY) {
-  const w = player.weapons.find(x => x.id === 'telekinesis'); if (!w) return;
+function drawTelekinesis(camX, camY) { for (const w of player.weapons) if (w.id === 'telekinesis') drawTelekinesisOne(w, camX, camY); }
+function drawTelekinesisOne(w, camX, camY) {
   for (const c of w.casts) {
     if (c.t >= TK_FLIGHT * 2) {                            // explosion finale : eclair, onde de choc, etincelles
       const k = (c.t - TK_FLIGHT * 2) / TK_BOOM_TIME, x = c.x - camX, y = c.y - camY, r = TK_BOOM_RADIUS * (1 - (1 - k) * (1 - k)), g = 1 - k;
@@ -2944,20 +2953,24 @@ const ARC_STYLE = {
 };
 const SY_FADE = 16, LINK_TIME = 240, LINK_BONUS = 1.2;
 let sharingDamage = false, sharedHits = [], linkGroups = [];
-const linkMates = g => g.members.filter(m => m.link === g && m.hp > 0);
+// Un monstre tient au plus un lien par arme (ties) ; link : le dernier pose, celui qui partage les degats
+const tieOf = (m, by) => m.ties && m.ties[by.uid], held = (m, g) => tieOf(m, g.by) === g;
+const tie = (m, g) => { m.ties = { ...m.ties, [g.by.uid]: g }; m.link = g; };
+const untie = (m, g) => { if (!held(m, g)) return; const t = { ...m.ties }; delete t[g.by.uid]; m.ties = t; if (m.link === g) m.link = Object.values(t).find(x => x.life > 0) || null; };
+const linkMates = g => g.members.filter(m => held(m, g) && m.hp > 0);
 // Degats sur un ennemi relie : total x 1,2, divise a parts egales entre les membres encore en vie (100 sur 4 ennemis -> 30 chacun).
 // La part des autres est appliquee juste apres (flushSharedHits) : on ne retire jamais d'ennemis au milieu d'un sort qui les parcourt.
 function shareDamage(e, dmg, weaponId) {
   const mates = linkMates(e.link);
   if (mates.length < 2) return dmg;
   const part = dmg * LINK_BONUS / mates.length;
-  for (const m of mates) if (m !== e) sharedHits.push([m, part, weaponId]);
+  for (const m of mates) if (m !== e) sharedHits.push([m, part, weaponId, acting]);
   e.link.flash = 8;
   return part;
 }
 function flushSharedHits() {
   const list = sharedHits; sharedHits = []; sharingDamage = true;   // une part ne se partage pas a son tour
-  try { for (const [m, d, id] of list) { const i = enemies.indexOf(m); if (i >= 0) { const k = buffs.power; buffs.power = 0; damageEnemy(i, d, m.x, m.y, id); buffs.power = k; } } } finally { sharingDamage = false; }
+  try { for (const [m, d, id, by] of list) { const i = enemies.indexOf(m); if (i >= 0) { const k = buffs.power; buffs.power = 0; byWeapon(by, damageEnemy, i, d, m.x, m.y, id); buffs.power = k; } } } finally { sharingDamage = false; }
 }
 // Fusion "toile foudroyante" : tout ennemi qui touche une cloture est electrocute (une fois par decharge) ; a la fin, la toile ramene ses membres au centre et explose
 const WEB_TICK = 8, WEB_PULL = 26;
@@ -2968,9 +2981,9 @@ function webTick(g, alive) {
   if (g.life <= WEB_PULL) {
     let x = 0, y = 0; for (const e of m) { x += e.x / m.length; y += e.y / m.length; }
     for (const n of m) { if (n.me) continue; const e = n.e, f = e ? 0.13 * statusPower(e, e.isBoss ? 0.85 : e.pullResist) : 0.13, o = e || n; o.x += (x - o.x) * f; o.y += (y - o.y) * f; }
-    if (g.life === 2) { g.flash = 8; stormZones.push({ x, y, r: 190, dmg: g.web.dmg * 9, t: 0, seed: g.seed }); }
+    if (g.life === 2) { g.flash = 8; stormZones.push({ by: acting, x, y, r: 190, dmg: g.web.dmg * 9, t: 0, seed: g.seed }); }
   } else if (g.life % WEB_TICK === 0) {
-    if (g.life % 80 === 0) for (const n of m) if (!n.me && stormZones.length < 40) stormZones.push({ x: n.x, y: n.y, r: 62, dmg: g.web.dmg * 1.3, t: 0, seed: g.seed + n.x });   // surcharge : chaque poteau foudroie autour de lui
+    if (g.life % 80 === 0) for (const n of m) if (!n.me && stormZones.length < 40) stormZones.push({ by: acting, x: n.x, y: n.y, r: 62, dmg: g.web.dmg * 1.3, t: 0, seed: g.seed + n.x });   // surcharge : chaque poteau foudroie autour de lui
     g.flash = 5; const hit = new Set();
     for (const [a, b] of webSides(m)) {
       const dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy || 1;
@@ -2980,22 +2993,22 @@ function webTick(g, alive) {
   }
 }
 // Fusions par greffe : le lien d'un ennemi mort passe a son voisin encore libre, sinon les coups les plus forts empecheraient la greffe d'agir
-function refillLink(members, dead) {
+function refillLink(members, dead, by) {
   const taken = new Set(members);
-  for (const d of dead) { const e = nearestTo(d.x, d.y, 170, taken); if (!e) continue; taken.add(e); if (!e.isCrate && !(e.link && e.link !== d.link)) members.push(e); }
+  for (const d of dead) { const e = nearestTo(d.x, d.y, 170, taken); if (!e) continue; taken.add(e); const t = tieOf(e, by); if (!e.isCrate && !(t && t !== tieOf(d, by))) members.push(e); }
 }
 function updateLinks() {
   if (!linkGroups.length) return;
   const alive = new Set(enemies), tell = [];
   linkGroups = linkGroups.filter(g => {
     if (g.flash > 0) g.flash--;
-    if (g.web) { webTick(g, alive); return --g.life > 0; }
+    if (g.web) { byWeapon(g.by, webTick, g, alive); return --g.life > 0; }
     const lost = g.w ? g.members.filter(m => !alive.has(m)) : [];
-    g.members = g.members.filter(m => m.link === g && alive.has(m));
-    if (lost.length && g.life > 30) { refillLink(g.members, lost); g.members.forEach(m => { m.link = g; }); }
+    g.members = g.members.filter(m => alive.has(m) && held(m, g));
+    if (lost.length && g.life > 30) { refillLink(g.members, lost, g.by); g.members.forEach(m => tie(m, g)); }
     if (--g.life > 0 && g.members.length > 1) { if (g.w && g.life % 24 === 0) tell.push(() => gOn(g.w, 'flow', g)); return true; }
     if (g.w) { const l = g.members.slice(); tell.push(() => gOn(g.w, 'cut', g, l)); }
-    g.members.forEach(m => { m.link = null; }); return false;
+    g.members.forEach(m => untie(m, g)); return false;
   });
   tell.forEach(f => f());   // apres le tri : une greffe peut creer de nouveaux liens
 }
@@ -3010,7 +3023,7 @@ let stormZones = [];
 function updateStorms() {
   for (let i = stormZones.length - 1; i >= 0; i--) {
     const z = stormZones[i]; z.t++;
-    if (z.t === 1) inCircle(z, z.r).forEach(e => { if (!e.isCrate) e.shock = SHOCK_TIME; damageEnemyRef(e, z.dmg, 'lightning'); });
+    if (z.t === 1) inCircle(z, z.r).forEach(e => { if (!e.isCrate) e.shock = SHOCK_TIME; byWeapon(z.by, damageEnemyRef, e, z.dmg, 'lightning'); });
     if (z.t >= STORM_TIME) stormZones.splice(i, 1);
   }
 }
@@ -3042,15 +3055,15 @@ function updateArcs(w, id, range) {
     if (!e || !enemies.includes(e)) e = nearestTo(last.x, last.y, a.pts.length > 1 ? a.jump : range, a.hit, a.pts.length > 1 ? null : a.only);   // cible morte entre-temps : on en cherche une autre
     if (e) {
       a.hit.add(e); a.pts.push({ x: e.x, y: e.y, e }); a.left--;
-      if (a.storm && !bare(w) && !e.isCrate && !(a.zone && a.pts.length > 2)) { stormZones.push({ x: e.x, y: e.y + e.size * 0.4, r: STORM_RADIUS, dmg: a.zone || a.dmg * STORM_MUL, t: 0, seed: Math.random() * 6 }); if (stormZones.length > STORM_MAX) stormZones.shift(); }
+      if (a.storm && !bare(w) && !e.isCrate && !(a.zone && a.pts.length > 2)) { stormZones.push({ by: acting, x: e.x, y: e.y + e.size * 0.4, r: STORM_RADIUS, dmg: a.zone || a.dmg * STORM_MUL, t: 0, seed: Math.random() * 6 }); if (stormZones.length > STORM_MAX) stormZones.shift(); }
       damageEnemyRef(e, a.dmg, id); const from = arcPoint(last); if (w.id === id) gOn(w, 'hop', e, from[0], from[1]);
       a.next = a.left > 0 ? nearestTo(e.x, e.y, a.jump, a.hit) : null;
     }
     if (!e || !a.next) {
       a.end = 1; if (a.pts.length > 1) { const p = a.pts[a.pts.length - 1]; if (w.id === id) gOn(w, 'last', p.x, p.y, a.hit); }
       const members = [...a.hit].filter(m => !m.isCrate && enemies.includes(m));
-      if (a.link && gOf(w)) refillLink(members, [...a.hit].filter(m => !m.isCrate && !members.includes(m)));
-      if (a.link && (members.length > 1 || (oldFuse(w) && members.length))) { const g = { members, life: LINK_TIME, flash: 8, seed: a.seed, web: oldFuse(w), w: gOf(w) ? w : null }; if (!g.web) members.forEach(m => { m.link = g; }); else if (members.length === 1) g.nodes = [{ me: true, x: player.x, y: player.y }, { e: members[0], x: members[0].x, y: members[0].y }];   // un seul ennemi : la cloture est tendue entre toi et lui
+      if (a.link && gOf(w)) refillLink(members, [...a.hit].filter(m => !m.isCrate && !members.includes(m)), w);
+      if (a.link && (members.length > 1 || (oldFuse(w) && members.length))) { const g = { members, life: LINK_TIME, flash: 8, seed: a.seed, web: oldFuse(w), w: gOf(w) ? w : null, by: w }; if (!g.web) members.forEach(m => tie(m, g)); else if (members.length === 1) g.nodes = [{ me: true, x: player.x, y: player.y }, { e: members[0], x: members[0].x, y: members[0].y }];   // un seul ennemi : la cloture est tendue entre toi et lui
         linkGroups.push(g); if (g.w) gOn(w, 'tie', g); }
     }
   }
@@ -3179,8 +3192,8 @@ const cloudSprite = document.createElement('canvas'); cloudSprite.width = 256; c
   g.fillStyle = '#5a48a4'; for (const [x, y, r] of puffs) { g.beginPath(); g.arc(x - 3, y - r * 0.26, r * 0.72, 0, 6.2832); g.fill(); }
   g.fillStyle = '#8472d8'; for (const [x, y, r] of puffs.slice(0, 4)) { g.beginPath(); g.arc(x - 6, y - r * 0.45, r * 0.38, 0, 6.2832); g.fill(); } }
 const cloudShrink = c => c.squeeze ? 1 - 0.72 * (c.squeeze / TP_SQUEEZE) : 1;
-function drawTempestGround(camX, camY) {
-  const w = player.weapons.find(x => x.id === 'tempest'); if (!w || bare(w)) return;
+function drawTempestGround(camX, camY) { for (const w of player.weapons) if (w.id === 'tempest' && !bare(w)) drawTempestGroundOne(w, camX, camY); }
+function drawTempestGroundOne(w, camX, camY) {
   for (const c of w.clouds) {
     const x = c.x - camX, y = c.y - camY, r = c.R * cloudShrink(c), a = Math.min(1, c.t / 15);
     ctx.fillStyle = `rgba(20,12,60,${0.34 * a})`; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
@@ -3190,7 +3203,9 @@ function drawTempestGround(camX, camY) {
 }
 function drawTempestSky(camX, camY) {
   for (const o of player.weapons) if (o.blasts) drawBlasts(o, camX, camY);
-  const w = player.weapons.find(x => x.id === 'tempest'); if (!w || bare(w)) return;
+  for (const w of player.weapons) if (w.id === 'tempest' && !bare(w)) drawCloudsOf(w, camX, camY);
+}
+function drawCloudsOf(w, camX, camY) {
   for (const c of w.clouds) {
     const k = cloudShrink(c), sq = c.squeeze / TP_SQUEEZE, x = c.x - camX + (c.squeeze ? Math.sin(c.squeeze * 1.9) * 4 * sq : 0), y = c.y - camY, h = TP_HEIGHT * (1 - 0.75 * sq), W = c.R * 2.3 * k, H = W * 0.55, a = Math.min(1, c.t / 15);
     for (const b of c.bolts) strokeBolt(() => boltPath(x + b.x * 0.35, y - h + H * 0.2, x + b.x, y + b.y, c.seed + b.x, 9), a * (1 - b.t / 9), 2.4, gOf(w) ? [GP[w.fuse.pal][1], GP[w.fuse.pal][2], GP[w.fuse.pal][4]] : TP_COLORS);
@@ -3221,7 +3236,7 @@ function updatePatches(w, T) {
     w.tickTimer = T.tickInterval;
     for (let i = enemies.length - 1; i >= 0; i--) {
       const e = enemies[i]; let dmg = 0; for (const p of w.patches) { const d = p.dmg || T.tickDamage; if (d > dmg && Math.hypot(e.x - p.x, e.y - p.y) <= (p.r || T.radius) + e.size / 2) { dmg = d; if (!p.dmg) break; } }
-      if (!dmg) continue; if (T.burnTicks) e.burn = { ticksLeft: T.burnTicks, dmgPerTick: T.burnDamage, interval: T.burnInterval, timer: T.burnInterval };
+      if (!dmg) continue; if (T.burnTicks) e.burn = { by: w, ticksLeft: T.burnTicks, dmgPerTick: T.burnDamage, interval: T.burnInterval, timer: T.burnInterval };
       damageEnemy(i, dmg, e.x, e.y, 'trail'); if (licked) licked.add(e);
     }
   }
@@ -3233,7 +3248,6 @@ function updatePatches(w, T) {
 // Fusion "comete incendiaire" : la boule de feu seme des flammes en vol (petites flaques) et a l'impact (grande flaque).
 // Une flaque deja presente au meme endroit est ravivee au lieu d'en empiler une autre.
 const BLAZE_STEP = 44, BLAZE_MAX = 110;
-const blazeWeapon = () => player.weapons.find(w => w.id === 'rocket' && oldFuse(w));
 function blazeDrop(w, x, y, big, splash) {
   const T = w.fuse.T, r = big ? splash * 0.62 : T.radius * 0.62, max = Math.round(T.duration * (big ? 0.8 : 0.6)), near = big ? 46 : 26;
   const old = w.patches.find(p => p.big === big && Math.hypot(p.x - x, p.y - y) < near);
@@ -3253,12 +3267,11 @@ function sow(w, o, x, y, step, big, splash) {
   o.sx = x; o.sy = y; blazeDrop(w, x, y, big, splash);
 }
 function rocketImpact(p) {
-  const g = graftedRocket(); boomAt(p.x, p.y, p.splashRadius, g ? gArt('boom', g.fuse.pal) : undefined);
-  const w = blazeWeapon(); if (w) blazeDrop(w, p.x, p.y, true, p.splashRadius);
-  for (let k = enemies.length - 1; k >= 0; k--) if (Math.hypot(p.x - enemies[k].x, p.y - enemies[k].y) <= p.splashRadius) damageEnemy(k, p.damage, p.x, p.y, 'rocket');
+  const w = p.by, g = w && w.id === 'rocket' && gOf(w) ? w : null; boomAt(p.x, p.y, p.splashRadius, g ? gArt('boom', g.fuse.pal) : undefined);
+  if (w && w.id === 'rocket' && oldFuse(w)) blazeDrop(w, p.x, p.y, true, p.splashRadius);
+  for (let k = enemies.length - 1; k >= 0; k--) if (Math.hypot(p.x - enemies[k].x, p.y - enemies[k].y) <= p.splashRadius) byWeapon(w, damageEnemy, k, p.damage, p.x, p.y, 'rocket');
   if (g) gOn(g, 'boom', p.x, p.y, p.splashRadius);
 }
-const graftedRocket = () => player.weapons.find(w => w.id === 'rocket' && gOf(w));
 // Stalagmite : vise l'ennemi le plus proche et fait jaillir le pic apres l'avertissement. S : caracteristiques ; rend le delai restant
 function castSpikes(w, S, timer) {
   if (timer <= 0) {
@@ -3271,7 +3284,7 @@ function castSpikes(w, S, timer) {
     const p = w.pending[k]; p.t++;
     if (p.t < p.delay) continue;
     w.pending.splice(k, 1);
-    iceSpikes.push({ x: p.x, y: p.y, r: p.r, dmg: p.dmg, life: p.life, maxLife: p.life, t: 0, frost: p.frost, pulse: 15 });
+    iceSpikes.push({ by: w, x: p.x, y: p.y, r: p.r, dmg: p.dmg, life: p.life, maxLife: p.life, t: 0, frost: p.frost, pulse: 15 });
     hitCircle(p, p.r, p.dmg, 'stalagmite');
     if (gOf(w)) { const s = iceSpikes[iceSpikes.length - 1]; s.w = w; s.pal = w.fuse.pal; gOn(w, 'rise', s); }
   }
@@ -3337,7 +3350,7 @@ const VOLT_MAX = 3;
 function discharge(w) {
   const F = w.fuse, full = enemies.filter(e => e.volt >= VOLT_MAX); if (!full.length) return;
   for (const e of full) {
-    e.volt = 0; e.voltCd = gameTime + 40; stormZones.push({ x: e.x, y: e.y, r: STORM_RADIUS, dmg: F.dmg, t: 0, seed: Math.random() * 6 }); if (stormZones.length > STORM_MAX) stormZones.shift();
+    e.volt = 0; e.voltCd = gameTime + 40; stormZones.push({ by: acting, x: e.x, y: e.y, r: STORM_RADIUS, dmg: F.dmg, t: 0, seed: Math.random() * 6 }); if (stormZones.length > STORM_MAX) stormZones.shift();
     const seen = new Set([e]);
     for (let k = 0; k < 3; k++) {
       const n = nearestTo(e.x + (Math.random() - 0.5) * 120, e.y + (Math.random() - 0.5) * 120, F.jump, seen); if (!n) break;
@@ -3438,7 +3451,7 @@ function gAdd(k, o) {
   const L = gFx[k]; if (L.length >= G_MAX[k]) { L[0].dead = true; L.shift(); }
   L.push(o); return o;
 }
-const gRun = (C, f, ...a) => { const old = gC; gC = C; try { return f(...a); } finally { gC = old; } };
+const gRun = (C, f, ...a) => { const old = gC, was = acting; gC = C; acting = C && C.w || null; try { return f(...a); } finally { gC = old; acting = was; } };
 const gOf = w => w.fuse && w.fuse.G ? w.fuse : null;            // fusion par greffe
 const bare = w => !!(w.fuse && FUSIONS[w.fuse.kind].bare);   // le visuel du sort porteur est remplace par celui de la fusion
 const oldFuse = w => w.fuse && !w.fuse.G ? w.fuse : null;        // premieres fusions, ecrites a la main dans chaque sort
@@ -3449,7 +3462,7 @@ const G_REF = { aura: w => w.tickDamage * AURA_HIT * 2.4, orbit: w => w.damage *
   stalagmite: w => w.damage * 0.55, quake: w => w.damage * 0.5, telekinesis: w => w.damage * 0.9, synapse: w => w.damage * 0.75, lightning: w => w.damage * 0.45, tempest: w => w.damage * 1.5 };
 function graftFuse(kind, a, b) {
   const R = FUSIONS[kind];
-  a.fuse = { kind, G: R.on, w: a, id: b.id, D: G_REF[b.id](b) * (R.graft || 1), pal: R.pal, n: {}, cd: {}, keep: {}, pool: AURA_HEAL_MAX, burn: b.id === 'trail' ? { ticksLeft: b.burnTicks, dmgPerTick: b.burnDamage, interval: b.burnInterval, timer: b.burnInterval } : null };
+  a.fuse = { kind, G: R.on, w: a, id: b.id, D: G_REF[b.id](b) * (R.graft || 1), pal: R.pal, n: {}, cd: {}, keep: {}, burn: b.id === 'trail' ? { ticksLeft: b.burnTicks, dmgPerTick: b.burnDamage, interval: b.burnInterval, timer: b.burnInterval } : null };
   for (const k of ['boom', 'ring', 'orb', 'rock', 'flame', 'shard']) gArt(k, R.pal);
 }
 
@@ -3467,10 +3480,10 @@ const gK = (() => {
   const alive = e => e && e.hp > 0;
   // Etats
   const slow = e => { e.slowTimer = Math.max(e.slowTimer || 0, 90); }, chill = e => addIceStack(e), stun = e => stunEnemy(e), volt = e => { if (!e.isCrate) e.shock = SHOCK_TIME; };
-  const burn = e => { if (gC.burn && !e.isCrate) e.burn = { ...gC.burn }; };
+  const burn = e => { if (gC.burn && !e.isCrate) e.burn = { ...gC.burn, by: gC.w }; };
   const push = (e, x, y, f) => { const d = Math.hypot(e.x - x, e.y - y) || 1, k = f * statusPower(e, e.isBoss ? 0.85 : e.pullResist); e.x += (e.x - x) / d * k; e.y += (e.y - y) / d * k; };
   const pull = (x, y, r, f) => { for (const e of enemies) { const d = Math.hypot(e.x - x, e.y - y); if (d < r && d > 8) push(e, x, y, -Math.min(f * (0.5 + 0.5 * (1 - d / r)), d - 6)); } };
-  const heal = n => { const own = gC.w.id === 'aura', p = own ? gC.w.healPool : gC.pool, got = healPlayer(Math.min(n, p), sourceKey('aura')); if (own) gC.w.healPool -= got; else gC.pool -= got; trackHealing('aura', got); };
+  const heal = n => { const got = healPlayer(Math.min(n, healPool), sourceKey('aura')); healPool -= got; trackHealing('aura', got); };
   // Effets visibles
   const boom = (x, y, r, m, eff, pal) => { boomAt(x, y, r, gArt('boom', pal || gC.pal)); return m ? area(x, y, r, m, eff) : []; };
   const wave = (x, y, r, m, o = {}) => gAdd('wave', { x, y, r, m, T: 26, hit: new Set(), ...o });
@@ -3500,7 +3513,7 @@ const gK = (() => {
   const lev = (list, m, o = {}) => { const l = list.filter(e => alive(e) && !e.lift && !e.isCrate); if (!l.length) return; const T = o.T || 50; for (const e of l) if (!e.isBoss) e.lift = { t: 0, left: T }; return gAdd('lev', { list: l, m, ...o, T }); };
   const fling = (e, vx, vy, m) => { if (alive(e) && !e.isBoss && !e.isCrate && !gFx.fling.some(f => f.e === e)) gAdd('fling', { e, vx, vy, m, hit: new Set([e]) }); };
   const later = (f, fn) => gAdd('later', { f, fn });
-  const bind = (list, life) => { const l = list.filter(e => alive(e) && !e.isCrate && !e.link); if (l.length < 2) return; const g = { members: l, life, flash: 8, seed: Math.random() * 99, web: null }; l.forEach(e => { e.link = g; }); linkGroups.push(g); return g; };
+  const bind = (list, life) => { const l = list.filter(e => alive(e) && !e.isCrate && !tieOf(e, acting)); if (l.length < 2) return; const g = { by: acting, members: l, life, flash: 8, seed: Math.random() * 99, web: null }; l.forEach(e => tie(e, g)); linkGroups.push(g); return g; };
   const ring = (n, f, a0 = Math.random() * 6.2832) => { for (let k = 0; k < n; k++) f(a0 + k / n * 6.2832, k); };
   const follow = e => () => alive(e) && enemies.includes(e) ? [e.x, e.y] : null;
   const me = () => [player.x, player.y];
@@ -3575,7 +3588,7 @@ const G_STEP = {
   }
 };
 function gUpdate() {
-  for (const w of player.weapons) { const C = gOf(w); if (C) { C.pool = Math.min(AURA_HEAL_MAX, C.pool + AURA_HEAL_MAX / 60); if (C.G.frame) gRun(C, C.G.frame); } }
+  for (const w of player.weapons) { const C = gOf(w); if (C && C.G.frame) gRun(C, C.G.frame); }
   for (const k in gFx) {
     const L = gFx[k]; if (!L.length) continue; const now = L.slice();
     for (const o of now) { if (o.dead) continue; o.t++; if (!gRun(o.C, G_STEP[k], o)) o.dead = true; }
@@ -3669,12 +3682,12 @@ function gDrawAir(camX, camY) {
     ctx.globalAlpha = 0.16 * a; ctx.fillStyle = P[1]; ctx.beginPath(); ctx.arc(x, y, o.R, 0, 6.2832); ctx.fill(); ctx.globalAlpha = 0.5 * a; ctx.strokeStyle = P[2]; ctx.stroke();
     ctx.globalAlpha = 0.84 * a; const s = gArt('cloud', o.pal); ctx.drawImage(s.cv, x - W / 2, y - 62 - (o.high || 0) - H / 2, W, H); if (o.on > 0) { ctx.globalAlpha = 0.7 * a; ctx.drawImage(enemyHalo(P[3]), x - W * 0.55, y - 62 - (o.high || 0) - W * 0.55, W * 1.1, W * 1.1); } ctx.globalAlpha = 1; }
 }
+let healPool = 15;   // reserve de soins commune a toutes les auras (seules ou fusionnees) : jamais plus de 15 PV par seconde, remplie dans update()
 function updateWeapons() {
   const cast = castRate();   // livre : les sorts se rechargent plus vite
-  player.weapons.forEach(w => {
+  player.weapons.forEach(w => byWeapon(w, () => {
     if (w.fuse && w.fuse.T) updatePatches(w, w.fuse.T);   // flammes semees par une fusion de feu
     if (w.id === 'aura') {
-      w.healPool = Math.min(AURA_HEAL_MAX, (w.healPool ?? AURA_HEAL_MAX) + AURA_HEAL_MAX / 60);   // reserve de soins : jamais plus de 15 PV par seconde
       if (w.zaps) w.zaps = w.zaps.filter(z => ++z.t < 14);
       w.tickTimer -= cast;
       if (w.tickTimer <= 0) {
@@ -3684,7 +3697,7 @@ function updateWeapons() {
           if (Math.hypot(e.x - player.x, e.y - player.y) <= w.radius + e.size / 2) {
             if (w.evolved) {
               const heal = auraHeal(w);
-              const got = healPlayer(Math.min(heal, w.healPool), sourceKey('aura')); w.healPool -= got; trackHealing('aura', got);
+              const got = healPlayer(Math.min(heal, healPool), sourceKey('aura')); healPool -= got; trackHealing('aura', got);
             }
             if (w.zaps && !e.isCrate && !(e.voltCd > gameTime)) e.volt = (e.volt || 0) + 1;
             damageEnemy(i, w.tickDamage, e.x, e.y, 'aura');
@@ -3734,7 +3747,7 @@ function updateWeapons() {
           const targets = findNearestEnemies(w.projectileCount, w.range);
           targets.forEach(t => {
             const a = Math.atan2(t.y - player.y, t.x - player.x);
-            projectiles.push({ x: player.x, y: player.y, vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed, damage: w.damage, life: 120, weaponId: 'sniper', hitIds: [], pierceLeft: 0 });
+            projectiles.push({ by: acting, x: player.x, y: player.y, vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed, damage: w.damage, life: 120, weaponId: 'sniper', hitIds: [], pierceLeft: 0 });
           });
           if (targets.length > 0) w.cooldownTimer = w.cooldown;
         }
@@ -3748,7 +3761,7 @@ function updateWeapons() {
           if (targets.length > 0) {
             targets.forEach(t => {
               const a = Math.atan2(t.y - player.y, t.x - player.x);
-              projectiles.push({ x: player.x, y: player.y, vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed, damage: w.damage, life: 150, weaponId: 'rocket', splashRadius: w.splashRadius, hitIds: [], arm: afar ? 200 : 0, seek: t === boss ? boss : null }); gOn(w, 'launch', projectiles[projectiles.length - 1]);
+              projectiles.push({ by: acting, x: player.x, y: player.y, vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed, damage: w.damage, life: 150, weaponId: 'rocket', splashRadius: w.splashRadius, hitIds: [], arm: afar ? 200 : 0, seek: t === boss ? boss : null }); gOn(w, 'launch', projectiles[projectiles.length - 1]);
             });
             w.cooldownTimer = w.cooldown;
           }
@@ -3756,7 +3769,7 @@ function updateWeapons() {
           const target = findNearestEnemy(w.range);
           if (target) {
             const a = Math.atan2(target.y - player.y, target.x - player.x);
-            projectiles.push({ x: player.x, y: player.y, vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed, damage: w.damage, life: 150, weaponId: 'rocket', splashRadius: w.splashRadius, hitIds: [] });
+            projectiles.push({ by: acting, x: player.x, y: player.y, vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed, damage: w.damage, life: 150, weaponId: 'rocket', splashRadius: w.splashRadius, hitIds: [] });
             w.cooldownTimer = w.cooldown;
           }
         }
@@ -3829,7 +3842,7 @@ function updateWeapons() {
         if (q.t > 110) w.quakes.splice(k, 1);
       }
     }
-  });
+  }));
 }
 
 // =========================================================
@@ -3864,10 +3877,9 @@ function separateEnemies() {
   for (let i = 0; i < n; i++) if (S[i] >= 0) { enemies[i].x = X[i]; enemies[i].y = Y[i]; }
 }
 function updateProjectiles() {
-  const blaze = blazeWeapon(), graft = graftedRocket();
   for (let i = projectiles.length - 1; i >= 0; i--) {
     const p = projectiles[i];
-    const px0 = p.x, py0 = p.y;
+    const px0 = p.x, py0 = p.y, fused = p.by && p.by.id === 'rocket' && p.by.fuse, graft = fused && gOf(p.by) ? p.by : null, blaze = fused && !graft ? p.by : null;
     p.x += p.vx; p.y += p.vy; p.life--;
     let removed = false;
     if (spikeBlocks(px0, py0, p.x, p.y)) {   // pic de glace : le projectile s'arrete dessus (la boule de feu y explose)
@@ -3892,7 +3904,7 @@ function updateProjectiles() {
         const e = enemies[j];
         if (p.hitIds.includes(e.id)) continue;
         if (Math.hypot(p.x - e.x, p.y - e.y) < e.size / 2 + 4) {
-          damageEnemy(j, p.damage, undefined, undefined, p.weaponId); p.hitIds.push(e.id);
+          byWeapon(p.by, damageEnemy, j, p.damage, undefined, undefined, p.weaponId); p.hitIds.push(e.id);
           if (p.pierceLeft > 0) { p.pierceLeft--; } else { removed = true; }
           break;
         }
@@ -3905,7 +3917,7 @@ function update() {
   if (!gameRunning) return;
   if (coop) { if (coop.before()) return; coop.mark(); }
   const host = !coop || coop.host, down = !!player.down;
-  gameTime++;
+  gameTime++; healPool = Math.min(AURA_HEAL_MAX, healPool + AURA_HEAL_MAX / 60);
 
   let dx = 0, dy = 0;
   if (keys['arrowup'] || keys['z'] || keys['w']) dy -= 1;
@@ -3987,7 +3999,7 @@ function update() {
       e.burn.timer--;
       if (e.burn.timer <= 0) {
         e.burn.ticksLeft--; e.burn.timer = e.burn.interval;
-        if (damageEnemy(i, e.burn.dmgPerTick * statusPower(e), e.x, e.y, 'trail')) continue;
+        if (byWeapon(e.burn.by, damageEnemy, i, e.burn.dmgPerTick * statusPower(e), e.x, e.y, 'trail')) continue;
       }
     }
 
@@ -4614,8 +4626,8 @@ const ringAura = magicRing('#a868f0', '#e6c8ff', '#8a4be0'), ringLife = magicRin
 function drawRing(rg, x, y, R, a, spin, plain) { ctx.globalAlpha = a; px(rg.outer, 0, x, y, R * 2.06, R * 2.06, spin); ctx.globalAlpha = a * 0.6; if (!plain) px(rg.core, 0, x, y, R * 2.06, R * 2.06, -spin * 1.4 + 0.2); ctx.globalAlpha = 1; }
 
 // ----- Aura
-function drawAura(camX, camY) {
-  const w = player.weapons.find(x => x.id === 'aura'); if (!w || w.fuse && FUSIONS[w.fuse.kind].veil) return;
+function drawAura(camX, camY) { for (const w of player.weapons) if (w.id === 'aura' && !(w.fuse && FUSIONS[w.fuse.kind].veil)) drawAuraOne(w, camX, camY); }
+function drawAuraOne(w, camX, camY) {
   const x = player.x - camX, y = player.y - camY, T = gameTime, volt = !!w.zaps, G = gOf(w), rg = G ? gArt('ring', G.pal) : volt ? ringVolt : w.evolved ? ringLife : ringAura, beat = Math.max(0, 1 - (w.tickInterval - w.tickTimer) / 9);
   drawRing(rg, x, y, w.radius, 0.5 + 0.3 * beat, T * 0.008);
   for (let k = 0; k < 10; k++) {                         // eclats de magie : vers l'exterieur ; vers toi quand l'aura vole de la vie
@@ -4629,8 +4641,8 @@ function drawAura(camX, camY) {
   ctx.globalAlpha = 1;
 }
 // ----- Orbite : rochers textures (pris dans la glace une fois evoluee)
-function drawOrbit(camX, camY) {
-  const w = player.weapons.find(x => x.id === 'orbit'); if (!w || bare(w)) return;
+function drawOrbit(camX, camY) { for (const w of player.weapons) if (w.id === 'orbit' && !bare(w)) drawOrbitOne(w, camX, camY); }
+function drawOrbitOne(w, camX, camY) {
   const fire = !!oldFuse(w), G = gOf(w), sheets = G ? [gArt('rock', G.pal)] : fire ? orbitLava : w.evolved ? orbitIce : orbitRocks, cx = player.x - camX, cy = player.y - camY;
   for (let c = 0; c < w.count; c++) {
     const a = w.angleOffset + c * 6.2832 / w.count, z = w.charge ? beltSize(w, c) : 1, S = w.size * 3.2 * z, x = cx + Math.cos(a) * w.radius, y = cy + Math.sin(a) * w.radius;
@@ -4702,7 +4714,9 @@ function drawMissiles(camX, camY) {
 }
 function drawBeam(camX, camY) {
   drawMissiles(camX, camY);
-  const w = player.weapons.find(x => x.id === 'sniper' && x.evolved); if (!w || !(w.beamTimer > 0)) return;
+  for (const w of player.weapons) if (w.id === 'sniper' && w.evolved && w.beamTimer > 0) drawBeamOf(w, camX, camY);
+}
+function drawBeamOf(w, camX, camY) {
   if (!w.segs) { drawRay(w, { x: w.beamX, y: w.beamY, a: w.beamAngle, L: w.range }, gOf(w) ? [GP[w.fuse.pal][2], GP[w.fuse.pal][3]] : null, camX, camY); return; }
   w.segs.forEach((g, n) => drawRay(w, g, PRISM_HUES[n % PRISM_HUES.length], camX, camY));   // prisme : une couleur par rayon
 }
@@ -4921,7 +4935,7 @@ window.addEventListener('keydown', e => {
 // Bilan de la partie : degats et soins de chaque sort, evolution et fusion, du plus fort au plus faible (pause et fin de partie)
 function recapRows() {
   const rows = {}, add = k => rows[k] || (rows[k] = { key: k, dmg: 0, heal: 0, kills: 0 });
-  for (const w of player.weapons) add(sourceKey(w.id));                       // les sorts possedes, meme sans degats
+  for (const w of player.weapons) add(weaponKey(w));                       // les sorts possedes, meme sans degats
   for (const k in runStats.src) Object.assign(add(k), runStats.src[k]);
   return Object.values(rows).map(r => {
     const k = r.key;
@@ -4930,7 +4944,7 @@ function recapRows() {
     if (k === 'regen') return { ...r, name: 'Régénération', tag: 'Boutique', color: GLOBAL_COLORS.regen };
     if (k.startsWith('fuse:')) { const f = FUSIONS[k.slice(5)]; return { ...r, name: f.name, tag: 'Fusion', cls: 'fuse', color: f.color, of: f.from.map(i => weaponConfig[i].name).join(' + ') }; }
     const evo = k.endsWith('*'), id = evo ? k.slice(0, -1) : k, c = weaponConfig[id]; if (!c) return null;
-    const w = player.weapons.find(w => w.id === id && sourceKey(id) === k);
+    const w = player.weapons.find(w => weaponKey(w) === k);
     return { ...r, name: evo ? c.evolvedName : c.name, tag: evo ? 'Évolution' : 'Sort', cls: evo ? 'evo' : '', color: c.color, of: (evo ? c.name : '') + (w ? (evo ? ' · ' : '') + 'niv. ' + w.level : '') };
   }).filter(Boolean).sort((a, b) => b.dmg - a.dmg || b.heal - a.heal);
 }
@@ -5380,9 +5394,9 @@ function showChoicePanel(title, options, levelUp) {
 // ---------- Fusion de sorts : les deux sorts d'une recette (FUSIONS), tous deux au niveau maximum ET evolues ----------
 // Une fusion garde un seul des deux sorts (le "support") et libere donc un emplacement d'arme.
 let fusionSnoozeLevel = -1;
-let fusedOut = [];   // armes fusionnees : elles ne reapparaissent plus dans les choix pour le reste de la partie
+let fusedOut = [];   // fusions deja faites dans la partie : leurs deux sorts peuvent etre repris, mais la meme fusion ne se refait pas
 const fusionReady = id => player.weapons.find(w => w.id === id && !w.fuse && w.evolved && w.level >= MAX_WEAPON_LEVEL);
-function readyKinds() { return Object.keys(FUSIONS).filter(k => FUSIONS[k].from.every(fusionReady)); }
+function readyKinds() { return Object.keys(FUSIONS).filter(k => !fusedOut.includes(k) && FUSIONS[k].from.every(fusionReady)); }
 function fusionKinds() { return fusionLocked() ? [] : readyKinds(); }
 function fusionAvailable() { return fusionKinds().length > 0 && fusionSnoozeLevel !== player.level; }
 function applyFusion(kind) {
@@ -5426,8 +5440,9 @@ function applyFusion(kind) {
     // support : le tremblement. Une secousse souleve tout, puis une seule chute.
     a.fuse = { kind, dmg: a.damage * 2 + b.damage * 2 };
   }
-  for (const w of from.map(id => player.weapons.find(x => x.id === id && x.fuse))) if (w && w.id === 'aura') { w.tickInterval *= AURA_BEAT; w.tickDamage *= AURA_HIT; w.tickTimer = 0; }
-  fusedOut.push(...from);
+  const w = gone === a ? b : a; gone.heir = w;
+  if (w.id === 'aura') { w.tickInterval *= AURA_BEAT; w.tickDamage *= AURA_HIT; w.tickTimer = 0; }
+  fusedOut.push(kind);
   player.weapons.splice(player.weapons.indexOf(gone), 1);
   bump('fusions'); record('fused', player.weapons.filter(w => w.fuse).length);
 }
@@ -5485,15 +5500,14 @@ function renderTestPanel() {
   fillFusionTest();
   const box = document.getElementById('tp-weapons'); box.innerHTML = '';
   Object.keys(weaponConfig).forEach(id => {
-    const cfg = weaponConfig[id], w = player.weapons.find(x => x.id === id), lv = w ? w.level : MAX_WEAPON_LEVEL;
-    const fuse = w && w.fuse ? ' <small>(fusion : ' + FUSIONS[w.fuse.kind].name + ')</small>' : '';
+    const cfg = weaponConfig[id], w = player.weapons.find(x => x.id === id && !x.fuse), lv = w ? w.level : MAX_WEAPON_LEVEL;
     const row = document.createElement('div'); row.className = 'tp-wrow';
-    row.innerHTML = `<span class="dot" style="background:${cfg.color}"></span><span class="nm">${cfg.name}${fuse}</span>
+    row.innerHTML = `<span class="dot" style="background:${cfg.color}"></span><span class="nm">${cfg.name}</span>
       <label><input type="checkbox" data-k="on" ${w ? 'checked' : ''}> équipée</label>
       <label>Niveau <select data-k="lv">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option ${n === lv ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <label><input type="checkbox" data-k="ev" ${w && w.evolved ? 'checked' : ''}> évoluée</label>`;
     const q = k => row.querySelector('[data-k=' + k + ']');
-    const current = () => player.weapons.find(x => x.id === id);
+    const current = () => player.weapons.find(x => x.id === id && !x.fuse);
     q('on').onchange = e => {
       if (e.target.checked) {
         if (!testNoLimit && player.weapons.length >= weaponSlots()) { e.target.checked = false; testMsg(weaponSlots() + ' armes maximum : décoche une arme ou coche « Sans limite d\'armes ».'); return; }
@@ -5504,6 +5518,11 @@ function renderTestPanel() {
     q('lv').onchange = q('ev').onchange = () => { const cw = current(); if (cw) testApplyWeapon(cw, +q('lv').value, q('ev').checked); };
     box.appendChild(row);
   });
+  for (const w of player.weapons) if (w.fuse) {
+    const f = FUSIONS[w.fuse.kind], row = document.createElement('div'); row.className = 'tp-wrow';
+    row.innerHTML = `<span class="dot" style="background:${f.color}"></span><span class="nm">${f.name} <small>(fusion)</small></span><label><input type="checkbox" checked> équipée</label>`;
+    row.querySelector('input').onchange = () => { const i = player.weapons.indexOf(w); if (i >= 0) player.weapons.splice(i, 1); testMsg(''); renderTestPanel(); }; box.appendChild(row);
+  }
   document.getElementById('tp-nolimit').checked = testNoLimit;
   document.getElementById('tp-inv').checked = testInvincible;
   document.getElementById('tp-boss').value = bossesDefeated;
@@ -5572,8 +5591,8 @@ function buildLevelUpOptions() {
     }
   });
   if (player.weapons.length < weaponSlots()) {
-    const owned = player.weapons.map(w => w.id);
-    Object.keys(weaponConfig).filter(id => !owned.includes(id) && !fusedOut.includes(id) && !banned.has(id)).forEach(id => {
+    const owned = player.weapons.filter(w => !w.fuse).map(w => w.id);   // un sort deja fusionne peut etre repris
+    Object.keys(weaponConfig).filter(id => !owned.includes(id) && !banned.has(id)).forEach(id => {
       const cfg = weaponConfig[id];
       options.push({ id, color: cfg.color, label: 'Nouvelle arme : ' + cfg.name, desc: cfg.desc, apply: () => player.weapons.push(createWeaponInstance(id)) });
     });
@@ -7585,7 +7604,7 @@ const Coop = (() => {
       S.diff(); const T = ['slowTimer', 'frozenTimer', 'freezeCd', 'stunTimer', 'stunCd', 'shock'];
       for (let i = enemies.length - 1; i >= 0; i--) {
         const e = enemies[i]; if (e.isCrate) { if (e.shake > 0) e.shake--; continue; }
-        if (e.burn && e.burn.ticksLeft > 0 && --e.burn.timer <= 0) { e.burn.ticksLeft--; e.burn.timer = e.burn.interval; if (damageEnemy(i, e.burn.dmgPerTick * statusPower(e), e.x, e.y, 'trail')) continue; }
+        if (e.burn && e.burn.ticksLeft > 0 && --e.burn.timer <= 0) { e.burn.ticksLeft--; e.burn.timer = e.burn.interval; if (byWeapon(e.burn.by, damageEnemy, i, e.burn.dmgPerTick * statusPower(e), e.x, e.y, 'trail')) continue; }
         for (const k of T) if (e[k] > 0) e[k]--; if (e.iceStacks > 0 && !(e.frozenTimer > 0) && --e.iceTimer <= 0) { e.iceStacks = Math.max(0, e.iceStacks - 1); e.iceTimer = 60; }
         const still = e.frozenTimer > 0 || e.stunTimer > 0; if (!still) { e.nx += e.nvx; e.ny += e.nvy; } const dx = e.nx - e.x, dy = e.ny - e.y; if (Math.hypot(dx, dy) > 350) { e.x = e.nx; e.y = e.ny; } else { e.x += dx * 0.2; e.y += dy * 0.2; }
         if (Math.hypot(e.nvx, e.nvy) > 0.08) e.angle = Math.atan2(e.nvy, e.nvx);
@@ -7611,7 +7630,7 @@ const Coop = (() => {
     S.gone = s => { S.mates = S.mates.filter(m => m.slot !== s); setBusy(s, null); };
 
     // --- Sorts des autres : rejoues pour l'image, sans aucun effet sur la partie ---
-    const SKIP = new Set(['cooldownTimer', 'tickTimer', 'level', 'healPool', 'lastCd', 'beamTimer', 'dropTimer', 'angleOffset']);
+    const SKIP = new Set(['cooldownTimer', 'tickTimer', 'level', 'lastCd', 'beamTimer', 'dropTimer', 'angleOffset']);
     function spells() {   // mes sorts ont change : je previens les autres
       const s = player.weapons.map(w => w.id + w.level + (w.evolved ? '*' : '') + (w.fuse ? w.fuse.kind : '')).join(); if (s === sig) return; sig = s;
       const l = player.weapons.map(w => [w.id, w.level, w.evolved ? 1 : 0, w.fuse ? w.fuse.kind : '', Object.fromEntries(Object.entries(w).filter(([k, v]) => typeof v === 'number' && Number.isFinite(v) && !SKIP.has(k)))]); say({ t: 'sorts', s: S.me, l });
@@ -7623,7 +7642,7 @@ const Coop = (() => {
       ghost(m, () => {
         const old = player.weapons, out = [];
         for (const [id, lv, evo, kind, vals] of o.l.slice(0, 8)) {
-          if (!Object.hasOwn(weaponConfig, id)) continue; const L = num(lv, 1, MAX_WEAPON_LEVEL) | 0; let w = old.find(q => q.id === id && !!q.evolved === !!evo && (q.fuse ? q.fuse.kind : '') === (kind || ''));
+          if (!Object.hasOwn(weaponConfig, id)) continue; const L = num(lv, 1, MAX_WEAPON_LEVEL) | 0; let w = old.find(q => !out.includes(q) && q.id === id && !!q.evolved === !!evo && (q.fuse ? q.fuse.kind : '') === (kind || ''));
           if (!w && kind && Object.hasOwn(FUSIONS, kind)) { player.weapons = FUSIONS[kind].from.map(createWeaponInstance); player.weapons.forEach(q => testApplyWeapon(q, MAX_WEAPON_LEVEL, true)); applyFusion(kind); w = player.weapons[0]; }
           else if (!w) { w = createWeaponInstance(id); testApplyWeapon(w, L, !!evo); }
           w.level = L; for (const k in vals || {}) if (typeof w[k] === 'number' && !SKIP.has(k)) w[k] = num(vals[k], -1e6, 1e6); out.push(w);
