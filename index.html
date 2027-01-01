@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Arvelis</title>
-<meta name="version" content="2027.01.01-4">
+<meta name="version" content="2027.01.01-5">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#0b0a1f">
@@ -2490,7 +2490,7 @@ function createWeaponInstance(id) {
 }
 function levelUpWeapon(w) { if (w.level >= MAX_WEAPON_LEVEL) return; w.level++; Object.assign(w, computeWeaponStats(w.id, w.level)); }
 // ---------- Deblocages achetes en boutique : l'evolution de chaque sort, puis le nombre de fusions possibles par partie ----------
-const EVO_PRICE = 4000, FUSION_PRICES = [20000, 100000];
+const EVO_PRICE = 10000, FUSION_PRICES = [50000, 500000];
 const evoUnlocked = id => testMode || !!save.unlocks.evo[id];
 const fusionsDone = () => fusedOut.length / 2;                                  // fusions deja faites dans la partie
 const fusionLocked = () => !testMode && fusionsDone() >= save.unlocks.fusions + runFx.fus;  // le mode test n'a pas de limite
