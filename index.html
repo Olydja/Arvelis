@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Arvelis</title>
-<meta name="version" content="2027.01.01-8">
+<meta name="version" content="2027.01.02-1">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#0b0a1f">
@@ -1721,6 +1721,7 @@ const enemyTypeConfig = {
   golem:    { shape:'golem',    size:34, baseHp:70, baseSpeed:0.5, damage:9, color:'#7f8cff', xp:5, pullResist: 0.65, slowResist: 0.75 },   // lent et lourd : resiste a l'aspiration (65 %) et au ralentissement (75 %)
   diamond:  { shape:'diamond',  size:18, baseHp:16, baseSpeed:0.1,   damage:8, color:'#2ec4b6', xp:4, shooter:true, fireInterval:100, shootRange:Infinity, keep:[280, 450] }   // vitesse : 20 % du golem. keep : recule en dessous, approche au-dessus, sinon s'arrete (un tir porte a 600 px)
 };
+const MONSTER_HP = 2;   // PV des monstres normaux (ni les boss, ni les chasseurs d'oeuf)
 const spawnWeights = [
   { type: 'slime', weight: 0.40 }, { type: 'triangle', weight: 0.30 },
   { type: 'golem', weight: 0.15 }, { type: 'diamond', weight: 0.15 }
@@ -1753,7 +1754,7 @@ function spawnEnemyOfType(type, x, y, splitLevel = 0) {
   const diff = currentDifficulty();
   const hpBonus = Math.floor(gameTime / 600) * 4;
   const dmgBonus = Math.floor(gameTime / 1800);
-  let hp = Math.floor((cfg.baseHp + hpBonus) * diff * chaos(CHAOS_HP) * (coop ? coop.hpK : 1)), size = cfg.size, xp = Math.round(cfg.xp * xpTimeScale() * (bossesDefeated >= 3 ? CROWD_XP : 1) * 100) / 100, damage = Math.ceil((cfg.damage + dmgBonus) * diff * chaos(CHAOS_DMG));
+  let hp = Math.floor((cfg.baseHp + hpBonus) * MONSTER_HP * diff * chaos(CHAOS_HP) * (coop ? coop.hpK : 1)), size = cfg.size, xp = Math.round(cfg.xp * xpTimeScale() * (bossesDefeated >= 3 ? CROWD_XP : 1) * 100) / 100, damage = Math.ceil((cfg.damage + dmgBonus) * diff * chaos(CHAOS_DMG));
   if (splitLevel > 0) {
     hp = Math.max(4, Math.floor(hp * Math.pow(0.5, splitLevel)));
     size = size * Math.pow(0.7, splitLevel);
@@ -8983,7 +8984,7 @@ function renderCodex() {
     if (!codexSeen(kind, m.id)) return codexCard('?', '???', `<p>${mon ? 'Vaincs ce monstre' : 'Ramasse cet objet'} pour le découvrir.</p>`, '', true);
     if (!mon) return codexCard('<canvas></canvas>', m.name, `<p>${m.desc}</p><div class="cx-stats"><span>Ramassés : <i>${fmtN(cx.items[m.id] || 0)}</i></span></div>`, m.color || (LOOT[m.id] && LOOT[m.id].color));
     const c = enemyTypeConfig[m.id] || {}, sp = m.speed ?? c.baseSpeed;
-    return codexCard('<canvas></canvas>', m.name || ENEMY_NAMES[m.id], `<p>${m.desc}</p><div class="cx-stats"><span>PV <i>${m.hp ?? c.baseHp}</i></span><span>Dégâts <i>${m.dmg ?? c.damage}</i></span><span>Vitesse <i>${speedWord(sp)}</i></span><span>XP <i>${m.xp ?? c.xp}</i></span><span>Vaincus : <i>${fmtN(cx.kills[m.id] || 0)}</i></span></div>`, c.color || (m.id === 'boss' ? '#ffd60a' : '#ff4d6d'));
+    return codexCard('<canvas></canvas>', m.name || ENEMY_NAMES[m.id], `<p>${m.desc}</p><div class="cx-stats"><span>PV <i>${m.hp ?? c.baseHp * MONSTER_HP}</i></span><span>Dégâts <i>${m.dmg ?? c.damage}</i></span><span>Vitesse <i>${speedWord(sp)}</i></span><span>XP <i>${m.xp ?? c.xp}</i></span><span>Vaincus : <i>${fmtN(cx.kills[m.id] || 0)}</i></span></div>`, c.color || (m.id === 'boss' ? '#ffd60a' : '#ff4d6d'));
   }).join('') + '</div>' + (mon && known.length ? '<p class="cx-h"><small>Valeurs au début de la carte 1. Elles augmentent avec le temps et la difficulté de la carte.</small></p>' : '');
   box.querySelectorAll('canvas').forEach((cv, i) => {
     const id = known[i].id;                              // seules les fiches devoilees ont un portrait
