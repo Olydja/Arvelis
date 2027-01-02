@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Arvelis</title>
-<meta name="version" content="2027.01.02-3">
+<meta name="version" content="2027.01.02-4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#0b0a1f">
@@ -9036,11 +9036,12 @@ const foundFusions = id => Object.keys(FUSIONS).filter(k => FUSIONS[k].from.incl
 const itemFamily = (k, name, tiers, one, many) => family('item_' + k, name, tiers, n => 'Ramasser ' + plural(n, one, many), () => save.codex.items[k] || 0, { item: k }).map(a => Object.assign(a, { hid: 'Ramasser ' + fmtN(a.goal) + ' ???' }));
 const manualFamily = (id, name) => family('man_' + id, name, [10, 100, 1000], n => 'Lancer ' + fmtN(n) + ' fois : ' + manualDef(id).name, total('cast_' + id));
 const ACHV_MENUS = ['level-select', 'weapon-select', 'shop', 'codex', 'achv', 'quests', 'character', 'settings', 'credits', 'quit-confirm', 'pause-menu'];
+// Monstres vaincus, tous types confondus : [nombre, nom, niveau de recompense]
+const KILL_TIERS = [[100, 'Premier sang', 0], [1000, 'Chasseuse de cauchemars', 1], [5000, 'Moissonneuse', 2], [20000, 'Marée rouge', 4], [50000, 'Fin des cauchemars', 5], [100000, 'Terreur des ombres', 5], [250000, 'Fléau ambulant', 6], [500000, 'Nettoyeuse de mondes', 6],
+  [1000000, 'Millionnaire du carnage', 7], [2500000, 'Cataclysme', 7], [5000000, 'Ombre de la mort', 7], [10000000, 'Extinction', 7], [25000000, 'Apocalypse', 7], [50000000, 'Néant', 7], [100000000, 'Dernier cauchemar', 7]];
 const ACHV_SECTIONS = [
   { title: 'Combat', list: [
-    { id: 'kill100', name: 'Premier sang', desc: 'Vaincre 100 monstres', goal: 100, val: () => save.stats.kills },
-    { id: 'kill5000', name: 'Moissonneuse', desc: 'Vaincre 5 000 monstres', goal: 5000, val: () => save.stats.kills },
-    { id: 'kill50000', name: 'Fin des cauchemars', desc: 'Vaincre 50 000 monstres', goal: 50000, val: () => save.stats.kills },
+    ...KILL_TIERS.map(([n, name]) => ({ id: 'kill' + n, name, desc: 'Vaincre ' + fmtN(n) + ' monstres', goal: n, val: () => save.stats.kills })),
     ...family('boss', 'Tueuse de géants', TIERS.slice(0, 6), n => 'Vaincre ' + plural(n, 'boss', 'boss'), () => save.stats.bosses),
     ...family('dmg', 'Force de la nature', [10000, 100000, 1000000, 10000000, 100000000, 1000000000], n => 'Infliger ' + fmtN(n) + ' dégâts au total', total('damage')),
     ...family('healed', 'Increvable', [100, 1000, 10000, 50000], n => 'Récupérer ' + fmtN(n) + ' points de vie au total', total('heal'))] },
@@ -9117,7 +9118,7 @@ const ACHIEVEMENTS = ACHV_SECTIONS.flatMap(x => x.list);
 // Or des succes : un niveau de difficulte de 0 a 7 par palier. Une famille = un chiffre par palier, dans l'ordre.
 const ACHV_GOLD = [400, 800, 1500, 3000, 6000, 12000, 25000, 50000];
 const ACHV_GRADES = {
-  kill100: 0, kill5000: 2, kill50000: 5, boss: '023567', dmg: '001357', healed: '0135', kill_slime: '00001246', kill_triangle: '00001246', kill_golem: '00001246', kill_diamond: '00001246', kill_eggHunter: '00012367',
+  ...Object.fromEntries(KILL_TIERS.map(([n, , g]) => ['kill' + n, g])), boss: '023567', dmg: '001357', healed: '0135', kill_slime: '00001246', kill_triangle: '00001246', kill_golem: '00001246', kill_diamond: '00001246', kill_eggHunter: '00012367',
   water: '135', evo: '1233567', spells: 3, evoAll: 6, casts: '0135', fusion1: 3, fusd: '45677', fusionAll: 7, fusn: '5677', fused: '6', fusPair: 5, fusEach: 7,
   manAll: 4, waveHit: '024', eclHit: '024', blocked: '024', portals: '024', crate: '00124577', items: 3, item_chest: '02457', item_xp: '025', item_heal: '135', item_star: '035', item_gold: '136',
   gold: '0001134567', rich: '112346', egg: '1334567', walk: '0001134567', qday: '012467', qweek: '134567', qmonth: '245677', games: '00123467', level30: 1, level56: 4, wins: '34567', win5: 7, menus: 1, constel: 5, bottom: 0
