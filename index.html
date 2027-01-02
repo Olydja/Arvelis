@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Arvelis</title>
-<meta name="version" content="2027.01.02-2">
+<meta name="version" content="2027.01.02-3">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#0b0a1f">
@@ -33,7 +33,7 @@
   }
   #egg-ui small { display: block; margin-top: 2px; font-size: .76em; font-weight: 400; color: #d9d6f5; }
   #event-ui { position: absolute; top: 76px; left: 50%; transform: translateX(-50%); z-index: 5; box-sizing: border-box; width: max-content; max-width: 62%; display: none; padding: 6px 16px; border-radius: 12px; border: 1px solid rgba(127,240,255,.5); background: rgba(12,10,34,.82); color: #fff; font: 700 clamp(14px, 1.3vw, 17px)/1.3 Arial, sans-serif; text-align: center; pointer-events: none; }
-  #event-ui small { display: block; font-size: .8em; font-weight: 400; color: #d9d6f5; } .ev-time { color: #7ff0ff; margin-left: 6px; } .ev-time.low { color: #ff8a7a; }
+  #event-ui small { display: block; font-size: .8em; font-weight: 400; color: #d9d6f5; } .ev-more { opacity: .75; } .ev-time { color: #7ff0ff; margin-left: 6px; } .ev-time.low { color: #ff8a7a; }
   /* Colonne de gauche : armes, bonus en cours, bonus d'evenement, suivi des quetes. Chaque bloc pousse le suivant, rien ne se superpose */
   #hud-left { position: absolute; top: 40px; left: 14px; z-index: 10; width: 230px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; pointer-events: none; }
   #run-fx { display: flex; flex-wrap: wrap; gap: 4px; } #run-fx:empty, #tracker:empty { display: none; } #run-fx span { padding: 2px 8px; border-radius: 99px; border: 1px solid var(--c); background: rgba(14,16,46,.75); color: #fff; font: 700 12px/1.3 Arial, sans-serif; }
@@ -1981,13 +1981,13 @@ const EV_ART = {
 // =========================================================
 const EV_KINDS = ['colis', 'totem', 'course', 'arches', 'boss'], EV_WAIT = [120, 180], EV_RACE = 30, EV_WALK = [22, 25];   // secondes : attente entre deux, duree d'une course, temps de marche du trajet
 const EV_BOSS_HP = 20, EV_BOSS_DMG = 3;   // boss itinerant : PV et degats, par rapport au boss du moment (a x 20, ses degats tueraient au premier contact)
-const RUSH_TIME = 180, RUSH_MUL = 1.4, SLOTS_MAX = 8, EXTRA_FUSIONS = 5;   // elan donne par une arche ; plafonds des recompenses
-let ev = null, evNext = 0, evLast = '', evSeq = 0, evDone = 0, evSeen = null, rush = 0;   // ev : { id, k: type, on: commence, i: arche suivante, who: porteur (-1 : personne), left: images restantes, pts: [[x, y, etat]] }
+const EV_MAX = 12, RUSH_TIME = 180, RUSH_MUL = 1.4, SLOTS_MAX = 8, EXTRA_FUSIONS = 5;   // evenements en attente au plus (une demi-heure sans en faire un seul) ; elan donne par une arche ; plafonds des recompenses
+let evs = [], evNext = 0, evLast = '', evSeq = 0, evDone = new Set(), evSeen = {}, rush = 0;   // evs : les evenements en jeu (un evenement ignore reste, le suivant arrive quand meme). Chacun : { id, k: type, on: commence, i: arche suivante, who: porteur (-1 : personne), left: images restantes, pts: [[x, y, etat]] }
 let runFx = { dmg: 0, cast: 0, cd: 0, slots: 0, fus: 0 };   // bonus gagnes pour la partie en cours (nombre de fois)
 const weaponSlots = () => MAX_WEAPONS + runFx.slots;
 const castRate = () => buffMul('cast') * (1 + 0.05 * runFx.cast) / Math.pow(0.9, runFx.cd);
 const evDelay = () => Math.round((EV_WAIT[0] + Math.random() * (EV_WAIT[1] - EV_WAIT[0])) * 60);
-function resetEvents() { ev = null; evNext = evDelay(); evLast = ''; evSeq = evDone = 0; evSeen = null; rush = 0; runFx = { dmg: 0, cast: 0, cd: 0, slots: 0, fus: 0 }; document.getElementById('event-ui').style.display = 'none'; }
+function resetEvents() { evs = []; evNext = evDelay(); evLast = ''; evSeq = 0; evDone = new Set(); evSeen = {}; rush = 0; runFx = { dmg: 0, cast: 0, cd: 0, slots: 0, fus: 0 }; document.getElementById('event-ui').style.display = 'none'; }
 const evTeam = () => [[coop ? coop.me : 0, player], ...(coop ? coop.mates.map(m => [m.slot, m]) : [])].filter(([, p]) => !p.down);
 const evNear = (pt, r) => evTeam().find(([, p]) => Math.hypot(p.x - pt[0], p.y - pt[1]) < r);
 function evPoint(x, y, a, d) { const p = { x: x + Math.cos(a) * d, y: y + Math.sin(a) * d }; for (let k = 0; k < 8; k++) World.pushOut(p, 0, 46); return [p.x, p.y, 0]; }   // jamais dans un decor solide
@@ -2005,8 +2005,8 @@ function eventWalkable(k, P, pts) {
 }
 function spawnEvent(kind) {
   const P = coop ? coop.anchor() : player, R = (a, b) => a + Math.random() * (b - a), pool = EV_KINDS.filter(k => k !== evLast);
-  const k = evLast = kind || pool[Math.floor(Math.random() * pool.length)]; let pts;
-  if (k === 'boss') { pts = []; spawnRoamer(P, R(0, 6.2832)); }
+  const k = evLast = kind || pool[Math.floor(Math.random() * pool.length)], id = ++evSeq; let pts;
+  if (k === 'boss') { pts = []; spawnRoamer(P, R(0, 6.2832), id); }
   else for (let tries = 0; tries < 10; tries++) {   // trajet refuse par le marcheur : on en tire un autre
     const A = R(0, 6.2832), walk = player.speed * 60 * R(...EV_WALK); pts = [];
     if (k === 'totem') for (let j = 0; j < 4; j++) pts.push(evPoint(P.x, P.y, A + j * 1.5708 + R(-0.35, 0.35), R(900, 1400)));
@@ -2018,11 +2018,11 @@ function spawnEvent(kind) {
     }
     if (eventWalkable(k, P, pts)) break;
   }
-  ev = { id: ++evSeq, k, on: false, i: 1, who: -1, left: EV_RACE * 60, pts };
+  evs.push({ id, k, on: false, i: 1, who: -1, left: EV_RACE * 60, pts });
 }
-function spawnRoamer(P, a) {
+function spawnRoamer(P, a, id) {
   const w = Math.min(5, Math.floor(gameTime / 18000)), n = enemies.length; spawnBoss(w); const e = enemies[n];
-  e.roam = true; e.waveIndex = -2; e.hp = e.maxHp = e.maxHp * EV_BOSS_HP; e.damage *= EV_BOSS_DMG; e.size = Math.round(e.size * 0.72); e.speed = 1.5; e.color = '#cfd8ea'; e.x = P.x + Math.cos(a) * 1300; e.y = P.y + Math.sin(a) * 1300; World.pushOut(e, e.size * 0.35, e.size * 0.5);
+  e.roam = id; e.waveIndex = -2; e.hp = e.maxHp = e.maxHp * EV_BOSS_HP; e.damage *= EV_BOSS_DMG; e.size = Math.round(e.size * 0.72); e.speed = 1.5; e.color = '#cfd8ea'; e.x = P.x + Math.cos(a) * 1300; e.y = P.y + Math.sin(a) * 1300; World.pushOut(e, e.size * 0.35, e.size * 0.5);
 }
 // Le boss itinerant se promene de point en point ; s'il y a un joueur tout pres, il le charge par moments
 function moveRoamer(e, speed) {
@@ -2034,52 +2034,64 @@ function moveRoamer(e, speed) {
 function updateEvents() {
   if (rush > 0) rush--;
   if (!(coop && !coop.host) && !eggState.active) {   // tout est en pause pendant l'evenement de l'oeuf
-    evNext--; if (ev) stepEvent();
-    if (evNext <= 0) { if (!ev || !ev.on) { if (ev && ev.k === 'boss') enemies = enemies.filter(e => !e.roam); spawnEvent(); evNext = evDelay(); } else if (evNext < -7200) endEvent(false); }   // pas commence : remplace par le suivant ; commence : on lui laisse 2 minutes de plus
+    for (const ev of [...evs]) stepEvent(ev);
+    if (--evNext <= 0) { if (evs.length < EV_MAX) spawnEvent(); evNext = evDelay(); }   // que le precedent soit fait ou non
   }
   evNews(); updateEventUI();
 }
-function stepEvent() {
+function stepEvent(ev) {
   const P = ev.pts;
   if (ev.k === 'colis') {
-    if (ev.who < 0) { const q = evNear(P[0], 36); if (q) { ev.who = q[0]; ev.on = true; } return; }
+    if (ev.who < 0) { const q = evTeam().find(([s, p]) => Math.hypot(p.x - P[0][0], p.y - P[0][1]) < 36 && !evs.some(o => o.who === s)); if (q) { ev.who = q[0]; ev.on = true; } return; }
     const c = evTeam().find(([s]) => s === ev.who); if (!c) { ev.who = -1; return; }   // porteur a terre ou parti : le colis reste sur place
-    P[0][0] = c[1].x; P[0][1] = c[1].y; if (Math.hypot(P[0][0] - P[1][0], P[0][1] - P[1][1]) < 70) winEvent(P[1][0], P[1][1]);
+    P[0][0] = c[1].x; P[0][1] = c[1].y; if (Math.hypot(P[0][0] - P[1][0], P[0][1] - P[1][1]) < 70) winEvent(ev, P[1][0], P[1][1]);
   } else if (ev.k === 'totem') {
-    for (const p of P) { if (p[2] >= 1) continue; p[2] = evNear(p, 78) ? p[2] + 1 / 60 : Math.max(0, p[2] - 1 / 120); if (p[2] >= 0.999) { p[2] = 1; ev.on = true; if (P.every(q => q[2] >= 1)) { winEvent(p[0], p[1] + 20); return; } } }
+    for (const p of P) { if (p[2] >= 1) continue; p[2] = evNear(p, 78) ? p[2] + 1 / 60 : Math.max(0, p[2] - 1 / 120); if (p[2] >= 0.999) { p[2] = 1; ev.on = true; if (P.every(q => q[2] >= 1)) { winEvent(ev, p[0], p[1] + 20); return; } } }
   } else if (ev.k === 'boss') {
-    const e = enemies.find(e => e.roam); if (!e) endEvent(false); else if (e.hp < e.maxHp * 0.97) ev.on = true;
+    const e = roamerOf(ev); if (!e) endEvent(ev, false); else if (e.hp < e.maxHp * 0.97) ev.on = true;
   } else if (!ev.on) { if (evNear(P[0], 70)) ev.on = true; }
-  else if (--ev.left <= 0) endEvent(false);
-  else if (evNear(P[ev.i], ev.k === 'course' ? 82 : 66) && ++ev.i >= P.length) winEvent(P[P.length - 1][0], P[P.length - 1][1]);
+  else if (--ev.left <= 0) endEvent(ev, false);
+  else if (evNear(P[ev.i], ev.k === 'course' ? 82 : 66) && ++ev.i >= P.length) winEvent(ev, P[P.length - 1][0], P[P.length - 1][1]);
 }
-function winEvent(x, y) { const c = { x, y: y + 62, silver: 1 }; World.pushOut(c, 10, 26); bossCrates.push(c); endEvent(true); }
-function endEvent(w) {
-  if (ev.k === 'boss' && !w) enemies = enemies.filter(e => !e.roam);
+const roamerOf = ev => enemies.find(e => e.roam === ev.id);
+function winEvent(ev, x, y) { const c = { x, y: y + 62, silver: 1 }; World.pushOut(c, 10, 26); bossCrates.push(c); endEvent(ev, true); }
+function endEvent(ev, w) {
   const id = ev.id, k = ev.k; if (coop) coop.eventOver(id, k, w); eventDone(id, k, w); evNext = Math.max(evNext, 900);
 }
-function eventDone(id, k, w) { evDone = id; ev = null; evSeen = null; banner(w ? 'Événement réussi !' : k === 'course' || k === 'arches' ? 'Temps écoulé !' : 'Événement terminé', w ? 'Ouvre le coffre argenté' : ''); Sound.sfx(w ? 'levelup' : 'error'); updateEventUI(); }
+function eventDone(id, k, w) { evDone.add(id); evs = evs.filter(e => e.id !== id); delete evSeen[id]; banner(w ? 'Événement réussi !' : k === 'course' || k === 'arches' ? 'Temps écoulé !' : 'Événement terminé', w ? 'Ouvre le coffre argenté' : ''); Sound.sfx(w ? 'levelup' : 'error'); updateEventUI(); }
 const EV_NAMES = { colis: 'Livraison', totem: 'Totems', course: 'Course', arches: 'Course des arches', boss: 'Boss itinérant' };
 function banner(t, s) { const d = document.getElementById('egg-tier'); d.innerHTML = t + (s ? `<small style="color:#dfe6ff">${s}</small>` : ''); d.classList.remove('on'); void d.offsetWidth; d.classList.add('on'); }
 // Annonces, sons et elan : les memes chez l'hote et chez les invites, d'apres ce qui a change
-function evNews() {
-  if (!ev) return; const n = ev.pts.filter(p => p[2] >= 1).length, was = evSeen; evSeen = { id: ev.id, on: ev.on, i: ev.i, who: ev.who, n };
-  if (!was || was.id !== ev.id) { banner('Événement : ' + EV_NAMES[ev.k], 'Suis la flèche'); Sound.sfx('levelup'); return; }
+function evNews() { for (const ev of evs) evNewsOf(ev); }
+function evNewsOf(ev) {
+  const n = ev.pts.filter(p => p[2] >= 1).length, was = evSeen[ev.id]; evSeen[ev.id] = { on: ev.on, i: ev.i, who: ev.who, n };
+  if (!was) { banner('Événement : ' + EV_NAMES[ev.k], 'Suis la flèche'); Sound.sfx('levelup'); return; }
   if (ev.k === 'arches' && ev.i > was.i) { rush = RUSH_TIME; Sound.sfx('buy'); }
   if (n > was.n || ev.who >= 0 && was.who < 0) Sound.sfx('buy'); if (ev.on && !was.on && (ev.k === 'course' || ev.k === 'arches')) { banner('Cours !'); Sound.sfx('buy'); }
 }
+// Ou aller pour avancer dans un evenement
+function evTargets(ev) {
+  const P = ev.pts; if (ev.k === 'boss') { const e = roamerOf(ev) || enemies.find(e => e.roam); return e ? [[e.x, e.y]] : []; }
+  return (ev.k === 'totem' ? P.filter(p => p[2] < 1) : ev.k === 'colis' ? [P[ev.who < 0 ? 0 : 1]] : [P[ev.on ? ev.i : 0]]).filter(Boolean);
+}
+// Les evenements par ordre d'interet : course lancee, colis porte par le joueur, puis du plus proche au plus loin
+function evSorted() {
+  const me = coop ? coop.me : 0, rank = ev => ev.on && (ev.k === 'course' || ev.k === 'arches') ? -2e9 + ev.left : ev.k === 'colis' && ev.who === me ? -1e9 : Math.min(1e9, ...evTargets(ev).map(p => Math.hypot(p[0] - player.x, p[1] - player.y)));
+  return evs.map(ev => [rank(ev), ev]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+}
 function updateEventUI() {
-  const ui = document.getElementById('event-ui'); if (!ev || eggState.active || document.getElementById('egg-ui').style.display === 'block') { ui.style.display = 'none'; return; }
+  const ui = document.getElementById('event-ui'), ev = evs.length && evSorted()[0]; if (!ev || eggState.active || document.getElementById('egg-ui').style.display === 'block') { ui.style.display = 'none'; return; }
   const race = ev.k === 'course' || ev.k === 'arches', s = Math.ceil(ev.left / 60), mine = ev.who === (coop ? coop.me : 0), m = coop && !mine && coop.mates.find(m => m.slot === ev.who);
   const head = race && ev.on ? `${ev.k === 'arches' ? 'Arche ' + Math.min(5, ev.i) + ' / 5' : EV_NAMES[ev.k]} <span class="ev-time${s <= 8 ? ' low' : ''}">${s} s</span>` : ev.k === 'totem' ? 'Totems ' + ev.pts.filter(p => p[2] >= 1).length + ' / 4' : EV_NAMES[ev.k];
   const sub = ev.k === 'colis' ? ev.who < 0 ? 'Ramasse le colis' : m ? safeText(m.name) + ' porte le colis' : 'Apporte le colis dans le cercle' : ev.k === 'totem' ? 'Reste près d\'un totem pour l\'activer' : ev.k === 'boss' ? 'Trouve-le et bats-le' : !ev.on ? 'Entre dans le cercle pour démarrer' : ev.k === 'course' ? 'Atteins l\'arrivée' : 'Chaque arche fait courir plus vite';
-  const h = head + '<small>' + sub + '</small>'; if (ui.dataset.h !== h) { ui.dataset.h = h; ui.innerHTML = h; } ui.style.display = 'block';
+  const more = evs.length - 1, h = head + '<small>' + sub + '</small>' + (more ? `<small class="ev-more">+ ${more} autre${more > 1 ? 's' : ''} en attente</small>` : ''); if (ui.dataset.h !== h) { ui.dataset.h = h; ui.innerHTML = h; } ui.style.display = 'block';
 }
 // Multijoueur : etat envoye par l'hote a chaque image reseau, lu par les invites
-const packEvent = () => ev ? [ev.id, EV_KINDS.indexOf(ev.k), ev.on ? 1 : 0, ev.i, ev.who, ev.left, ...ev.pts.flatMap(p => [Math.round(p[0]), Math.round(p[1]), Math.round(p[2] * 100) / 100])] : 0;
-function readEvent(a) {
-  if (!Array.isArray(a)) return; const v = a.slice(0, 30).map(n => Number.isFinite(+n) ? +n : 0), k = EV_KINDS[v[1]]; if (!k || v[0] <= evDone) return; const pts = []; for (let j = 6; j + 2 < v.length; j += 3) pts.push([v[j], v[j + 1], v[j + 2]]);
-  const need = { colis: 2, totem: 4, course: 2, arches: 6, boss: 0 }[k]; if (pts.length !== need) return; ev = { id: v[0], k, on: !!v[2], i: Math.max(1, Math.min(need, v[3])), who: v[4], left: v[5], pts };
+const packEvent = () => evs.map(ev => [ev.id, EV_KINDS.indexOf(ev.k), ev.on ? 1 : 0, ev.i, ev.who, ev.left, ...ev.pts.flatMap(p => [Math.round(p[0]), Math.round(p[1]), Math.round(p[2] * 100) / 100])]);
+function readEvent(l) { if (Array.isArray(l)) evs = l.slice(0, EV_MAX + 1).map(readOneEvent).filter(Boolean); }
+function readOneEvent(a) {
+  if (!Array.isArray(a)) return; const v = a.slice(0, 30).map(n => Number.isFinite(+n) ? +n : 0), k = EV_KINDS[v[1]]; if (!k || v[0] <= 0 || evDone.has(v[0])) return; const pts = []; for (let j = 6; j + 2 < v.length; j += 3) pts.push([v[j], v[j + 1], v[j + 2]]);
+  const need = { colis: 2, totem: 4, course: 2, arches: 6, boss: 0 }[k]; if (pts.length !== need) return; return { id: v[0], k, on: !!v[2], i: Math.max(1, Math.min(need, v[3])), who: v[4], left: v[5], pts };
 }
 // --- Coffre argente : une seule recompense, toutes ont la meme chance (celles qui ne servent plus a rien ne sont pas tirees)
 const EV_REWARDS = {
@@ -2107,21 +2119,24 @@ function evCircle(x, y, r, c, fill) {   // cercle magique au sol
   ctx.rotate(-t); ctx.strokeRect(-r * 0.36, -r * 0.36, r * 0.72, r * 0.72); ctx.rotate(0.7854); ctx.strokeRect(-r * 0.36, -r * 0.36, r * 0.72, r * 0.72);
   if (fill > 0) { ctx.rotate(t - 0.7854); ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(0, 0, r, -1.5708, -1.5708 + 6.2832 * fill); ctx.stroke(); } ctx.restore();
 }
-function drawEventGround(camX, camY) {
-  if (!ev) return; const P = ev.pts, at = (p, r, c, f) => evCircle(p[0] - camX, p[1] - camY, r, c, f);
+function drawEventGround(camX, camY) { for (const ev of evs) drawGroundOf(ev, camX, camY); }
+function drawGroundOf(ev, camX, camY) {
+  const P = ev.pts, at = (p, r, c, f) => evCircle(p[0] - camX, p[1] - camY, r, c, f);
   if (ev.k === 'colis') at(P[1], 70, '#c58bff'); else if (ev.k === 'totem') { for (const p of P) at(p, 78, p[2] >= 1 ? '#5ff0e2' : '#8f9bd0', p[2] < 1 ? p[2] : 0); }
   else if (ev.k !== 'boss') { if (!ev.on) at(P[0], 70, '#5ff0e2'); else if (ev.k === 'course') at(P[1], 82, '#ffd23e'); }
 }
-function placeEvent(place, camX, camY) {
-  if (!ev) return; const P = ev.pts;
+function placeEvent(place, camX, camY) { for (const ev of evs) placeOneEvent(ev, place, camX, camY); }
+function placeOneEvent(ev, place, camX, camY) {
+  const P = ev.pts;
   if (ev.k === 'colis' && ev.who < 0) { const [x, y] = P[0]; place(x, y + 16, 24, y - 28, () => { const b = Math.sin(gameTime * 0.07) * 3; ctx.drawImage(enemyHalo('#c58bff'), x - camX - 44, y - camY - 44, 88, 88); drawShadow(x - camX, y - camY + 17, 20, 6); evSprite('colis', x - camX, y - camY + 16 + b, 2); }); }
   if (ev.k === 'totem') for (const [x, y, s] of P) place(x, y + 14, 26, y - 82, () => { drawShadow(x - camX, y - camY + 13, 28, 8); evSprite('totem', x - camX, y - camY + 16, 2, s >= 1 ? 26 : 0, 26); });
   if (ev.k === 'arches') for (let j = 1; j < P.length; j++) { const [x, y] = P[j], next = ev.on && j === ev.i, past = j < ev.i; if (past && ev.on) continue; place(x, y + 26, 74, y - 110, () => { if (next) ctx.drawImage(enemyHalo('#ffd23e'), x - camX - 110, y - camY - 140, 220, 220); ctx.globalAlpha *= next ? 1 : 0.6; evSprite('arche', x - camX, y - camY + 30, 2.4); ctx.globalAlpha = 1; }); }
 }
-function drawCarried(camX, camY) { if (!ev || ev.k !== 'colis' || ev.who < 0) return; const m = ev.who === (coop ? coop.me : 0) ? player : coop && coop.mates.find(m => m.slot === ev.who); if (m) evSprite('colis', m.x - camX, m.y - camY - 30 + Math.sin(gameTime * 0.1) * 2, 1.4); }
-function eventArrows(camX, camY) {
-  if (!ev || eggState.active) return; const P = ev.pts, to = ev.k === 'boss' ? [] : ev.k === 'totem' ? P.filter(p => p[2] < 1) : ev.k === 'colis' ? [P[ev.who < 0 ? 0 : 1]] : [P[ev.on ? ev.i : 0]];
-  for (const p of to) if (p) edgeArrow(p[0] - camX, p[1] - camY, 30, '#7ff0ff', ev.k === 'boss' ? 'boss' : ev.k, Math.round(Math.hypot(p[0] - player.x, p[1] - player.y) / PX_PER_METER));
+function drawCarried(camX, camY) { for (const ev of evs) if (ev.k === 'colis' && ev.who >= 0) drawCarriedOf(ev, camX, camY); }
+function drawCarriedOf(ev, camX, camY) { const m = ev.who === (coop ? coop.me : 0) ? player : coop && coop.mates.find(m => m.slot === ev.who); if (m) evSprite('colis', m.x - camX, m.y - camY - 30 + Math.sin(gameTime * 0.1) * 2, 1.4); }
+function eventArrows(camX, camY) {   // fleches des 3 evenements les plus interessants (chaque boss itinerant a deja la sienne)
+  if (eggState.active) return;
+  for (const ev of evSorted().filter(e => e.k !== 'boss').slice(0, 3)) for (const p of evTargets(ev)) edgeArrow(p[0] - camX, p[1] - camY, 30, '#7ff0ff', ev.k, Math.round(Math.hypot(p[0] - player.x, p[1] - player.y) / PX_PER_METER));
 }
 
 function updateEggUI() {
@@ -2287,7 +2302,7 @@ function killEnemy(idx) {
   const e = enemies[idx]; if (!e) return;
   if (e.isBoss) runQuest.bosses++;
   xpOrbs.push({ x: e.x, y: e.y, value: e.xp, tier: 0 });
-  if (e.roam) { addRunCoins(15); if (ev && ev.k === 'boss') winEvent(e.x, e.y - 40); }
+  if (e.roam) { addRunCoins(15); const ev = evs.find(v => v.k === 'boss' && v.id === e.roam); if (ev) winEvent(ev, e.x, e.y - 40); }
   else if (e.isBoss) {
     bossesDefeated++;
     bossCrates.push({ x: e.x, y: e.y });
@@ -5569,7 +5584,7 @@ document.getElementById('tp-fusion').onclick = () => {
 { const box = document.getElementById('tp-loot');
   const add = (txt, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.onclick = () => { fn(); closeTestPanel(true); }; box.appendChild(b); };
   add('Caisse en bois', () => addCrate(player.x + 90, player.y));
-  for (const k of EV_KINDS) add('Événement : ' + EV_NAMES[k], () => { if (ev) { enemies = enemies.filter(e => !e.roam); ev = null; } spawnEvent(k); evNext = evDelay(); });
+  for (const k of EV_KINDS) add('Événement : ' + EV_NAMES[k], () => { spawnEvent(k); evNext = evDelay(); });
   add('Coffre argenté', () => bossCrates.push({ x: player.x + 90, y: player.y, silver: 1 }));
   for (const k in LOOT) if (LOOT[k].label) add(LOOT[k].label, () => dropLoot(k, player.x + 70, player.y)); }
 document.getElementById('tp-clear').onclick = () => { enemies.length = 0; enemyProjectiles.length = 0; };
@@ -7573,7 +7588,7 @@ const Coop = (() => {
       else if (o.t === 'ne') for (const a of o.l) born(a); else if (o.t === 'mort') o.l.forEach(k => k < 0 ? die(-k - 1, true) : die(k));
       else if (o.t === 'sol') { for (const k in LISTS) { const l = LISTS[k][0](), del = o.d[k] && new Set(o.d[k]); if (del) for (let i = l.length - 1; i >= 0; i--) if (del.has(l[i].nid)) l.splice(i, 1); for (const a of o.a[k] || []) l.push({ nid: a[0], ...LISTS[k][2](a.slice(1)) }); } }
       else if (o.t === 'tir') for (const a of o.l) enemyProjectiles.push({ x: a[0], y: a[1], vx: a[2], vy: a[3], damage: a[4], life: SHOT_LIFE });
-      else if (o.t === 'xp') gainXp(num(o.v, 0, 1e9)); else if (o.t === 'coffre') { if (o.s) silver++; else chest++; } else if (o.t === 'evfin') { if (num(o.id, 0, 1e6) > evDone) eventDone(num(o.id, 0, 1e6), EV_KINDS.includes(o.k) ? o.k : 'colis', !!o.w); } else if (o.t === 'h' && Array.isArray(o.l)) { hold = o.l; S.poll(); }
+      else if (o.t === 'xp') gainXp(num(o.v, 0, 1e9)); else if (o.t === 'coffre') { if (o.s) silver++; else chest++; } else if (o.t === 'evfin') { if (!evDone.has(num(o.id, 0, 1e6))) eventDone(num(o.id, 0, 1e6), EV_KINDS.includes(o.k) ? o.k : 'colis', !!o.w); } else if (o.t === 'h' && Array.isArray(o.l)) { hold = o.l; S.poll(); }
       else if ((o.t === 'sorts' || o.t === 'lance') && mate(o.s)) readSpells(mate(o.s), o);
       else if (o.t === 'fin') { if (!S.over) { S.over = true; wait(''); endGame(!!o.w); } }
     };
