@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Arvelis</title>
-<meta name="version" content="2027.01.02-1">
+<meta name="version" content="2027.01.02-2">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#0b0a1f">
@@ -1397,7 +1397,8 @@ const MAX_PERMA_UPGRADE = 100;
 // Courbe d'XP : +35 % par niveau jusqu'au niveau 15, puis +12,5 % par niveau. Reglee pour atteindre le niveau 56 vers 23 min
 // (7 armes au maximum) en jouant bien, avec un rythme regulier d'environ 30 s par niveau.
 // Les 13 premiers niveaux coutent plus cher (x 1,2 au tout premier, x 1,9 au suivant, puis de moins en moins) pour ne pas s'enchainer des la premiere minute
-function xpNeededForLevel(level) { return level <= 15 ? Math.floor(10 * Math.pow(1.35, level - 1) * (level === 1 ? 1.2 : 1 + Math.max(0, 14 - level) / 13)) : Math.floor(10 * Math.pow(1.35, 14) * Math.pow(1.125, level - 15)); }
+// Jusqu'au niveau 70, chaque niveau coute 12,5 % de plus que le precedent ; ensuite 2 % seulement
+function xpNeededForLevel(level) { return level > 70 ? Math.floor(xpNeededForLevel(70) * Math.pow(1.02, level - 70)) : level <= 15 ? Math.floor(10 * Math.pow(1.35, level - 1) * (level === 1 ? 1.2 : 1 + Math.max(0, 14 - level) / 13)) : Math.floor(10 * Math.pow(1.35, 14) * Math.pow(1.125, level - 15)); }
 // L'XP d'un monstre augmente avec le temps de jeu (ses PV augmentent aussi) : +50 % par minute.
 // S'y ajoute un rythme : 30 % de cette XP au depart, 100 % a 12 min, 165 % a partir de 28 min (montee lente au debut, plus genereuse a la fin)
 function xpTimeScale() { const m = gameTime / 3600; return (1 + 0.5 * m) * (m < 12 ? 0.3 + 0.7 * Math.pow(m / 12, 1.2) : Math.min(1.65, 1 + 0.04 * (m - 12))); }
